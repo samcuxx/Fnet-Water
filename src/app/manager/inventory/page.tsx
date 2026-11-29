@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { motion } from "framer-motion";
 import {
   Package,
   Droplets,
@@ -13,6 +12,7 @@ import {
 } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
 import ManagerPageHeader from "@/components/manager/ManagerPageHeader";
+import CompactRingStrip from "@/components/ui/CompactRingStrip";
 
 type InventoryItemType =
   | "FILLED_BOTTLES"
@@ -188,59 +188,18 @@ export default function ManagerInventoryPage() {
           </div>
         )}
 
-        {/* Live Bottle Balance Visual */}
-        {loading ? (
-          <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-5 h-[132px] animate-pulse flex flex-col justify-between">
-            <div className="h-3.5 w-32 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
-            <div className="h-3 w-full rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
-            <div className="h-3 w-56 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
-          </div>
-        ) : (
-          <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-5 space-y-3.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#8E8E93]">
-                Bottle Circulation
-              </span>
-              <span className="text-[15px] font-bold text-[#1C1C1E] dark:text-white tabular-nums">
-                {(filledQty + emptyQty + damagedQty).toLocaleString()} total
-              </span>
-            </div>
-            <div className="h-3 w-full rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] overflow-hidden flex">
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: `${(filledQty / totalBottles) * 100}%` }}
-                transition={{ duration: 0.6 }}
-                className="h-full bg-[#0A84FF]"
-              />
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: `${(emptyQty / totalBottles) * 100}%` }}
-                transition={{ duration: 0.6, delay: 0.08 }}
-                className="h-full bg-[#30B0C7]"
-              />
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: `${(damagedQty / totalBottles) * 100}%` }}
-                transition={{ duration: 0.6, delay: 0.16 }}
-                className="h-full bg-[#FF9500]"
-              />
-            </div>
-            <div className="flex flex-wrap items-center gap-4 text-[12px] text-[#8E8E93]">
-              <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#0A84FF]" />
-                {filledQty.toLocaleString()} Filled
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#30B0C7]" />
-                {emptyQty.toLocaleString()} Empty
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#FF9500]" />
-                {damagedQty.toLocaleString()} Damaged
-              </span>
-            </div>
-          </div>
-        )}
+        <CompactRingStrip
+          title="Bottle Stock"
+          subtitle={`${(filledQty + emptyQty + damagedQty).toLocaleString()} total bottles`}
+          percent={Math.round((filledQty / totalBottles) * 100)}
+          ringColor="#0A84FF"
+          loading={loading}
+          chips={[
+            { label: "Filled", value: filledQty.toLocaleString(), color: "#0A84FF" },
+            { label: "Empty", value: emptyQty.toLocaleString(), color: "#30B0C7" },
+            { label: "Damaged", value: damagedQty.toLocaleString(), color: "#FF9500" },
+          ]}
+        />
 
         {/* Stock Cards */}
         {loading ? (

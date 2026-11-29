@@ -614,8 +614,13 @@ export function getDispenserFaults(): StoredDispenserFault[] {
 /**
  * Retrieve all dispenser plans with telemetry (for Manager IoT fleet view)
  */
-export function getAllDispensersWithTelemetry(): StoredDispenserPlan[] {
-  return Array.from(memoryPlans.values());
+export function getAllDispensersWithTelemetry(): Array<
+  StoredDispenserPlan & { payments: StoredDispenserPayment[] }
+> {
+  return Array.from(memoryPlans.values()).map((plan) => ({
+    ...plan,
+    payments: [...(memoryPayments.get(plan.id) || [])],
+  }));
 }
 
 /**

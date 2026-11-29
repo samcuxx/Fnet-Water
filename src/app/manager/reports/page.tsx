@@ -212,7 +212,7 @@ export default function ManagerReportsPage() {
             {/* Operations Efficiency */}
             <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-5 flex flex-col justify-between min-h-[220px]">
               <span className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#8E8E93]">
-                Operations Efficiency
+                Performance
               </span>
 
               <div className="space-y-4 my-auto">
@@ -220,7 +220,7 @@ export default function ManagerReportsPage() {
                   <div className="flex items-center justify-between text-[13px] mb-1.5">
                     <span className="flex items-center gap-1.5 font-medium text-[#1C1C1E] dark:text-white">
                       <Truck className="w-4 h-4 text-[#34C759]" />
-                      Delivery Completion
+                      Deliveries Done
                     </span>
                     <span className="font-bold text-[#1C1C1E] dark:text-white tabular-nums">
                       {successRate}% ({analytics?.deliveries?.completedStops ?? 0}/
@@ -241,7 +241,7 @@ export default function ManagerReportsPage() {
                   <div className="flex items-center justify-between text-[13px] mb-1.5">
                     <span className="flex items-center gap-1.5 font-medium text-[#1C1C1E] dark:text-white">
                       <Droplets className="w-4 h-4 text-[#30B0C7]" />
-                      Bottle Circulation
+                      Bottles in Use
                     </span>
                     <span className="font-bold text-[#1C1C1E] dark:text-white tabular-nums">
                       {circulationRate}% ({analytics?.inventory?.withCustomers ?? 0} in field)

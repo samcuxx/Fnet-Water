@@ -19,6 +19,7 @@ import {
   Moon,
 } from "lucide-react";
 import Logo from "@/components/brand/Logo";
+import UserAvatar from "@/components/ui/UserAvatar";
 
 interface NavItem {
   name: string;
@@ -135,10 +136,10 @@ export default function CustomerShell({
           </div>
           <div className="min-w-0">
             <h1 className="text-[16px] font-extrabold tracking-tight text-[#1C1C1E] dark:text-white truncate">
-              F-Net Water
+              F-Net Water Hub
             </h1>
             <p className="text-[11.5px] font-medium text-[#8E8E93] truncate">
-              Pure Water Hub
+              Pure Water &amp; Dispensers
             </p>
           </div>
         </div>
@@ -223,9 +224,10 @@ export default function CustomerShell({
               href="/profile"
               className="flex items-center gap-2.5 flex-1 min-w-0 hover:opacity-85 transition"
             >
-              <div className="size-9 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] text-white font-bold text-sm flex items-center justify-center shrink-0">
-                {initial}
-              </div>
+              <UserAvatar
+                initial={initial}
+                className="size-9 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] text-white font-bold text-sm flex items-center justify-center shrink-0"
+              />
               <div className="min-w-0">
                 <p className="text-[13px] font-bold text-[#1C1C1E] dark:text-white truncate">
                   {displayName}

@@ -43,6 +43,13 @@ export default function ProfileAvatarUpload({
         body: JSON.stringify({ action: "details", avatar: uploadJson.url }),
       });
       if (saveRes.ok) {
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(
+            new CustomEvent("fnet-profile-updated", {
+              detail: { avatar: uploadJson.url },
+            })
+          );
+        }
         await onUploaded();
       }
     } finally {

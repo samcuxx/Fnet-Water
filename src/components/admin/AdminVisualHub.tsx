@@ -60,7 +60,7 @@ export default function AdminVisualHub({
           <div className="flex items-center gap-2">
             <Truck className="size-[18px] text-[#34C759] dark:text-[#30D158]" />
             <span className="text-[15px] font-bold tracking-tight text-[#34C759] dark:text-[#30D158]">
-              Fulfillment
+              Orders Done
             </span>
           </div>
           <span className="text-[12px] font-semibold text-[#8E8E93]">
@@ -166,7 +166,7 @@ export default function AdminVisualHub({
           <div className="flex items-center gap-2">
             <BarChart3 className="size-[18px] text-[#007AFF] dark:text-[#0A84FF]" />
             <span className="text-[15px] font-bold tracking-tight text-[#007AFF] dark:text-[#0A84FF]">
-              Business Snapshot
+              Overview
             </span>
           </div>
           <span className="text-[12px] font-semibold text-[#8E8E93] tabular-nums">

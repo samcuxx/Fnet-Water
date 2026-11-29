@@ -25,6 +25,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import Logo from "@/components/brand/Logo";
+import UserAvatar from "@/components/ui/UserAvatar";
 
 interface NavItem {
   name: string;
@@ -129,12 +130,19 @@ export default function AdminShell({
 
       {/* Desktop Apple-style Translucent Sidebar */}
       <aside className="hidden xl:flex fixed inset-y-0 left-0 w-64 z-40 flex-col bg-white/80 dark:bg-[#1C1C1E]/85 backdrop-blur-2xl border-r border-black/[0.06] dark:border-white/[0.08]">
-        <div className="px-5 pt-6 pb-4 flex items-center justify-between">
-          <Link href="/admin" className="flex items-center gap-2.5">
-            <Logo size="sm" />
-            <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#007AFF]/10 dark:bg-[#0A84FF]/15 text-[#007AFF] dark:text-[#0A84FF]">
-              Admin
-            </span>
+        <div className="px-6 pt-7 pb-5">
+          <Link href="/admin" className="flex items-center gap-3">
+            <div className="size-10 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] flex items-center justify-center overflow-hidden shrink-0">
+              <Logo size="sm" variant="default" iconOnly />
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-[16px] font-extrabold tracking-tight text-[#1C1C1E] dark:text-white truncate">
+                F-Net Water Hub
+              </h1>
+              <p className="text-[11.5px] font-medium text-[#8E8E93] truncate">
+                Pure Water &amp; Dispensers
+              </p>
+            </div>
           </Link>
         </div>
 
@@ -220,9 +228,10 @@ export default function AdminShell({
               href="/profile"
               className="flex items-center gap-2.5 flex-1 min-w-0 group"
             >
-              <div className="size-9 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] text-white font-bold text-[14px] flex items-center justify-center shrink-0">
-                {initial}
-              </div>
+              <UserAvatar
+                initial={initial}
+                className="size-9 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] text-white font-bold text-[14px] flex items-center justify-center shrink-0"
+              />
               <div className="min-w-0">
                 <p className="text-[13px] font-bold text-[#1C1C1E] dark:text-white truncate group-hover:text-[#007AFF] dark:group-hover:text-[#0A84FF] transition">
                   {displayName}

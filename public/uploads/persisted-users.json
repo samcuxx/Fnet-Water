@@ -7,7 +7,8 @@
     "passwordHash": "$2a$10$S8y.0Mu6M2LaY9x1gVQgaOPYu20LnM6xW5ABJ7P3rSSaqDZxhrEtK",
     "role": "ADMIN",
     "status": "ACTIVE",
-    "createdAt": "2026-01-10T08:00:00.000Z"
+    "createdAt": "2026-01-10T08:00:00.000Z",
+    "avatar": "/uploads/avatars/asset-1795984097214-nbdw.jpg"
   },
   {
     "id": "usr_manager_001",

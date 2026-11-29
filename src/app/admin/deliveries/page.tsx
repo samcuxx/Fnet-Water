@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
 import {
   Search,
   Truck,
@@ -11,9 +10,11 @@ import {
   X,
   MapPin,
   Droplets,
+  Check,
 } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import CompactRingStrip from "@/components/ui/CompactRingStrip";
 
 interface DeliveryStop {
   orderId: string;
@@ -155,7 +156,7 @@ export default function AdminDeliveriesPage() {
       <div className="space-y-5 pb-8">
         <AdminPageHeader
           title="Deliveries"
-          subtitle="Dispatch queue & driver assignments"
+          subtitle="Assign drivers & track stops"
           backHref="/admin"
         />
 
@@ -174,59 +175,18 @@ export default function AdminDeliveriesPage() {
           </div>
         )}
 
-        {loading ? (
-          <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-5 h-[108px] animate-pulse flex flex-col justify-between">
-            <div className="flex justify-between">
-              <div className="h-3.5 w-32 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
-              <div className="h-3.5 w-16 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
-            </div>
-            <div className="h-2.5 w-full rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
-            <div className="h-3 w-48 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
-          </div>
-        ) : (
-          <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#8E8E93]">
-                Dispatch Completion
-              </span>
-              <span className="text-[15px] font-bold text-[#1C1C1E] dark:text-white tabular-nums">
-                {completionPct}%
-              </span>
-            </div>
-            <div className="h-2.5 w-full rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] overflow-hidden flex">
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{
-                  width: `${counts.all ? (counts.delivered / counts.all) * 100 : 0}%`,
-                }}
-                transition={{ duration: 0.6 }}
-                className="h-full bg-[#34C759]"
-              />
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{
-                  width: `${counts.all ? (counts.enRoute / counts.all) * 100 : 0}%`,
-                }}
-                transition={{ duration: 0.6, delay: 0.08 }}
-                className="h-full bg-[#0A84FF]"
-              />
-            </div>
-            <div className="flex flex-wrap items-center gap-4 text-[12px] text-[#8E8E93]">
-              <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#34C759]" />
-                {counts.delivered} Delivered
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#0A84FF]" />
-                {counts.enRoute} En Route
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#FF9500]" />
-                {counts.needsDriver} Needs Driver
-              </span>
-            </div>
-          </div>
-        )}
+        <CompactRingStrip
+          title="Delivery Progress"
+          subtitle={`${counts.delivered} of ${counts.all} delivered`}
+          percent={completionPct}
+          ringColor="#34C759"
+          loading={loading}
+          chips={[
+            { label: "Delivered", value: counts.delivered, color: "#34C759" },
+            { label: "En Route", value: counts.enRoute, color: "#0A84FF" },
+            { label: "No Driver", value: counts.needsDriver, color: "#FF9500" },
+          ]}
+        />
 
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
@@ -406,34 +366,47 @@ export default function AdminDeliveriesPage() {
                 ) : (
                   drivers.map((driver) => {
                     const selected = selectedDriverId === driver.id;
+                    const vanLabel = driver.vanNumber
+                      ? driver.vanNumber.toLowerCase().startsWith("van")
+                        ? driver.vanNumber
+                        : `Van ${driver.vanNumber}`
+                      : "Standard Van";
                     return (
                       <button
                         key={driver.id}
                         type="button"
                         onClick={() => setSelectedDriverId(driver.id)}
-                        className={`w-full rounded-2xl p-3.5 flex items-center justify-between text-left transition-colors ${
+                        className={`w-full rounded-2xl p-3.5 flex items-center justify-between text-left transition-all cursor-pointer ${
                           selected
-                            ? "bg-[#0A84FF]/12 ring-2 ring-[#0A84FF]"
-                            : "bg-[#F2F2F7] dark:bg-[#2C2C2E]"
+                            ? "bg-[#0A84FF]/12 dark:bg-[#0A84FF]/20"
+                            : "bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:bg-[#E5E5EA] dark:hover:bg-[#3A3A3C]"
                         }`}
                       >
                         <div>
-                          <p className="text-[14px] font-semibold text-[#1C1C1E] dark:text-white">
+                          <p
+                            className={`text-[14px] font-semibold ${
+                              selected
+                                ? "text-[#0A84FF]"
+                                : "text-[#1C1C1E] dark:text-white"
+                            }`}
+                          >
                             {driver.name}
                           </p>
                           <p className="text-[12px] text-[#8E8E93]">
-                            {driver.vanNumber ? `Van ${driver.vanNumber}` : "Standard Van"}
+                            {vanLabel}
                             {typeof driver.activeStops === "number"
                               ? ` · ${driver.activeStops} stops`
                               : ""}
                           </p>
                         </div>
                         <span
-                          className={`text-[12px] font-semibold ${
-                            selected ? "text-[#0A84FF]" : "text-[#8E8E93]"
+                          className={`size-6 rounded-full flex items-center justify-center shrink-0 transition-all ${
+                            selected
+                              ? "bg-[#0A84FF] text-white"
+                              : "border-2 border-[#C7C7CC] dark:border-[#48484A]"
                           }`}
                         >
-                          {selected ? "Selected" : "Select"}
+                          {selected && <Check className="size-3.5 stroke-[2.5]" />}
                         </span>
                       </button>
                     );

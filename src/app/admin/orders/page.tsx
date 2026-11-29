@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
 import { Search, ShoppingBag, Clock, CheckCircle2, Truck, X } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import CompactRingStrip from "@/components/ui/CompactRingStrip";
 
 interface OrderRecord {
   id: string;
@@ -145,59 +145,18 @@ export default function AdminOrdersPage() {
           </div>
         )}
 
-        {loading ? (
-          <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-5 h-[108px] animate-pulse flex flex-col justify-between">
-            <div className="flex justify-between">
-              <div className="h-3.5 w-32 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
-              <div className="h-3.5 w-14 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
-            </div>
-            <div className="h-2.5 w-full rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
-            <div className="h-3 w-48 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
-          </div>
-        ) : (
-          <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#8E8E93]">
-                Order Fulfillment
-              </span>
-              <span className="text-[15px] font-bold text-[#1C1C1E] dark:text-white tabular-nums">
-                {donePct}%
-              </span>
-            </div>
-            <div className="h-2.5 w-full rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] overflow-hidden flex">
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{
-                  width: `${counts.all ? (counts.delivered / counts.all) * 100 : 0}%`,
-                }}
-                transition={{ duration: 0.6 }}
-                className="h-full bg-[#34C759]"
-              />
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{
-                  width: `${counts.all ? (counts.enRoute / counts.all) * 100 : 0}%`,
-                }}
-                transition={{ duration: 0.6, delay: 0.08 }}
-                className="h-full bg-[#0A84FF]"
-              />
-            </div>
-            <div className="flex flex-wrap items-center gap-4 text-[12px] text-[#8E8E93]">
-              <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#34C759]" />
-                {counts.delivered} Delivered
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#0A84FF]" />
-                {counts.enRoute} En Route
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#FF9500]" />
-                {counts.pending} Pending
-              </span>
-            </div>
-          </div>
-        )}
+        <CompactRingStrip
+          title="Orders Done"
+          subtitle={`${counts.delivered} of ${counts.all} completed`}
+          percent={donePct}
+          ringColor="#34C759"
+          loading={loading}
+          chips={[
+            { label: "Done", value: counts.delivered, color: "#34C759" },
+            { label: "En Route", value: counts.enRoute, color: "#0A84FF" },
+            { label: "Pending", value: counts.pending, color: "#FF9500" },
+          ]}
+        />
 
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">

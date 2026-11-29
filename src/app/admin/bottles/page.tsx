@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { motion } from "framer-motion";
 import { RotateCcw, Droplets, AlertTriangle } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import CompactRingStrip from "@/components/ui/CompactRingStrip";
 
 interface ExchangeRecord {
   id: string;
@@ -58,42 +58,23 @@ export default function AdminBottlesPage() {
     <AppLayout role="ADMIN">
       <div className="space-y-5 pb-8">
         <AdminPageHeader
-          title="Bottle Exchanges"
-          subtitle="Field bottle return tracking"
+          title="Bottle Returns"
+          subtitle="Track empty bottles brought back"
           backHref="/admin/inventory"
         />
 
-        {loading ? (
-          <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-5 h-[120px] animate-pulse flex flex-col justify-between">
-            <div className="h-3.5 w-36 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
-            <div className="h-2.5 w-full rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
-            <div className="h-3 w-52 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
-          </div>
-        ) : (
-          <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#8E8E93]">
-                Empty Return Rate
-              </span>
-              <span className="text-[15px] font-bold text-[#30B0C7] tabular-nums">
-                {returnRate}%
-              </span>
-            </div>
-            <div className="h-2.5 w-full rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] overflow-hidden">
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: `${returnRate}%` }}
-                transition={{ duration: 0.6 }}
-                className="h-full bg-[#30B0C7] rounded-full"
-              />
-            </div>
-            <div className="flex flex-wrap items-center gap-4 text-[12px] text-[#8E8E93]">
-              <span>{filled} Filled Delivered</span>
-              <span>{empty} Empty Collected</span>
-              <span>{summary?.totalDamaged ?? 0} Damaged</span>
-            </div>
-          </div>
-        )}
+        <CompactRingStrip
+          title="Bottles Returned"
+          subtitle={`${empty} of ${filled} bottles returned`}
+          percent={returnRate}
+          ringColor="#30B0C7"
+          loading={loading}
+          chips={[
+            { label: "Delivered", value: filled, color: "#0A84FF" },
+            { label: "Returned", value: empty, color: "#30B0C7" },
+            { label: "Damaged", value: summary?.totalDamaged ?? 0, color: "#FF9500" },
+          ]}
+        />
 
         {loading ? (
           <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] divide-y divide-[#F2F2F7] dark:divide-[#2C2C2E] animate-pulse">

@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
 import { Search, Wallet, Droplets, Cpu } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import CompactRingStrip from "@/components/ui/CompactRingStrip";
 
 interface TransactionRecord {
   id: string;
@@ -112,55 +112,17 @@ export default function AdminTransactionsPage() {
           backHref="/admin"
         />
 
-        {/* Revenue Source Split Visual */}
-        {loading ? (
-          <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-5 space-y-3 animate-pulse">
-            <div className="flex items-center justify-between">
-              <div className="h-3 w-32 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
-              <div className="h-4 w-24 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
-            </div>
-            <div className="h-2.5 w-full rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
-            <div className="flex gap-4">
-              <div className="h-3 w-36 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
-              <div className="h-3 w-36 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
-            </div>
-          </div>
-        ) : (
-          <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#8E8E93]">
-                Payment Source Breakdown
-              </span>
-              <span className="text-[16px] font-bold text-[#1C1C1E] dark:text-white tabular-nums">
-                GHS {breakdown.totalSum.toLocaleString()}
-              </span>
-            </div>
-            <div className="h-2.5 w-full rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] overflow-hidden flex">
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: `${breakdown.waterPct}%` }}
-                transition={{ duration: 0.6 }}
-                className="h-full bg-[#0A84FF]"
-              />
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: `${breakdown.dispenserPct}%` }}
-                transition={{ duration: 0.6, delay: 0.08 }}
-                className="h-full bg-[#AF52DE]"
-              />
-            </div>
-            <div className="flex flex-wrap items-center gap-4 text-[12px] text-[#8E8E93]">
-              <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#0A84FF]" />
-                Water Products: <strong className="text-[#1C1C1E] dark:text-white">GHS {breakdown.waterGHS.toLocaleString()}</strong> ({breakdown.waterCount})
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#AF52DE]" />
-                Dispenser Installments: <strong className="text-[#1C1C1E] dark:text-white">GHS {breakdown.dispenserGHS.toLocaleString()}</strong> ({breakdown.dispenserCount})
-              </span>
-            </div>
-          </div>
-        )}
+        <CompactRingStrip
+          title="Sales Breakdown"
+          subtitle={`GHS ${breakdown.totalSum.toLocaleString()} total`}
+          percent={breakdown.waterPct}
+          ringColor="#0A84FF"
+          loading={loading}
+          chips={[
+            { label: "Water", value: `GHS ${breakdown.waterGHS.toLocaleString()}`, color: "#0A84FF" },
+            { label: "Dispensers", value: `GHS ${breakdown.dispenserGHS.toLocaleString()}`, color: "#AF52DE" },
+          ]}
+        />
 
         {/* Source Segmented Filter */}
         <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-white dark:bg-[#1C1C1E] max-w-md">

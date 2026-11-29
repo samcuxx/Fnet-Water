@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
 import { Cpu, AlertTriangle, CheckCircle2, Droplets } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
 import ManagerPageHeader from "@/components/manager/ManagerPageHeader";
+import CompactRingStrip from "@/components/ui/CompactRingStrip";
 
 interface DispenserUnit {
   id: string;
@@ -115,42 +115,21 @@ export default function ManagerDispensersPage() {
       <div className="space-y-5 pb-8">
         <ManagerPageHeader
           title="Dispensers"
-          subtitle="Fleet health & tank telemetry"
+          subtitle="Working units & water levels"
           backHref="/manager"
         />
 
-        {/* Fleet Health Visual */}
-        {loading ? (
-          <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-5 h-[116px] animate-pulse flex flex-col justify-between">
-            <div className="h-3.5 w-32 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
-            <div className="h-2.5 w-full rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
-            <div className="h-3 w-48 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
-          </div>
-        ) : (
-          <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#8E8E93]">
-                Fleet Health
-              </span>
-              <span className="text-[15px] font-bold text-[#34C759] tabular-nums">
-                {stats.healthyPct}% Healthy
-              </span>
-            </div>
-            <div className="h-2.5 w-full rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] overflow-hidden">
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: `${stats.healthyPct}%` }}
-                transition={{ duration: 0.6 }}
-                className="h-full bg-[#34C759] rounded-full"
-              />
-            </div>
-            <div className="flex flex-wrap items-center gap-4 text-[12px] text-[#8E8E93]">
-              <span>{stats.total} Total Units</span>
-              <span>{stats.online} Active / Installed</span>
-              <span>{stats.service} Needs Service</span>
-            </div>
-          </div>
-        )}
+        <CompactRingStrip
+          title="Working Units"
+          subtitle={`${stats.total} tracked units`}
+          percent={stats.healthyPct}
+          ringColor="#34C759"
+          loading={loading}
+          chips={[
+            { label: "Active", value: stats.online, color: "#34C759" },
+            { label: "Service", value: stats.service, color: "#FF9500" },
+          ]}
+        />
 
         {/* Filter Pills */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1">

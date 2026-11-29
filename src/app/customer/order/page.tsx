@@ -20,6 +20,7 @@ import {
   ChevronRight,
   ShoppingBag,
   ArrowLeft,
+  Check,
 } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
 import CustomerPageHeader from "@/components/customer/CustomerPageHeader";
@@ -903,20 +904,32 @@ function OrderWaterInner() {
                         onClick={() => setSelectedAddressId(addr.id)}
                         className={`w-full text-left p-3.5 rounded-2xl transition flex items-center justify-between gap-3 cursor-pointer ${
                           selected
-                            ? "bg-[#007AFF]/[0.08] ring-2 ring-[#007AFF] dark:ring-[#0A84FF]"
+                            ? "bg-[#007AFF]/12 dark:bg-[#0A84FF]/20"
                             : "bg-[#F2F2F7] dark:bg-[#2C2C2E]"
                         }`}
                       >
                         <div className="min-w-0">
-                          <p className="text-[14px] font-bold text-[#1C1C1E] dark:text-white truncate">
+                          <p
+                            className={`text-[14px] font-bold truncate ${
+                              selected
+                                ? "text-[#007AFF] dark:text-[#0A84FF]"
+                                : "text-[#1C1C1E] dark:text-white"
+                            }`}
+                          >
                             {addr.areaName}
                           </p>
                           <p className="text-[12px] text-[#8E8E93] truncate">
                             {addr.digitalAddress}
                           </p>
                         </div>
-                        <span className="text-[12px] font-semibold text-[#007AFF] shrink-0">
-                          {selected ? "Selected" : "Select"}
+                        <span
+                          className={`size-6 rounded-full flex items-center justify-center shrink-0 transition-all ${
+                            selected
+                              ? "bg-[#007AFF] dark:bg-[#0A84FF] text-white"
+                              : "border-2 border-[#C7C7CC] dark:border-[#48484A]"
+                          }`}
+                        >
+                          {selected && <Check className="size-3.5 stroke-[2.5]" />}
                         </span>
                       </button>
                     );

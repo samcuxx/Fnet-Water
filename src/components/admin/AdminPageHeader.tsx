@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useTheme } from "next-themes";
 import { Bell, ChevronLeft, Sun, Moon } from "lucide-react";
+import UserAvatar from "@/components/ui/UserAvatar";
 
 interface AdminPageHeaderProps {
   title: string;
@@ -90,9 +91,9 @@ export default function AdminPageHeader({
         <Link
           href="/profile"
           aria-label="Profile"
-          className="size-10 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] text-white font-extrabold text-[15px] flex items-center justify-center hover:scale-105 transition shrink-0"
+          className="hover:scale-105 transition shrink-0"
         >
-          {initial}
+          <UserAvatar initial={initial} />
         </Link>
       </div>
     </header>

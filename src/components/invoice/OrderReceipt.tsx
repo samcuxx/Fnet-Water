@@ -90,7 +90,7 @@ export default function OrderReceipt({
         {/* Payment & Settlement Summary */}
         <div className="p-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] print:bg-gray-100 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div>
-            <span className="text-gray-500 dark:text-gray-400 block text-[11px]">Payment Channel</span>
+            <span className="text-gray-500 dark:text-gray-400 block text-[11px]">Paid With</span>
             <span className="font-semibold text-gray-900 dark:text-white print:text-black">
               {order.paymentMethod === "MOBILE_MONEY"
                 ? "Mobile Money (MTN / Telecel / AT)"
@@ -101,14 +101,14 @@ export default function OrderReceipt({
           </div>
 
           <div>
-            <span className="text-gray-500 dark:text-gray-400 block text-[11px]">Payment Reference</span>
+            <span className="text-gray-500 dark:text-gray-400 block text-[11px]">Receipt No.</span>
             <span className="font-mono text-gray-700 dark:text-gray-300 print:text-black font-semibold">
               {order.paymentReference || `FNW-REF-${order.id.slice(0, 8).toUpperCase()}`}
             </span>
           </div>
 
           <div>
-            <span className="text-gray-500 dark:text-gray-400 block text-[11px]">Settlement Status</span>
+            <span className="text-gray-500 dark:text-gray-400 block text-[11px]">Payment Status</span>
             {order.paymentStatus === "PAID" ? (
               <span className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400">
                 <svg className="size-3.5" viewBox="0 0 20 20" fill="currentColor">
@@ -182,7 +182,7 @@ export default function OrderReceipt({
                       {item.productName}
                     </span>
                     <span className="text-[11px] text-gray-400">
-                      Standard pure drinking water formulation
+                      Standard pure drinking water
                     </span>
                   </td>
                   <td className="py-3 px-3 text-center font-bold">
