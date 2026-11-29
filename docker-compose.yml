@@ -17,6 +17,39 @@ services:
       timeout: 5s
       retries: 5
 
+  minio:
+    image: minio/minio:latest
+    container_name: fnet_water_minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-fnet_minio_admin}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-fnet_minio_pass_2026}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  minio-init:
+    image: minio/mc:latest
+    container_name: fnet_water_minio_init
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://minio:9000 ${MINIO_ACCESS_KEY:-fnet_minio_admin} ${MINIO_SECRET_KEY:-fnet_minio_pass_2026};
+      mc mb --ignore-existing local/${MINIO_BUCKET:-fnet-water-assets};
+      mc anonymous set download local/${MINIO_BUCKET:-fnet-water-assets};
+      exit 0;
+      "
+
   web:
     build:
       context: .
@@ -27,6 +60,11 @@ services:
       - "3000:3000"
     environment:
       DATABASE_URL: ${DATABASE_URL:-postgresql://fnet_user:fnet_secure_pass_2026@db:5432/fnet_water_db?schema=public}
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_PUBLIC_URL: ${MINIO_PUBLIC_URL:-http://localhost:9000}
+      MINIO_BUCKET: ${MINIO_BUCKET:-fnet-water-assets}
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-fnet_minio_admin}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-fnet_minio_pass_2026}
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:-fnet-water-hub-super-secret-jwt-key-2026}
       NEXTAUTH_URL: ${NEXTAUTH_URL:-http://localhost:3000}
       PAYSTACK_SECRET_KEY: ${PAYSTACK_SECRET_KEY:-sk_test_e3dc4308aa829bb13669f66be490fadc1d120778}
@@ -39,7 +77,11 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      minio:
+        condition: service_healthy
 
 volumes:
   postgres_data:
+    driver: local
+  minio_data:
     driver: local

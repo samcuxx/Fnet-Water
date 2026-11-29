@@ -88,68 +88,20 @@ const DEFAULT_SEED_CUSTOMER_PROFILES: Record<string, StoredCustomerProfile> = {
   },
 };
 
-const PERSISTED_ADDRESSES_FILE = path.join(
-  process.cwd(),
-  "public",
-  "uploads",
-  "persisted-addresses.json"
-);
-
-const PERSISTED_PROFILES_FILE = path.join(
-  process.cwd(),
-  "public",
-  "uploads",
-  "persisted-customer-profiles.json"
-);
-
 function loadPersistedAddresses(): StoredAddress[] {
-  try {
-    if (fs.existsSync(PERSISTED_ADDRESSES_FILE)) {
-      const raw = fs.readFileSync(PERSISTED_ADDRESSES_FILE, "utf-8");
-      const list = JSON.parse(raw);
-      if (Array.isArray(list) && list.length > 0) return list;
-    }
-  } catch {}
   return DEFAULT_SEED_ADDRESSES;
 }
 
 export function saveAddressesToDisk() {
-  try {
-    const dir = path.dirname(PERSISTED_ADDRESSES_FILE);
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(
-      PERSISTED_ADDRESSES_FILE,
-      JSON.stringify(Array.from(memoryAddresses.values()), null, 2),
-      "utf-8"
-    );
-  } catch {}
+  // Persistence is handled by PostgreSQL via Prisma; do not write JSON files into the repository.
 }
 
 function loadPersistedProfiles(): Record<string, StoredCustomerProfile> {
-  try {
-    if (fs.existsSync(PERSISTED_PROFILES_FILE)) {
-      const raw = fs.readFileSync(PERSISTED_PROFILES_FILE, "utf-8");
-      const obj = JSON.parse(raw);
-      if (obj && typeof obj === "object") return obj;
-    }
-  } catch {}
   return DEFAULT_SEED_CUSTOMER_PROFILES;
 }
 
 export function saveCustomerProfilesToDisk() {
-  try {
-    const dir = path.dirname(PERSISTED_PROFILES_FILE);
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    const obj: Record<string, StoredCustomerProfile> = {};
-    for (const [k, v] of memoryCustomerProfiles.entries()) {
-      obj[k] = v;
-    }
-    fs.writeFileSync(
-      PERSISTED_PROFILES_FILE,
-      JSON.stringify(obj, null, 2),
-      "utf-8"
-    );
-  } catch {}
+  // Persistence is handled by PostgreSQL via Prisma; do not write JSON files into the repository.
 }
 
 const globalForCustomer = globalThis as unknown as {

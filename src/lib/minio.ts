@@ -1,6 +1,4 @@
 import crypto from "crypto";
-import { mkdir, writeFile } from "fs/promises";
-import path from "path";
 
 interface StorageUploadResult {
   url: string;
@@ -22,6 +20,10 @@ function getMinioConfig() {
     process.env.S3_ENDPOINT ||
     ""
   ).replace(/\/+$/, "");
+  const publicUrl = (
+    process.env.MINIO_PUBLIC_URL ||
+    endpoint
+  ).replace(/\/+$/, "");
   const bucket =
     process.env.MINIO_BUCKET ||
     process.env.S3_BUCKET_NAME ||
@@ -41,6 +43,7 @@ function getMinioConfig() {
   return {
     enabled: Boolean(endpoint && accessKey && secretKey),
     endpoint,
+    publicUrl,
     bucket,
     accessKey,
     secretKey,
@@ -116,7 +119,7 @@ async function putObjectToMinio(
     throw new Error(`MinIO upload failed (${res.status}): ${errText}`);
   }
 
-  return targetUrl;
+  return `${cfg.publicUrl}${canonicalUri}`;
 }
 
 export async function uploadAssetToStorage(options: {
@@ -129,22 +132,12 @@ export async function uploadAssetToStorage(options: {
   const key = `${safeFolder}/${options.filename}`;
   const cfg = getMinioConfig();
 
-  if (cfg.enabled) {
-    try {
-      const url = await putObjectToMinio(key, options.buffer, options.mimeType);
-      return { url, key, provider: "minio" };
-    } catch (err) {
-      console.warn("[MinIO] Falling back to local upload:", err);
-    }
+  if (!cfg.enabled) {
+    throw new Error(
+      "MinIO object storage is not configured. Set MINIO_ENDPOINT, MINIO_ACCESS_KEY, and MINIO_SECRET_KEY."
+    );
   }
 
-  const uploadDir = path.join(process.cwd(), "public", "uploads", safeFolder);
-  await mkdir(uploadDir, { recursive: true });
-  await writeFile(path.join(uploadDir, options.filename), options.buffer);
-
-  return {
-    url: `/uploads/${safeFolder}/${options.filename}`,
-    key,
-    provider: "local",
-  };
+  const url = await putObjectToMinio(key, options.buffer, options.mimeType);
+  return { url, key, provider: "minio" };
 }

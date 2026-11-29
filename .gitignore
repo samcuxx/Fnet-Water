@@ -25,6 +25,9 @@ yarn-error.log*
 # local env files
 .env*.local
 
+# local uploads (stored in Docker MinIO in normal operation)
+/public/uploads/
+
 # vercel
 .vercel
 

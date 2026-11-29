@@ -253,43 +253,12 @@ interface OtpRecord {
   isVerified: boolean;
 }
 
-const PERSISTED_USERS_FILE = path.join(
-  process.cwd(),
-  "public",
-  "uploads",
-  "persisted-users.json"
-);
-
 function loadPersistedUsers(): StoredUser[] {
-  try {
-    if (fs.existsSync(PERSISTED_USERS_FILE)) {
-      const raw = fs.readFileSync(PERSISTED_USERS_FILE, "utf-8");
-      const list = JSON.parse(raw);
-      if (Array.isArray(list) && list.length > 0) {
-        return list;
-      }
-    }
-  } catch (err) {
-    console.warn("[auth-store] Could not load persisted users from disk:", err);
-  }
   return DEFAULT_SEED_USERS;
 }
 
 export function saveUsersToDisk() {
-  try {
-    const dir = path.dirname(PERSISTED_USERS_FILE);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-    const usersArray = Array.from(memoryUsers.values());
-    fs.writeFileSync(
-      PERSISTED_USERS_FILE,
-      JSON.stringify(usersArray, null, 2),
-      "utf-8"
-    );
-  } catch (err) {
-    console.warn("[auth-store] Could not save users to disk:", err);
-  }
+  // Persistence is handled by PostgreSQL via Prisma; do not write JSON files into the repository.
 }
 
 const globalForAuth = globalThis as unknown as {
