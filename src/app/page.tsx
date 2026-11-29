@@ -46,7 +46,26 @@ export default function LandingPage() {
   const monthlyCost = monthlyRefills * 25;
 
   return (
-    <div className="min-h-screen bg-[#F2F2F7] dark:bg-[#000000] text-[#1C1C1E] dark:text-white antialiased selection:bg-[#007AFF] selection:text-white overflow-x-hidden">
+    <div className="min-h-screen bg-[#F2F2F7] dark:bg-[#000000] text-[#1C1C1E] dark:text-white antialiased selection:bg-[#007AFF] selection:text-white relative overflow-x-hidden">
+      {/* Live Top Ambient Glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[520px] overflow-hidden z-0"
+      >
+        <motion.div
+          animate={{
+            opacity: [0.65, 1, 0.65],
+            scale: [1, 1.06, 1],
+          }}
+          transition={{
+            duration: 6,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+          className="mx-auto -mt-28 h-[380px] w-[760px] max-w-none rounded-full bg-gradient-to-b from-[#007AFF]/25 via-[#30B0C7]/15 to-transparent dark:from-[#0A84FF]/35 dark:via-[#64D2FF]/15 dark:to-transparent blur-3xl"
+        />
+      </div>
+
       {/* Top Navigation */}
       <header className="sticky top-0 z-40 bg-[#F2F2F7]/80 dark:bg-[#000000]/80 backdrop-blur-2xl border-b border-black/[0.06] dark:border-white/[0.08]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
@@ -97,7 +116,7 @@ export default function LandingPage() {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-24 space-y-20 sm:space-y-28">
+      <main className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-24 space-y-20 sm:space-y-28">
         {/* Editorial Hero */}
         <section className="space-y-10 sm:space-y-12">
           <motion.div
