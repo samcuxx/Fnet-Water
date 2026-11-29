@@ -24,7 +24,7 @@ import {
   Droplets,
   SlidersHorizontal,
 } from "lucide-react";
-import Logo from "@/components/brand/Logo";
+import { LogoIcon } from "@/components/brand/Logo";
 import UserAvatar from "@/components/ui/UserAvatar";
 
 interface NavItem {
@@ -133,7 +133,7 @@ export default function AdminShell({
         <div className="px-6 pt-7 pb-5">
           <Link href="/admin" className="flex items-center gap-3">
             <div className="size-10 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] flex items-center justify-center overflow-hidden shrink-0">
-              <Logo size="sm" variant="default" iconOnly />
+              <LogoIcon className="size-8 sm:size-9" variant="default" />
             </div>
             <div className="min-w-0">
               <h1 className="text-[16px] font-extrabold tracking-tight text-[#1C1C1E] dark:text-white truncate">
@@ -243,7 +243,7 @@ export default function AdminShell({
             </Link>
             <button
               type="button"
-              onClick={() => signOut({ callbackUrl: "/signin" })}
+              onClick={() => signOut({ callbackUrl: "/login" })}
               title="Sign Out"
               aria-label="Sign Out"
               className="size-8 rounded-full flex items-center justify-center text-[#8E8E93] hover:text-[#FF3B30] hover:bg-[#FF3B30]/10 transition cursor-pointer"

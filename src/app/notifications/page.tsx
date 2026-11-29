@@ -36,6 +36,39 @@ export default function NotificationsPage() {
 
   const role = (session?.user as any)?.role || "CUSTOMER";
 
+  // Fetch notifications and SMS logs
+  const fetchData = async () => {
+    try {
+      setIsLoading(true);
+      const [notifsRes, smsRes] = await Promise.all([
+        fetch("/api/notifications"),
+        fetch("/api/notifications/sms-logs"),
+      ]);
+
+      if (notifsRes.ok) {
+        const notifData = await notifsRes.json();
+        if (notifData.success) {
+          setNotifications(notifData.notifications || []);
+        }
+      }
+
+      if (smsRes.ok) {
+        const smsData = await smsRes.json();
+        if (smsData.success) {
+          setSmsLogs(smsData.logs || []);
+        }
+      }
+    } catch (err) {
+      console.warn("Failed to load notifications page data:", err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, [session?.user]);
+
   if (role === "CUSTOMER") {
     return (
       <AppLayout role="CUSTOMER">
@@ -90,39 +123,6 @@ export default function NotificationsPage() {
       </AppLayout>
     );
   }
-
-  // Fetch notifications and SMS logs
-  const fetchData = async () => {
-    try {
-      setIsLoading(true);
-      const [notifsRes, smsRes] = await Promise.all([
-        fetch("/api/notifications"),
-        fetch("/api/notifications/sms-logs"),
-      ]);
-
-      if (notifsRes.ok) {
-        const notifData = await notifsRes.json();
-        if (notifData.success) {
-          setNotifications(notifData.notifications || []);
-        }
-      }
-
-      if (smsRes.ok) {
-        const smsData = await smsRes.json();
-        if (smsData.success) {
-          setSmsLogs(smsData.logs || []);
-        }
-      }
-    } catch (err) {
-      console.warn("Failed to load notifications page data:", err);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchData();
-  }, [session?.user]);
 
   // Mark all as read
   const handleMarkAllRead = async () => {

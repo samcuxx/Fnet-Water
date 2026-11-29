@@ -152,7 +152,7 @@ export default function OrderReceipt({
                       Waived (Exchange)
                     </span>
                   ) : item.depositPrice > 0 ? (
-                    `GH₵ ${(item.depositPrice * item.quantity).toFixed(2)}`
+                    `GH₵ ${item.depositPrice.toFixed(2)}`
                   ) : (
                     "None"
                   )}
@@ -195,7 +195,7 @@ export default function OrderReceipt({
                     {order.hasEmptyBottleExchange ? (
                       <span className="text-emerald-600 font-semibold">Waived (Exchange)</span>
                     ) : item.depositPrice > 0 ? (
-                      `GH₵ ${(item.depositPrice * item.quantity).toFixed(2)}`
+                      `GH₵ ${item.depositPrice.toFixed(2)}`
                     ) : (
                       "None"
                     )}
@@ -220,17 +220,17 @@ export default function OrderReceipt({
             </p>
           </div>
 
-          <div className="w-full sm:w-64 space-y-2 text-xs">
-            <div className="flex justify-between text-gray-500">
-              <span>Subtotal:</span>
-              <span className="font-mono text-gray-900 dark:text-white print:text-black">
+          <div className="w-full sm:w-72 shrink-0 space-y-2 text-xs">
+            <div className="flex justify-between gap-4 text-gray-500">
+              <span className="whitespace-nowrap">Subtotal:</span>
+              <span className="font-mono text-gray-900 dark:text-white print:text-black whitespace-nowrap">
                 GH₵ {order.subtotal.toFixed(2)}
               </span>
             </div>
 
-            <div className="flex justify-between text-gray-500">
-              <span>Bottle Deposit:</span>
-              <span className="font-mono text-gray-900 dark:text-white print:text-black">
+            <div className="flex justify-between gap-4 text-gray-500">
+              <span className="whitespace-nowrap">Bottle Deposit:</span>
+              <span className="font-mono text-gray-900 dark:text-white print:text-black whitespace-nowrap">
                 {order.hasEmptyBottleExchange || order.depositFee === 0 ? (
                   <span className="text-emerald-600 font-semibold">GH₵ 0.00 (Exchanged)</span>
                 ) : (
@@ -239,9 +239,9 @@ export default function OrderReceipt({
               </span>
             </div>
 
-            <div className="flex justify-between text-gray-500">
-              <span>Delivery Fee:</span>
-              <span className="font-mono text-gray-900 dark:text-white print:text-black">
+            <div className="flex justify-between gap-4 text-gray-500">
+              <span className="whitespace-nowrap">Delivery Fee:</span>
+              <span className="font-mono text-gray-900 dark:text-white print:text-black whitespace-nowrap">
                 {order.deliveryFee === 0 ? (
                   <span className="text-emerald-600 font-semibold">FREE</span>
                 ) : (
@@ -251,19 +251,19 @@ export default function OrderReceipt({
             </div>
 
             {order.discountAmount > 0 && (
-              <div className="flex justify-between text-emerald-600">
-                <span>Referral Discount:</span>
-                <span className="font-mono font-bold">
+              <div className="flex justify-between gap-4 text-emerald-600">
+                <span className="whitespace-nowrap">Referral Discount:</span>
+                <span className="font-mono font-bold whitespace-nowrap">
                   - GH₵ {order.discountAmount.toFixed(2)}
                 </span>
               </div>
             )}
 
-            <div className="pt-2 border-t border-black/[0.06] dark:border-white/[0.08] print:border-black flex justify-between items-baseline">
-              <span className="text-sm font-bold text-[#1C1C1E] dark:text-white print:text-black">
+            <div className="pt-2 border-t border-black/[0.06] dark:border-white/[0.08] print:border-black flex justify-between items-baseline gap-4">
+              <span className="text-sm font-bold text-[#1C1C1E] dark:text-white print:text-black whitespace-nowrap">
                 Total Paid:
               </span>
-              <span className="text-lg font-bold text-[#007AFF] dark:text-[#0A84FF] print:text-black font-mono">
+              <span className="text-lg font-bold text-[#007AFF] dark:text-[#0A84FF] print:text-black font-mono whitespace-nowrap">
                 GH₵ {order.totalAmount.toFixed(2)}
               </span>
             </div>

@@ -49,7 +49,7 @@
     "role": "AGENT",
     "status": "ACTIVE",
     "createdAt": "2026-02-12T14:20:00.000Z",
-    "avatar": "http://10.227.95.205:3000/uploads/avatars/avatar-usr_agent_001-1795957177800.jpg"
+    "avatar": "/uploads/avatars/asset-1795992099963-5z02.png"
   },
   {
     "id": "usr_agent_002",
@@ -172,5 +172,19 @@
     "bottlesHeld": 0,
     "dispenserPlan": "None",
     "deliveryArea": "East Legon & Adjiringanor - Plot 22, Adjiringanor"
+  },
+  {
+    "id": "usr_1795990252160",
+    "name": "QA Test Customer",
+    "email": "0249998877@customer.fnetwater.com",
+    "phone": "0249998877",
+    "passwordHash": "$2a$10$Rv2BBV2R.k.DNlacuByyaeQ8BmNP6WPa4.zryBo/zU4siEozwXGiq",
+    "role": "CUSTOMER",
+    "status": "ACTIVE",
+    "createdAt": "2026-11-29T22:10:52.160Z",
+    "customerCode": "CUST-8937",
+    "bottlesHeld": 0,
+    "dispenserPlan": "None",
+    "deliveryArea": "East Legon"
   }
 ]

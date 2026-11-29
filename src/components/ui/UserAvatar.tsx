@@ -18,11 +18,13 @@ export default function UserAvatar({
   const [avatarUrl, setAvatarUrl] = useState<string | null>(
     () => globalAvatarCache.url ?? session?.user?.image ?? null
   );
+  const [imgError, setImgError] = useState(false);
 
   useEffect(() => {
     let active = true;
 
     if (session?.user?.image && !globalAvatarCache.url) {
+      setImgError(false);
       setAvatarUrl(session.user.image);
     }
 
@@ -32,6 +34,7 @@ export default function UserAvatar({
         if (!active) return;
         if (data?.success && data.profile?.avatar) {
           globalAvatarCache.url = data.profile.avatar;
+          setImgError(false);
           setAvatarUrl(data.profile.avatar);
         }
       })
@@ -41,6 +44,7 @@ export default function UserAvatar({
       const custom = e as CustomEvent<{ avatar?: string }>;
       if (custom.detail?.avatar) {
         globalAvatarCache.url = custom.detail.avatar;
+        setImgError(false);
         setAvatarUrl(custom.detail.avatar);
       }
     };
@@ -54,10 +58,11 @@ export default function UserAvatar({
 
   return (
     <div className={`${className} overflow-hidden`}>
-      {avatarUrl ? (
+      {avatarUrl && !imgError ? (
         <img
           src={avatarUrl}
           alt="User avatar"
+          onError={() => setImgError(true)}
           className="w-full h-full object-cover"
         />
       ) : (

@@ -15,7 +15,7 @@ import {
   Sun,
   Moon,
 } from "lucide-react";
-import Logo from "@/components/brand/Logo";
+import { LogoIcon } from "@/components/brand/Logo";
 import UserAvatar from "@/components/ui/UserAvatar";
 
 interface NavItem {
@@ -101,7 +101,7 @@ export default function AgentShell({
       <aside className="hidden xl:flex flex-col w-64 shrink-0 sticky top-0 h-screen bg-white/80 dark:bg-[#1C1C1E]/85 backdrop-blur-2xl border-r border-black/[0.05] dark:border-white/[0.06] z-30">
         <div className="px-6 pt-7 pb-5 flex items-center gap-3">
           <div className="size-10 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] flex items-center justify-center overflow-hidden shrink-0">
-            <Logo size="sm" variant="default" iconOnly />
+            <LogoIcon className="size-8 sm:size-9" variant="default" />
           </div>
           <div className="min-w-0">
             <h1 className="text-[16px] font-extrabold tracking-tight text-[#1C1C1E] dark:text-white truncate">

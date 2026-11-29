@@ -78,16 +78,21 @@ export default function ManagerHubPage() {
         setDrivers(driversJson.drivers);
       }
 
-      if (bottlesJson?.success && Array.isArray(bottlesJson.data)) {
-        const items: BottleInventoryItem[] = bottlesJson.data;
-        const filled = items.find(
-          (b) => (b.type || b.itemType) === "FILLED_BOTTLES"
-        );
-        const empty = items.find(
-          (b) => (b.type || b.itemType) === "EMPTY_BOTTLES"
-        );
-        setFilledStock(Number(filled?.quantity ?? filled?.count ?? 0));
-        setEmptyReturns(Number(empty?.quantity ?? empty?.count ?? 0));
+      if (bottlesJson?.success && bottlesJson.data) {
+        if (Array.isArray(bottlesJson.data)) {
+          const items: BottleInventoryItem[] = bottlesJson.data;
+          const filled = items.find(
+            (b) => (b.type || b.itemType) === "FILLED_BOTTLES"
+          );
+          const empty = items.find(
+            (b) => (b.type || b.itemType) === "EMPTY_BOTTLES"
+          );
+          setFilledStock(Number(filled?.quantity ?? filled?.count ?? 0));
+          setEmptyReturns(Number(empty?.quantity ?? empty?.count ?? 0));
+        } else if (typeof bottlesJson.data === "object") {
+          setFilledStock(Number(bottlesJson.data.filledWarehouse ?? 0));
+          setEmptyReturns(Number(bottlesJson.data.emptyWarehouse ?? 0));
+        }
       }
 
       if (iotJson?.success && Array.isArray(iotJson.data)) {

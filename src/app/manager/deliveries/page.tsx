@@ -19,7 +19,8 @@ import CompactRingStrip from "@/components/ui/CompactRingStrip";
 interface DeliveryStop {
   orderId: string;
   customerName: string;
-  address: string;
+  address?: string;
+  deliveryAddress?: string;
   status: string;
   driverId?: string | null;
   driverName?: string | null;
@@ -104,7 +105,7 @@ export default function ManagerDeliveriesPage() {
     return stops.filter((s) => {
       const q = search.trim().toLowerCase();
       if (q) {
-        const hay = `${s.customerName || ""} ${s.address || ""} ${s.driverName || ""} ${s.orderId}`.toLowerCase();
+        const hay = `${s.customerName || ""} ${s.deliveryAddress || s.address || ""} ${s.driverName || ""} ${s.orderId}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       if (tab === "NEEDS_DRIVER") {
@@ -144,6 +145,18 @@ export default function ManagerDeliveriesPage() {
       if (!res.ok || !json.success) {
         setFeedback({ type: "err", text: json.message || "Could not assign driver." });
       } else {
+        setStops((prev) =>
+          prev.map((s) =>
+            s.orderId === assigningStop.orderId
+              ? {
+                  ...s,
+                  driverId: selectedDriverId,
+                  driverName: driverObj?.name || s.driverName,
+                  vanNumber: driverObj?.vanNumber || s.vanNumber,
+                }
+              : s
+          )
+        );
         setFeedback({ type: "ok", text: json.message || "Driver assigned." });
         setAssigningStop(null);
         setSelectedDriverId("");
@@ -306,7 +319,7 @@ export default function ManagerDeliveriesPage() {
                       </div>
                       <p className="text-[13px] text-[#8E8E93] flex items-center gap-1 mt-0.5 truncate">
                         <MapPin className="w-3.5 h-3.5 shrink-0" />
-                        <span className="truncate">{stop.address || "Address pending"}</span>
+                        <span className="truncate">{stop.deliveryAddress || stop.address || "Address pending"}</span>
                       </p>
                       <div className="flex items-center gap-3 mt-1.5 text-[12px] text-[#8E8E93]">
                         {stop.bottleCount ? (

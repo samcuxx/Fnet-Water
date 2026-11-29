@@ -217,11 +217,11 @@ export async function DELETE(request: Request) {
 
     const userId = (session.user as { id?: string }).id || "usr_customer_001";
     const { searchParams } = new URL(request.url);
-    let addressId = searchParams.get("addressId");
+    let addressId = searchParams.get("addressId") || searchParams.get("id");
 
     if (!addressId) {
       const body = await request.json().catch(() => ({}));
-      addressId = body.addressId;
+      addressId = body.addressId || body.id;
     }
 
     if (!addressId) {

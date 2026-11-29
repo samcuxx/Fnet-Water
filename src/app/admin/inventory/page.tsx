@@ -77,8 +77,18 @@ export default function AdminInventoryPage() {
     try {
       const res = await fetch("/api/inventory/bottles", { cache: "no-store" });
       const json = await res.json().catch(() => ({}));
-      if (json?.success && Array.isArray(json.data)) {
-        setItems(json.data);
+      if (json?.success && json.data) {
+        if (Array.isArray(json.data)) {
+          setItems(json.data);
+        } else if (typeof json.data === "object") {
+          const d = json.data;
+          setItems([
+            { itemType: "FILLED_BOTTLES", quantity: Number(d.filledWarehouse ?? 0) },
+            { itemType: "EMPTY_BOTTLES", quantity: Number(d.emptyWarehouse ?? 0) },
+            { itemType: "DAMAGED_BOTTLES", quantity: Number(d.damaged ?? 0) },
+            { itemType: "LOST_BOTTLES", quantity: Number(d.lost ?? 0) },
+          ]);
+        }
       }
     } catch {
       // keep existing

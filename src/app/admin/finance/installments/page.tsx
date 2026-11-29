@@ -52,6 +52,15 @@ export default function AdminInstallmentsPage() {
     loadPlans();
   }, [loadPlans]);
 
+  useEffect(() => {
+    if (!selectedPlan) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedPlan(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedPlan]);
+
   const filtered = useMemo(() => {
     return plans.filter((p) => {
       if (filter === "ACTIVE" && p.isFullyPaid) return false;
@@ -263,6 +272,28 @@ export default function AdminInstallmentsPage() {
                   <X className="w-4 h-4" />
                 </button>
               </div>
+
+              {/* Payment Progress inside Modal */}
+              {(() => {
+                const total = Math.max(1, selectedPlan.totalCost || selectedPlan.amountPaid + selectedPlan.outstandingBalance);
+                const pct = Math.min(100, Math.round((selectedPlan.amountPaid / total) * 100));
+                return (
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-[12px]">
+                      <span className="text-[#8E8E93]">Repayment Progress</span>
+                      <span className="font-semibold text-[#1C1C1E] dark:text-white tabular-nums">
+                        {pct}% of GHS {total.toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="h-2.5 w-full rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] overflow-hidden">
+                      <div
+                        className="h-full bg-[#34C759] rounded-full transition-all"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Financial Breakdown */}
               <div className="grid grid-cols-3 gap-2.5 text-center">

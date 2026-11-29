@@ -409,9 +409,16 @@ export async function adjustStock(params: {
   let previousBalance = 0;
   let newBalance = 0;
 
+  const requireSufficientStock = (available: number) => {
+    if (params.action === "DEDUCT" && params.quantity > available) {
+      throw new Error(`Insufficient stock: only ${available} available to deduct.`);
+    }
+  };
+
   if (params.itemType === "FILLED_BOTTLES") {
     previousBalance = memoryBottleInventory.filledWarehouse;
-    newBalance = Math.max(0, previousBalance + delta);
+    requireSufficientStock(previousBalance);
+    newBalance = previousBalance + delta;
     memoryBottleInventory.filledWarehouse = newBalance;
 
     if (newBalance < LOW_STOCK_THRESHOLD_FILLED) {
@@ -427,15 +434,18 @@ export async function adjustStock(params: {
     }
   } else if (params.itemType === "EMPTY_BOTTLES") {
     previousBalance = memoryBottleInventory.emptyWarehouse;
-    newBalance = Math.max(0, previousBalance + delta);
+    requireSufficientStock(previousBalance);
+    newBalance = previousBalance + delta;
     memoryBottleInventory.emptyWarehouse = newBalance;
   } else if (params.itemType === "DAMAGED_BOTTLES") {
     previousBalance = memoryBottleInventory.damaged;
-    newBalance = Math.max(0, previousBalance + delta);
+    requireSufficientStock(previousBalance);
+    newBalance = previousBalance + delta;
     memoryBottleInventory.damaged = newBalance;
   } else if (params.itemType === "LOST_BOTTLES") {
     previousBalance = memoryBottleInventory.lost;
-    newBalance = Math.max(0, previousBalance + delta);
+    requireSufficientStock(previousBalance);
+    newBalance = previousBalance + delta;
     memoryBottleInventory.lost = newBalance;
   } else if (params.itemType === "DISPENSERS") {
     const available = Array.from(memoryDispensers.values()).filter(

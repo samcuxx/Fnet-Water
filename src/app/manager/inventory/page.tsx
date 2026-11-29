@@ -83,10 +83,29 @@ export default function ManagerInventoryPage() {
 
   const loadInventory = useCallback(async () => {
     try {
-      const res = await fetch("/api/inventory/bottles", { cache: "no-store" });
+      const [res, dispRes] = await Promise.all([
+        fetch("/api/inventory/bottles", { cache: "no-store" }),
+        fetch("/api/inventory/dispensers", { cache: "no-store" }),
+      ]);
       const json = await res.json().catch(() => ({}));
-      if (json?.success && Array.isArray(json.data)) {
-        setItems(json.data);
+      const dispJson = await dispRes.json().catch(() => ({}));
+      const availableDispensers = Array.isArray(dispJson?.data)
+        ? dispJson.data.filter((d: { status?: string }) => d.status === "AVAILABLE").length
+        : 0;
+
+      if (json?.success && json.data) {
+        if (Array.isArray(json.data)) {
+          setItems(json.data);
+        } else if (typeof json.data === "object") {
+          const d = json.data;
+          setItems([
+            { itemType: "FILLED_BOTTLES", quantity: Number(d.filledWarehouse ?? 0), minThreshold: 150 },
+            { itemType: "EMPTY_BOTTLES", quantity: Number(d.emptyWarehouse ?? 0), minThreshold: 100 },
+            { itemType: "DAMAGED_BOTTLES", quantity: Number(d.damaged ?? 0), minThreshold: 0 },
+            { itemType: "LOST_BOTTLES", quantity: Number(d.lost ?? 0), minThreshold: 0 },
+            { itemType: "DISPENSERS", quantity: availableDispensers, minThreshold: 5 },
+          ]);
+        }
       }
       if (Array.isArray(json?.alerts)) {
         setAlerts(

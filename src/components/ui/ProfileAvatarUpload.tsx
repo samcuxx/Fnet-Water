@@ -18,6 +18,7 @@ export default function ProfileAvatarUpload({
 }: ProfileAvatarUploadProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [imgError, setImgError] = useState(false);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -74,10 +75,11 @@ export default function ProfileAvatarUpload({
         aria-label="Upload profile photo"
         className={`relative size-16 rounded-full ${bgClass} text-white font-extrabold text-[22px] flex items-center justify-center overflow-hidden cursor-pointer hover:opacity-95 transition`}
       >
-        {avatar ? (
+        {avatar && !imgError ? (
           <img
             src={avatar}
             alt="Profile avatar"
+            onError={() => setImgError(true)}
             className="w-full h-full object-cover"
           />
         ) : (

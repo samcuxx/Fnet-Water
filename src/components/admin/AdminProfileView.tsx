@@ -281,7 +281,7 @@ export default function AdminProfileView({
 
         <button
           type="button"
-          onClick={() => signOut({ callbackUrl: "/signin" })}
+          onClick={() => signOut({ callbackUrl: "/login" })}
           className="w-full px-5 py-4 flex items-center gap-3.5 text-left text-[#FF3B30]"
         >
           <LogOut className="w-5 h-5" />

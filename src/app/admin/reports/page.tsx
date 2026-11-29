@@ -200,7 +200,7 @@ export default function AdminReportsPage() {
                         className="w-full rounded-t-xl bg-[#0A84FF]"
                       />
                       <span className="text-[10px] font-medium text-[#8E8E93] truncate max-w-full">
-                        {d.date.slice(-5)}
+                        {d.date}
                       </span>
                     </div>
                   );
