@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import AppLayout from "@/components/layout/AppLayout";
+import CustomerNotificationsView from "@/components/customer/CustomerNotificationsView";
+import DriverNotificationsView from "@/components/driver/DriverNotificationsView";
+import AgentNotificationsView from "@/components/agent/AgentNotificationsView";
 import StatCard from "@/components/common/StatCard";
 import { useToast } from "@/context/ToastContext";
 import type { NotificationItem } from "@/components/header/NotificationDropdown";
@@ -30,6 +33,39 @@ export default function NotificationsPage() {
   const [searchQuery, setSearchQuery] = useState<string>("");
 
   const role = (session?.user as any)?.role || "CUSTOMER";
+
+  if (role === "CUSTOMER") {
+    return (
+      <AppLayout role="CUSTOMER">
+        <CustomerNotificationsView
+          notifications={notifications}
+          loading={isLoading}
+        />
+      </AppLayout>
+    );
+  }
+
+  if (role === "DRIVER") {
+    return (
+      <AppLayout role="DRIVER">
+        <DriverNotificationsView
+          notifications={notifications}
+          loading={isLoading}
+        />
+      </AppLayout>
+    );
+  }
+
+  if (role === "AGENT") {
+    return (
+      <AppLayout role="AGENT">
+        <AgentNotificationsView
+          notifications={notifications}
+          loading={isLoading}
+        />
+      </AppLayout>
+    );
+  }
 
   // Fetch notifications and SMS logs
   const fetchData = async () => {

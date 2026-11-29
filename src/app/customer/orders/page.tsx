@@ -3,12 +3,21 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import {
+  Search,
+  Droplets,
+  Truck,
+  CheckCircle2,
+  Clock,
+  XCircle,
+  Phone,
+  FileText,
+  Plus,
+} from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
-import Badge from "@/components/ui/Badge";
+import CustomerPageHeader from "@/components/customer/CustomerPageHeader";
 import Modal from "@/components/ui/Modal";
 import OrderReceipt from "@/components/invoice/OrderReceipt";
-import { SkeletonFeed } from "@/components/ui/skeleton";
-import { staggerContainer, fadeInUp, cardHoverMotion } from "@/lib/animations";
 import type { StoredOrder, OrderStatus } from "@/lib/order-store";
 
 export default function CustomerOrdersPage() {
@@ -46,376 +55,307 @@ export default function CustomerOrdersPage() {
         !q ||
         o.orderNumber.toLowerCase().includes(q) ||
         o.deliveryAddressText.toLowerCase().includes(q) ||
-        o.deliveryDigitalAddress.toLowerCase().includes(q) ||
         o.items.some((it) => it.productName.toLowerCase().includes(q));
 
       const matchesStatus =
-        statusFilter === "ALL" || o.status === statusFilter;
+        statusFilter === "ALL" ||
+        (statusFilter === "ACTIVE"
+          ? o.status === "PENDING" ||
+            o.status === "ASSIGNED" ||
+            o.status === "OUT_FOR_DELIVERY"
+          : o.status === statusFilter);
 
       return matchesSearch && matchesStatus;
     });
   }, [orders, search, statusFilter]);
 
-  const getStatusBadge = (status: OrderStatus) => {
+  const getStatusMeta = (status: OrderStatus) => {
     switch (status) {
       case "DELIVERED":
-        return <Badge color="success" size="sm">Delivered</Badge>;
+        return {
+          label: "Delivered",
+          color: "text-[#34C759] dark:text-[#30D158]",
+          bg: "bg-[#34C759]/12 dark:bg-[#30D158]/15",
+          icon: CheckCircle2,
+        };
       case "OUT_FOR_DELIVERY":
-        return <Badge color="info" size="sm">Out for Delivery</Badge>;
+        return {
+          label: "On the Way",
+          color: "text-[#007AFF] dark:text-[#0A84FF]",
+          bg: "bg-[#007AFF]/12 dark:bg-[#0A84FF]/15",
+          icon: Truck,
+        };
       case "ASSIGNED":
-        return <Badge color="primary" size="sm">Driver Assigned</Badge>;
-      case "PENDING":
-        return <Badge color="warning" size="sm">Order Placed</Badge>;
+        return {
+          label: "Driver Assigned",
+          color: "text-[#30B0C7] dark:text-[#64D2FF]",
+          bg: "bg-[#30B0C7]/12 dark:bg-[#64D2FF]/15",
+          icon: Truck,
+        };
       case "CANCELLED":
-        return <Badge color="dark" size="sm">Cancelled</Badge>;
+        return {
+          label: "Cancelled",
+          color: "text-[#FF3B30] dark:text-[#FF453A]",
+          bg: "bg-[#FF3B30]/12 dark:bg-[#FF453A]/15",
+          icon: XCircle,
+        };
+      default:
+        return {
+          label: "Order Placed",
+          color: "text-[#FF9500] dark:text-[#FF9F0A]",
+          bg: "bg-[#FF9500]/12 dark:bg-[#FF9F0A]/15",
+          icon: Clock,
+        };
     }
-  };
-
-  const openTracking = (order: StoredOrder) => {
-    setSelectedOrder(order);
-    setIsTrackingModalOpen(true);
   };
 
   return (
     <AppLayout role="CUSTOMER">
-      <div className="max-w-4xl mx-auto space-y-6 pb-12">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-gray-100 dark:border-gray-800/80">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
-              My Orders &amp; Deliveries
-            </h1>
-            <p className="mt-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-              Track active water deliveries and view refill receipts across Ghana.
-            </p>
-          </div>
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        className="space-y-5"
+      >
+        <CustomerPageHeader
+          title="Track Orders"
+          subtitle="Live delivery updates & receipts"
+          backHref="/customer"
+          rightElement={
+            <Link
+              href="/customer/order"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-bold bg-[#007AFF] dark:bg-[#0A84FF] text-white hover:opacity-90 transition"
+            >
+              <Plus className="size-4" />
+              Order
+            </Link>
+          }
+        />
 
-          <Link
-            href="/customer/order"
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-[#0055a4] hover:bg-[#003d7a] active:bg-[#003d7a] transition shadow-sm self-start sm:self-auto cursor-pointer"
-          >
-            <svg className="size-4" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
-            </svg>
-            <span>+ Order Refill</span>
-          </Link>
-        </div>
-
-        {/* Filter Bar */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="sm:col-span-2 relative">
+        {/* Pill Search & Status Filter */}
+        <div className="flex flex-col sm:flex-row gap-3">
+          <div className="relative flex-1">
+            <Search className="size-4 text-[#8E8E93] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
-              placeholder="Search by order number (FNW-...), area, or product..."
+              placeholder="Search order number, item, or area"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full h-11 pl-10 pr-3.5 text-xs sm:text-sm rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-950 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition shadow-sm"
+              className="w-full h-11 pl-10 pr-4 rounded-full bg-white dark:bg-[#1C1C1E] text-[14px] text-[#1C1C1E] dark:text-white placeholder-[#8E8E93] focus:outline-none shadow-[0_2px_10px_rgba(0,0,0,0.03)] dark:shadow-none"
             />
-            <svg
-              className="size-4 text-gray-400 absolute left-3.5 top-3.5 pointer-events-none"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-              />
-            </svg>
           </div>
 
-          <div>
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              aria-label="Filter by order status"
-              className="w-full h-11 px-3.5 text-xs sm:text-sm rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-950 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition cursor-pointer shadow-sm"
-            >
-              <option value="ALL">All Statuses</option>
-              <option value="PENDING">Order Placed</option>
-              <option value="ASSIGNED">Driver Assigned</option>
-              <option value="OUT_FOR_DELIVERY">Out for Delivery</option>
-              <option value="DELIVERED">Delivered</option>
-              <option value="CANCELLED">Cancelled</option>
-            </select>
+          <div className="flex items-center gap-1.5 p-1 rounded-full bg-white dark:bg-[#1C1C1E] shadow-[0_2px_10px_rgba(0,0,0,0.03)] dark:shadow-none overflow-x-auto">
+            {[
+              { id: "ALL", label: "All" },
+              { id: "ACTIVE", label: "Active" },
+              { id: "DELIVERED", label: "Delivered" },
+              { id: "CANCELLED", label: "Cancelled" },
+            ].map((tab) => {
+              const active = statusFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setStatusFilter(tab.id)}
+                  className={`px-3.5 py-1.5 rounded-full text-[12.5px] font-bold transition cursor-pointer whitespace-nowrap ${
+                    active
+                      ? "bg-[#007AFF] dark:bg-[#0A84FF] text-white"
+                      : "text-[#8E8E93] hover:text-[#1C1C1E] dark:hover:text-white"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
         {/* Orders List */}
         {loading ? (
-          <SkeletonFeed count={4} />
+          <div className="space-y-3">
+            {[1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className="h-28 rounded-3xl bg-white dark:bg-[#1C1C1E] animate-pulse"
+              />
+            ))}
+          </div>
         ) : filteredOrders.length === 0 ? (
-          <div className="p-8 text-center bg-white dark:bg-gray-900/70 rounded-xl border border-gray-100 dark:border-gray-800/80 shadow-sm">
-            <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-              No orders found matching your search.
+          <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-10 text-center shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none">
+            <Droplets className="size-9 text-[#007AFF] dark:text-[#0A84FF] mx-auto mb-3" />
+            <p className="text-[16px] font-bold text-[#1C1C1E] dark:text-white">
+              No orders found
+            </p>
+            <p className="text-[13px] text-[#8E8E93] mt-1 mb-4">
+              {search
+                ? `No orders match "${search}".`
+                : "Your water deliveries will appear here once placed."}
             </p>
             <Link
               href="/customer/order"
-              className="mt-3.5 inline-block px-5 py-2.5 rounded-xl text-xs font-bold bg-[#0055a4] hover:bg-[#003d7a] text-white transition shadow-sm"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[13.5px] font-bold bg-[#007AFF] dark:bg-[#0A84FF] text-white"
             >
-              Place Your First Refill Order
+              Order Water
             </Link>
           </div>
         ) : (
-          <motion.div
-            variants={staggerContainer}
-            initial="initial"
-            animate="animate"
-            className="space-y-4"
-          >
-            {filteredOrders.map((ord) => (
-              <motion.div
-                key={ord.id}
-                variants={fadeInUp}
-                whileHover={cardHoverMotion.whileHover}
-                transition={cardHoverMotion.transition}
-                className="p-5 sm:p-6 rounded-xl border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-sm space-y-3.5"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-gray-100 dark:border-gray-800">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-gray-900 dark:text-white">
-                      {ord.orderNumber}
-                    </span>
-                    <span className="text-xs text-gray-400">•</span>
-                    <span className="text-xs text-gray-500 dark:text-gray-400">
-                      {new Date(ord.createdAt).toLocaleDateString("en-GB", {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      })}
-                    </span>
-                  </div>
+          <div className="space-y-3">
+            {filteredOrders.map((order) => {
+              const meta = getStatusMeta(order.status);
+              const StatusIcon = meta.icon;
+              const itemSummary = order.items
+                .map((i) => `${i.quantity}× ${i.productName}`)
+                .join(", ");
 
-                  <div className="flex items-center gap-3 self-start sm:self-auto">
-                    {getStatusBadge(ord.status)}
-                    <span className="text-sm font-bold text-gray-900 dark:text-white">
-                      GH₵ {ord.totalAmount.toFixed(2)}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Items & Address Summary */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div>
-                    <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block mb-1">
-                      Ordered Products
-                    </span>
-                    <div className="space-y-1">
-                      {ord.items.map((it) => (
-                        <div key={it.id} className="text-gray-800 dark:text-gray-200 font-semibold">
-                          {it.productName} × {it.quantity}
+              return (
+                <div
+                  key={order.id}
+                  className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none space-y-4"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div
+                        className={`size-11 rounded-full ${meta.bg} flex items-center justify-center shrink-0`}
+                      >
+                        <StatusIcon className={`size-5 ${meta.color}`} />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-[16px] font-extrabold text-[#1C1C1E] dark:text-white">
+                            #{order.orderNumber}
+                          </span>
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${meta.bg} ${meta.color}`}
+                          >
+                            {meta.label}
+                          </span>
                         </div>
-                      ))}
+                        <p className="text-[13px] text-[#8E8E93] mt-0.5 truncate">
+                          {itemSummary}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="text-right shrink-0">
+                      <p className="text-[16px] font-extrabold text-[#1C1C1E] dark:text-white tabular-nums">
+                        GH₵ {order.totalAmount.toFixed(2)}
+                      </p>
+                      <p className="text-[11.5px] text-[#8E8E93]">
+                        {new Date(order.createdAt).toLocaleDateString()}
+                      </p>
                     </div>
                   </div>
 
-                  <div>
-                    <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block mb-1">
-                      Delivery Location &amp; Time
-                    </span>
-                    <div className="text-gray-800 dark:text-gray-200 font-medium">
-                      {ord.deliveryAddressText}
-                    </div>
-                    <div className="font-mono text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
-                      GPS: {ord.deliveryDigitalAddress} • {ord.deliverySlot}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-black/[0.05] dark:border-white/[0.06]">
+                    <p className="text-[12.5px] text-[#8E8E93] truncate max-w-md">
+                      {order.deliveryAddressText}
+                    </p>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedOrder(order);
+                          setIsTrackingModalOpen(true);
+                        }}
+                        className="px-4 py-1.5 rounded-full text-[12.5px] font-bold bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#1C1C1E] dark:text-white cursor-pointer"
+                      >
+                        Track
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setReceiptOrder(order);
+                          setIsReceiptModalOpen(true);
+                        }}
+                        className="inline-flex items-center gap-1 px-4 py-1.5 rounded-full text-[12.5px] font-bold bg-[#007AFF]/12 dark:bg-[#0A84FF]/15 text-[#007AFF] dark:text-[#0A84FF] cursor-pointer"
+                      >
+                        <FileText className="size-3.5" />
+                        Receipt
+                      </button>
                     </div>
                   </div>
                 </div>
-
-                {/* Tracking Action & Details */}
-                <div className="pt-2 flex items-center justify-between border-t border-gray-100 dark:border-gray-800">
-                  <span className="text-[11px] font-medium text-gray-500 dark:text-gray-400">
-                    {ord.hasEmptyBottleExchange ? "Empty Bottles Exchanged" : "Bottle Deposit Paid"}
-                  </span>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setReceiptOrder(ord);
-                        setIsReceiptModalOpen(true);
-                      }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-gray-700 dark:text-gray-300 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 transition cursor-pointer"
-                    >
-                      <svg className="size-3.5" viewBox="0 0 20 20" fill="currentColor">
-                        <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clipRule="evenodd" />
-                      </svg>
-                      <span>Receipt</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => openTracking(ord)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold text-[#0055a4] dark:text-sky-400 bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 dark:hover:bg-blue-900/60 transition cursor-pointer"
-                    >
-                      <span>Track Delivery</span>
-                      <svg className="size-3.5" viewBox="0 0 20 20" fill="currentColor">
-                        <path fillRule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clipRule="evenodd" />
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </motion.div>
+              );
+            })}
+          </div>
         )}
 
-        {/* Modal: Live Delivery Tracking Stepper */}
+        {/* Tracking Timeline Modal */}
         <Modal
           isOpen={isTrackingModalOpen}
           onClose={() => setIsTrackingModalOpen(false)}
-          title={`Delivery Tracking: ${selectedOrder?.orderNumber}`}
+          title={
+            selectedOrder
+              ? `Order #${selectedOrder.orderNumber}`
+              : "Delivery Status"
+          }
         >
           {selectedOrder && (
             <div className="space-y-4">
-              <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700 flex items-center justify-between">
-                <div>
-                  <span className="text-[11px] text-gray-500 dark:text-gray-400 block">
-                    Order Status
-                  </span>
-                  <div className="mt-0.5">{getStatusBadge(selectedOrder.status)}</div>
-                </div>
-                <div className="text-right">
-                  <span className="text-[11px] text-gray-500 dark:text-gray-400 block">
-                    Total Paid
-                  </span>
-                  <span className="text-sm font-bold text-gray-900 dark:text-white">
-                    GH₵ {selectedOrder.totalAmount.toFixed(2)}
-                  </span>
-                </div>
-              </div>
-
-              {/* Stepper */}
-              <div className="relative pl-6 space-y-4 py-2 before:absolute before:left-2 before:top-3 before:bottom-3 before:w-0.5 before:bg-[#0055a4]">
-                {/* 1. Order Placed */}
-                <div className="relative">
-                  <div className="absolute -left-6 top-0.5 size-3 rounded-full bg-[#0055a4] ring-4 ring-blue-100 dark:ring-blue-950" />
-                  <span className="text-xs font-bold text-gray-900 dark:text-white block">
-                    1. Order Placed
-                  </span>
-                  <span className="text-[11px] text-gray-500 dark:text-gray-400">
-                    Order confirmed and queued in dispatch system
-                  </span>
-                </div>
-
-                {/* 2. Driver Assigned */}
-                <div className="relative">
-                  <div
-                    className={`absolute -left-6 top-0.5 size-3 rounded-full ${
-                      selectedOrder.status === "ASSIGNED" ||
-                      selectedOrder.status === "OUT_FOR_DELIVERY" ||
-                      selectedOrder.status === "DELIVERED"
-                        ? "bg-[#0055a4] ring-4 ring-blue-100 dark:ring-blue-950"
-                        : "bg-gray-300 dark:bg-gray-700"
-                    }`}
-                  />
-                  <span
-                    className={`text-xs block ${
-                      selectedOrder.status === "ASSIGNED" ||
-                      selectedOrder.status === "OUT_FOR_DELIVERY" ||
-                      selectedOrder.status === "DELIVERED"
-                        ? "font-bold text-gray-900 dark:text-white"
-                        : "font-medium text-gray-500 dark:text-gray-400"
-                    }`}
-                  >
-                    2. Driver Assigned
-                  </span>
-                  <span className="text-[11px] text-gray-400">
-                    {selectedOrder.assignedDriverName || "Allocated to fleet driver"}
-                  </span>
-                </div>
-
-                {/* 3. Out for Delivery */}
-                <div className="relative">
-                  <div
-                    className={`absolute -left-6 top-0.5 size-3 rounded-full ${
-                      selectedOrder.status === "OUT_FOR_DELIVERY" ||
-                      selectedOrder.status === "DELIVERED"
-                        ? "bg-[#0055a4] ring-4 ring-blue-100 dark:ring-blue-950"
-                        : "bg-gray-300 dark:bg-gray-700"
-                    }`}
-                  />
-                  <span
-                    className={`text-xs block ${
-                      selectedOrder.status === "OUT_FOR_DELIVERY" ||
-                      selectedOrder.status === "DELIVERED"
-                        ? "font-bold text-gray-900 dark:text-white"
-                        : "font-medium text-gray-500 dark:text-gray-400"
-                    }`}
-                  >
-                    3. Out for Delivery
-                  </span>
-                  <span className="text-[11px] text-gray-400">
-                    Van en route to {selectedOrder.deliveryDigitalAddress}
-                  </span>
-                </div>
-
-                {/* 4. Delivered */}
-                <div className="relative">
-                  <div
-                    className={`absolute -left-6 top-0.5 size-3 rounded-full ${
-                      selectedOrder.status === "DELIVERED"
-                        ? "bg-emerald-500 ring-4 ring-emerald-100 dark:ring-emerald-950"
-                        : "bg-gray-300 dark:bg-gray-700"
-                    }`}
-                  />
-                  <span
-                    className={`text-xs block ${
-                      selectedOrder.status === "DELIVERED"
-                        ? "font-bold text-emerald-600 dark:text-emerald-400"
-                        : "font-medium text-gray-500 dark:text-gray-400"
-                    }`}
-                  >
-                    4. Delivered
-                  </span>
-                  <span className="text-[11px] text-gray-400">
-                    Water bottles delivered to destination
-                  </span>
-                </div>
-              </div>
-
-              {/* Delivery Details */}
-              <div className="pt-3 border-t border-gray-100 dark:border-gray-800 text-xs space-y-1">
-                <div className="text-gray-700 dark:text-gray-300">
-                  <strong>Destination:</strong> {selectedOrder.deliveryAddressText}
-                </div>
-                <div className="text-gray-500 dark:text-gray-400 font-mono">
-                  <strong>GPS:</strong> {selectedOrder.deliveryDigitalAddress}
-                </div>
-                <div className="text-gray-500 dark:text-gray-400">
-                  <strong>Time Window:</strong> {selectedOrder.deliverySlot}
-                </div>
-              </div>
-
-              <div className="flex justify-end pt-2 border-t border-gray-100 dark:border-gray-800">
-                <button
-                  type="button"
-                  onClick={() => setIsTrackingModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition cursor-pointer"
-                >
-                  Close
-                </button>
-              </div>
+              {[
+                { key: "PENDING", title: "Order Placed", desc: "We received your order" },
+                {
+                  key: "ASSIGNED",
+                  title: "Driver Assigned",
+                  desc: selectedOrder.assignedDriverName
+                    ? `${selectedOrder.assignedDriverName} will deliver your water`
+                    : "Matching a driver nearby",
+                },
+                {
+                  key: "OUT_FOR_DELIVERY",
+                  title: "On the Way",
+                  desc: "Your water is heading to you",
+                },
+                {
+                  key: "DELIVERED",
+                  title: "Delivered",
+                  desc: "Completed",
+                },
+              ].map((step, i) => {
+                const orderRank =
+                  selectedOrder.status === "DELIVERED"
+                    ? 3
+                    : selectedOrder.status === "OUT_FOR_DELIVERY"
+                    ? 2
+                    : selectedOrder.status === "ASSIGNED"
+                    ? 1
+                    : 0;
+                const done = i <= orderRank && selectedOrder.status !== "CANCELLED";
+                return (
+                  <div key={step.key} className="flex items-start gap-3">
+                    <div
+                      className={`size-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
+                        done
+                          ? "bg-[#34C759] text-white"
+                          : "bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#8E8E93]"
+                      }`}
+                    >
+                      <CheckCircle2 className="size-3.5" />
+                    </div>
+                    <div>
+                      <p className="text-[14px] font-bold text-[#1C1C1E] dark:text-white">
+                        {step.title}
+                      </p>
+                      <p className="text-[12px] text-[#8E8E93]">{step.desc}</p>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
         </Modal>
 
-        {/* Modal: Official Tax Invoice & Receipt */}
+        {/* Receipt Modal */}
         <Modal
           isOpen={isReceiptModalOpen}
           onClose={() => setIsReceiptModalOpen(false)}
-          className="max-w-3xl"
+          title="Order Receipt"
         >
-          {receiptOrder && (
-            <OrderReceipt
-              order={receiptOrder}
-              onClose={() => setIsReceiptModalOpen(false)}
-            />
-          )}
+          {receiptOrder && <OrderReceipt order={receiptOrder} />}
         </Modal>
-      </div>
+      </motion.div>
     </AppLayout>
   );
 }

@@ -1,22 +1,42 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import Image from "next/image";
+import Link from "next/link";
+import { useSession } from "next-auth/react";
 import { motion } from "framer-motion";
+import {
+  MapPin,
+  BarChart3,
+  Bell,
+  User,
+  Phone,
+  Truck,
+  CheckCircle2,
+  Navigation,
+  ChevronRight,
+} from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
-import StatCard from "@/components/common/StatCard";
-import Badge from "@/components/ui/Badge";
+import DriverPageHeader from "@/components/driver/DriverPageHeader";
+import DriverVisualHub from "@/components/driver/DriverVisualHub";
 import Modal from "@/components/ui/Modal";
-import { SkeletonFeed } from "@/components/ui/skeleton";
-import { staggerContainer, fadeInUp, cardHoverMotion } from "@/lib/animations";
 import type { DeliveryStop } from "@/lib/dispatch-store";
 
+function getGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
+
 export default function DriverDashboardPage() {
+  const { data: session } = useSession();
   const [stops, setStops] = useState<DeliveryStop[]>([]);
   const [loading, setLoading] = useState(true);
-  const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [feedback, setFeedback] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
 
-  // Point-of-Delivery Exchange Modal State
   const [isExchangeModalOpen, setIsExchangeModalOpen] = useState(false);
   const [activeStop, setActiveStop] = useState<DeliveryStop | null>(null);
   const [filledDelivered, setFilledDelivered] = useState(4);
@@ -26,7 +46,6 @@ export default function DriverDashboardPage() {
   const [customerNotes, setCustomerNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Load driver stops
   const loadDriverStops = useCallback(async () => {
     try {
       const res = await fetch("/api/driver/stops");
@@ -52,7 +71,6 @@ export default function DriverDashboardPage() {
     }
   }, [feedback]);
 
-  // Action: Start Delivery (mark Out for Delivery)
   const handleStartDelivery = async (stop: DeliveryStop) => {
     try {
       const res = await fetch("/api/driver/start", {
@@ -60,15 +78,18 @@ export default function DriverDashboardPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ orderId: stop.orderId }),
       });
-
       const data = await res.json();
       if (data.success) {
         setStops((prev) =>
-          prev.map((s) => (s.orderId === stop.orderId ? { ...s, status: "OUT_FOR_DELIVERY" } : s))
+          prev.map((s) =>
+            s.orderId === stop.orderId
+              ? { ...s, status: "OUT_FOR_DELIVERY" }
+              : s
+          )
         );
         setFeedback({
           type: "success",
-          text: `En route to ${stop.customerName} (${stop.digitalAddress}).`,
+          text: `Heading to ${stop.customerName}.`,
         });
       }
     } catch {
@@ -76,7 +97,6 @@ export default function DriverDashboardPage() {
     }
   };
 
-  // Open Delivery Details & Bottle Exchange Modal
   const openExchangeModal = (stop: DeliveryStop) => {
     setActiveStop(stop);
     setFilledDelivered(stop.bottlesDelivering);
@@ -87,7 +107,6 @@ export default function DriverDashboardPage() {
     setIsExchangeModalOpen(true);
   };
 
-  // Submit Point-of-Delivery Confirmation
   const handleSubmitExchange = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeStop) return;
@@ -106,10 +125,12 @@ export default function DriverDashboardPage() {
           customerNotes,
         }),
       });
-
       const data = await res.json();
       if (!res.ok || !data.success) {
-        setFeedback({ type: "error", text: data.message || "Failed to complete delivery." });
+        setFeedback({
+          type: "error",
+          text: data.message || "Failed to finish delivery.",
+        });
         setIsSubmitting(false);
         return;
       }
@@ -117,11 +138,10 @@ export default function DriverDashboardPage() {
       setStops((prev) =>
         prev.map((s) => (s.orderId === activeStop.orderId ? data.stop : s))
       );
-
       setIsExchangeModalOpen(false);
       setFeedback({
         type: "success",
-        text: `Stop completed! ${filledDelivered} bottles delivered, ${emptyCollected} empty collected.`,
+        text: `Delivery done! ${filledDelivered} delivered, ${emptyCollected} empties collected.`,
       });
     } catch {
       setFeedback({ type: "error", text: "Network error occurred." });
@@ -130,436 +150,410 @@ export default function DriverDashboardPage() {
     }
   };
 
-  // Metrics
+  const driverName = session?.user?.name || "Driver";
+  const firstName = driverName.split(" ")[0];
+
   const activeStops = stops.filter((s) => s.status !== "DELIVERED");
   const completedStops = stops.filter((s) => s.status === "DELIVERED");
-  const totalBottlesSwapped = completedStops.reduce((acc, s) => acc + s.bottlesDelivering, 0);
-  const totalCashCollected = completedStops
+  const nextStop =
+    activeStops.find((s) => s.status === "OUT_FOR_DELIVERY") ||
+    activeStops[0] ||
+    null;
+
+  const bottlesDelivered = completedStops.reduce(
+    (acc, s) => acc + s.bottlesDelivering,
+    0
+  );
+  const emptyCollectedTotal = completedStops.reduce(
+    (acc, s) => acc + (s.expectedEmpty ?? 0),
+    0
+  );
+  const cashCollectedTotal = completedStops
     .filter((s) => s.paymentMethod === "CASH_ON_DELIVERY")
     .reduce((acc, s) => acc + s.amount, 0);
 
   return (
     <AppLayout role="DRIVER">
-      <div className="space-y-4 max-w-2xl mx-auto pb-12">
-        {/* Toast alert */}
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        className="space-y-6"
+      >
+        <DriverPageHeader
+          showBrand
+          title={`${getGreeting()}, ${firstName}`}
+          subtitle={
+            activeStops.length > 0
+              ? `${activeStops.length} ${
+                  activeStops.length === 1 ? "stop" : "stops"
+                } left today`
+              : "All stops completed today"
+          }
+        />
+
         {feedback && (
           <div
-            className={`p-3 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-between transition-all ${
+            className={`px-4 py-3 rounded-2xl text-[13.5px] font-semibold flex items-center justify-between ${
               feedback.type === "success"
-                ? "bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-900/60 text-green-700 dark:text-green-300"
-                : "bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-300"
+                ? "bg-[#34C759]/12 text-[#248A3D] dark:text-[#30D158]"
+                : "bg-[#FF3B30]/12 text-[#FF3B30]"
             }`}
           >
             <span>{feedback.text}</span>
             <button
+              type="button"
               onClick={() => setFeedback(null)}
-              className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 cursor-pointer p-0.5"
-              aria-label="Dismiss feedback"
+              className="font-bold ml-3 cursor-pointer"
             >
-              <svg className="size-4" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-              </svg>
+              Close
             </button>
           </div>
         )}
 
-        {/* Mobile Header: Driver Profile & Vehicle info with Van Visual */}
-        <div className="bg-white dark:bg-gray-900/70 p-5 rounded-xl border border-gray-100 dark:border-gray-800/80 shadow-sm flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="relative size-12 rounded-xl overflow-hidden bg-sky-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-800 shrink-0">
-              <Image
-                src="/images/logistics/delivery-van.jpg"
-                alt="Assigned Delivery Van"
-                fill
-                sizes="48px"
-                className="object-cover"
-              />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-base font-bold text-gray-900 dark:text-white">
-                  Kwame Asante
-                </h1>
-                <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
-              </div>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
-                Van 01 (GT-4421-23) • Assigned Route
-              </p>
-            </div>
-          </div>
-
-          <Badge color="success" size="sm">
-            On Duty
-          </Badge>
-        </div>
-
-        {/* 4-Stat Metric Strip */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard
-            title="Pending Stops"
-            value={activeStops.length}
-            c1="#ed8936"
-            c2="#c05621"
-            valueClassName="text-amber-600 dark:text-amber-400"
-            icon={
-              <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
-              </svg>
-            }
-          />
-          <StatCard
-            title="Completed"
-            value={completedStops.length}
-            c1="#48bb78"
-            c2="#2f855a"
-            valueClassName="text-emerald-600 dark:text-emerald-400"
-            icon={
-              <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-            }
-          />
-          <StatCard
-            title="Exchanged"
-            value={totalBottlesSwapped}
-            c1="#4299e1"
-            c2="#2b6cb0"
-            valueClassName="text-[#0055a4] dark:text-sky-400"
-            icon={
-              <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
-              </svg>
-            }
-          />
-          <StatCard
-            title="Cash to Collect"
-            value={`GH₵ ${totalCashCollected.toFixed(0)}`}
-            c1="#9f7aea"
-            c2="#6b46c1"
-            icon={
-              <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
-                <path d="M10.75 2.75a.75.75 0 00-1.5 0v1.087a4.5 4.5 0 00-2.42 1.343.75.75 0 101.06 1.06 3 3 0 012.86-.74v4.54a4.5 4.5 0 00-2.42 1.343.75.75 0 101.06 1.06 3 3 0 011.5-.477v1.134a.75.75 0 001.5 0v-1.087a4.5 4.5 0 002.42-1.343.75.75 0 10-1.06-1.06 3 3 0 01-2.86.74v-4.54a4.5 4.5 0 002.42-1.343.75.75 0 10-1.06-1.06 3 3 0 01-1.5.477V2.75z" />
-              </svg>
-            }
-          />
-        </div>
-
-        {/* Section Title */}
-        <div className="flex items-center justify-between pt-1">
-          <h2 className="text-sm font-bold text-gray-900 dark:text-white">
-            Today&apos;s Delivery Stops ({stops.length})
-          </h2>
-          <span className="text-xs text-gray-400">
-            {activeStops.length} pending
-          </span>
-        </div>
-
-        {/* Delivery Stops List */}
+        {/* Editorial Shift Cash Strip directly on canvas (no card box) */}
         {loading ? (
-          <SkeletonFeed count={3} />
-        ) : stops.length === 0 ? (
-          <div className="p-8 text-center text-xs text-gray-400 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800">
-            No delivery stops assigned to your van today.
+          <div className="pt-1 space-y-4 animate-pulse">
+            <div className="flex items-center justify-between">
+              <div className="h-3 w-20 rounded-full bg-black/[0.08] dark:bg-white/[0.1]" />
+              <div className="h-5 w-16 rounded-full bg-black/[0.08] dark:bg-white/[0.1]" />
+            </div>
+            <div className="flex items-baseline justify-between gap-4">
+              <div className="h-9 w-44 rounded-2xl bg-black/[0.08] dark:bg-white/[0.1]" />
+              <div className="h-4 w-32 rounded-full bg-black/[0.08] dark:bg-white/[0.1]" />
+            </div>
+            <div className="flex gap-2.5">
+              <div className="h-11 w-36 rounded-full bg-black/[0.08] dark:bg-white/[0.1]" />
+              <div className="h-11 w-36 rounded-full bg-white dark:bg-[#1C1C1E]" />
+            </div>
           </div>
         ) : (
-          <motion.div
-            variants={staggerContainer}
-            initial="initial"
-            animate="animate"
-            className="space-y-3"
-          >
-            {stops.map((stop) => {
-              const isDelivered = stop.status === "DELIVERED";
-              const isEnRoute = stop.status === "OUT_FOR_DELIVERY";
+          <div className="pt-1">
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-[12px] font-bold uppercase tracking-wider text-[#8E8E93]">
+                SHIFT CASH
+              </span>
+              <span className="px-3 py-0.5 rounded-full text-[11px] font-bold bg-[#34C759]/15 text-[#248A3D] dark:text-[#30D158]">
+                On Duty
+              </span>
+            </div>
+            <div className="flex flex-wrap items-baseline justify-between gap-4 mb-4">
+              <p className="text-[36px] font-extrabold tracking-tight text-[#1C1C1E] dark:text-white tabular-nums">
+                GH₵ {cashCollectedTotal.toFixed(2)}
+              </p>
+              <p className="text-[13px] font-semibold text-[#8E8E93]">
+                {completedStops.length} completed · {activeStops.length} left
+              </p>
+            </div>
 
-              return (
-                <motion.div
-                  key={stop.orderId}
-                  variants={fadeInUp}
-                  whileHover={cardHoverMotion.whileHover}
-                  transition={cardHoverMotion.transition}
-                  className={`p-5 rounded-xl border transition shadow-sm bg-white dark:bg-gray-900/70 space-y-3.5 ${
-                    isEnRoute
-                      ? "border-sky-500 ring-2 ring-sky-500/20"
-                      : isDelivered
-                      ? "border-gray-100 dark:border-gray-800/60 opacity-80"
-                      : "border-gray-100 dark:border-gray-800/80"
-                  }`}
-                >
-                  {/* Top: Order & Status */}
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-gray-900 dark:text-white">
-                        {stop.orderNumber}
-                      </span>
-                      <span className="text-gray-300 dark:text-gray-700">•</span>
-                      <span className="text-[11px] text-gray-500 dark:text-gray-400">
-                        {stop.deliverySlot}
-                      </span>
-                    </div>
-
-                    {isDelivered ? (
-                      <Badge color="success" size="sm">Delivered</Badge>
-                    ) : isEnRoute ? (
-                      <Badge color="info" size="sm">En Route</Badge>
-                    ) : (
-                      <Badge color="warning" size="sm">Assigned</Badge>
-                    )}
-                  </div>
-
-                  {/* Customer & Location */}
-                  <div>
-                    <h3 className="text-sm font-bold text-gray-900 dark:text-white">
-                      {stop.customerName}
-                    </h3>
-                    <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">
-                      {stop.deliveryAddress}
-                    </p>
-                    <div className="mt-1 flex items-center gap-2 text-xs">
-                      <span className="font-mono font-semibold px-2 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 text-[11px]">
-                        {stop.digitalAddress}
-                      </span>
-                      <span className="text-[#0055a4] dark:text-blue-light-400 font-medium">
-                        {stop.bottlesDelivering} Bottles (19L)
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Special Notes if any */}
-                  {stop.deliveryInstructions && (
-                    <div className="p-2 rounded-xl bg-gray-50 dark:bg-gray-800/40 border border-gray-100 dark:border-gray-800 text-[11px] text-gray-500 dark:text-gray-400">
-                      <strong>Note:</strong> {stop.deliveryInstructions}
-                    </div>
-                  )}
-
-                  {/* Quick Mobile Action Links (Call & Navigate) */}
-                  <div className="grid grid-cols-2 gap-2 pt-1 border-t border-gray-100 dark:border-gray-800">
-                    <a
-                      href={`tel:${stop.customerPhone}`}
-                      className="py-2 rounded-xl text-xs font-semibold text-center bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-200 transition flex items-center justify-center gap-1.5"
-                    >
-                      <svg className="size-3.5 fill-current" viewBox="0 0 20 20">
-                        <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
-                      </svg>
-                      Call ({stop.customerPhone})
-                    </a>
-
-                    <a
-                      href={`https://maps.google.com/?q=${encodeURIComponent(stop.deliveryAddress + " " + stop.digitalAddress + ", Ghana")}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="py-2 rounded-xl text-xs font-semibold text-center bg-blue-light-50 dark:bg-blue-light-950/60 hover:bg-blue-light-100 text-blue-light-600 dark:text-blue-light-400 transition flex items-center justify-center gap-1.5"
-                    >
-                      <svg className="size-3.5 fill-current" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
-                      </svg>
-                      Open Maps GPS
-                    </a>
-                  </div>
-
-                  {/* Primary Progression Button */}
-                  {!isDelivered && (
-                    <div className="pt-1">
-                      {!isEnRoute ? (
-                        <button
-                          type="button"
-                          onClick={() => handleStartDelivery(stop)}
-                          className="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-[#0055a4] hover:bg-[#003d7a] active:bg-[#003d7a] transition shadow-sm cursor-pointer"
-                        >
-                          Start Delivery
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => openExchangeModal(stop)}
-                          className="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 transition shadow-sm cursor-pointer flex items-center justify-center gap-1.5"
-                        >
-                          Complete Delivery
-                        </button>
-                      )}
-                    </div>
-                  )}
-                </motion.div>
-              );
-            })}
-          </motion.div>
+            <div className="flex flex-wrap gap-2.5">
+              <Link
+                href="/driver/stops"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-[14px] font-bold bg-[#007AFF] dark:bg-[#0A84FF] text-white hover:opacity-90 transition"
+              >
+                <MapPin className="size-4" />
+                View All Stops
+              </Link>
+              <Link
+                href="/driver/summary"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-[14px] font-bold bg-white dark:bg-[#1C1C1E] text-[#007AFF] dark:text-[#0A84FF] shadow-[0_2px_10px_rgba(0,0,0,0.03)] dark:shadow-none hover:opacity-90 transition"
+              >
+                <BarChart3 className="size-4" />
+                Shift Summary
+              </Link>
+            </div>
+          </div>
         )}
 
-        {/* MODAL: Complete Delivery */}
+        {/* Lively Animated Visuals */}
+        {loading ? (
+          <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-6 h-44 animate-pulse flex items-center gap-6">
+            <div className="size-24 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] shrink-0" />
+            <div className="flex-1 space-y-3">
+              <div className="h-3 w-3/4 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+              <div className="h-2.5 w-full rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+              <div className="h-3 w-2/3 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+              <div className="h-2.5 w-full rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+            </div>
+          </div>
+        ) : (
+          <DriverVisualHub
+            totalStops={stops.length}
+            completedStops={completedStops.length}
+            bottlesDelivered={bottlesDelivered}
+            emptyCollected={emptyCollectedTotal}
+          />
+        )}
+
+        {/* Explore 2x2 / 4-Column Grid */}
+        <section>
+          <h2 className="text-[20px] font-extrabold tracking-tight text-[#1C1C1E] dark:text-white mb-3">
+            Explore
+          </h2>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <Link
+              href="/driver/stops"
+              className="bg-white dark:bg-[#1C1C1E] rounded-[22px] p-4 sm:p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none hover:scale-[1.01] transition flex flex-col items-start gap-2"
+            >
+              <MapPin className="size-6 text-[#30B0C7] dark:text-[#64D2FF]" />
+              <div>
+                <p className="text-[15px] font-bold text-[#1C1C1E] dark:text-white">
+                  Stops
+                </p>
+                <p className="text-[12px] text-[#8E8E93]">
+                  {activeStops.length} pending
+                </p>
+              </div>
+            </Link>
+
+            <Link
+              href="/driver/summary"
+              className="bg-white dark:bg-[#1C1C1E] rounded-[22px] p-4 sm:p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none hover:scale-[1.01] transition flex flex-col items-start gap-2"
+            >
+              <BarChart3 className="size-6 text-[#34C759] dark:text-[#30D158]" />
+              <div>
+                <p className="text-[15px] font-bold text-[#1C1C1E] dark:text-white">
+                  Summary
+                </p>
+                <p className="text-[12px] text-[#8E8E93]">
+                  Cash &amp; bottles
+                </p>
+              </div>
+            </Link>
+
+            <Link
+              href="/notifications"
+              className="bg-white dark:bg-[#1C1C1E] rounded-[22px] p-4 sm:p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none hover:scale-[1.01] transition flex flex-col items-start gap-2"
+            >
+              <Bell className="size-6 text-[#FF9500] dark:text-[#FF9F0A]" />
+              <div>
+                <p className="text-[15px] font-bold text-[#1C1C1E] dark:text-white">
+                  Alerts
+                </p>
+                <p className="text-[12px] text-[#8E8E93]">Route updates</p>
+              </div>
+            </Link>
+
+            <Link
+              href="/profile"
+              className="bg-white dark:bg-[#1C1C1E] rounded-[22px] p-4 sm:p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none hover:scale-[1.01] transition flex flex-col items-start gap-2"
+            >
+              <User className="size-6 text-[#AF52DE] dark:text-[#BF5AF2]" />
+              <div>
+                <p className="text-[15px] font-bold text-[#1C1C1E] dark:text-white">
+                  Profile
+                </p>
+                <p className="text-[12px] text-[#8E8E93]">Account &amp; theme</p>
+              </div>
+            </Link>
+          </div>
+        </section>
+
+        {/* Next Assigned Stop Card */}
+        <section>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-[20px] font-extrabold tracking-tight text-[#1C1C1E] dark:text-white">
+              Next Stop
+            </h2>
+            <Link
+              href="/driver/stops"
+              className="inline-flex items-center gap-1 text-[13.5px] font-semibold text-[#007AFF] dark:text-[#0A84FF]"
+            >
+              See All
+              <ChevronRight className="size-4" />
+            </Link>
+          </div>
+
+          {loading ? (
+            <div className="h-36 rounded-3xl bg-white dark:bg-[#1C1C1E] animate-pulse" />
+          ) : !nextStop ? (
+            <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-8 text-center shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none">
+              <CheckCircle2 className="size-9 text-[#34C759] mx-auto mb-2" />
+              <p className="text-[15px] font-bold text-[#1C1C1E] dark:text-white">
+                All caught up!
+              </p>
+              <p className="text-[13px] text-[#8E8E93] mt-0.5">
+                No pending delivery stops right now.
+              </p>
+            </div>
+          ) : (
+            <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 sm:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="size-11 rounded-full bg-[#007AFF]/12 dark:bg-[#0A84FF]/15 flex items-center justify-center shrink-0">
+                    <Truck className="size-5 text-[#007AFF] dark:text-[#0A84FF]" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-[16px] font-extrabold text-[#1C1C1E] dark:text-white truncate">
+                        {nextStop.customerName}
+                      </span>
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                          nextStop.status === "OUT_FOR_DELIVERY"
+                            ? "bg-[#007AFF]/15 text-[#007AFF] dark:text-[#0A84FF]"
+                            : "bg-[#FF9500]/15 text-[#C93400] dark:text-[#FF9F0A]"
+                        }`}
+                      >
+                        {nextStop.status === "OUT_FOR_DELIVERY"
+                          ? "On the Way"
+                          : "Assigned"}
+                      </span>
+                    </div>
+                    <p className="text-[13px] text-[#8E8E93] mt-0.5 truncate">
+                      {nextStop.deliveryAddress}
+                      {nextStop.digitalAddress
+                        ? ` · ${nextStop.digitalAddress}`
+                        : ""}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="text-right shrink-0">
+                  <p className="text-[15px] font-extrabold text-[#1C1C1E] dark:text-white tabular-nums">
+                    {nextStop.bottlesDelivering} bottles
+                  </p>
+                  <p className="text-[12px] text-[#8E8E93]">
+                    {nextStop.paymentMethod === "CASH_ON_DELIVERY"
+                      ? `Collect GH₵ ${nextStop.amount.toFixed(2)}`
+                      : "Paid online"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-black/[0.05] dark:border-white/[0.06]">
+                {nextStop.customerPhone && (
+                  <a
+                    href={`tel:${nextStop.customerPhone}`}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-bold bg-[#34C759] text-white"
+                  >
+                    <Phone className="size-3.5" />
+                    Call Customer
+                  </a>
+                )}
+
+                {nextStop.status !== "OUT_FOR_DELIVERY" && (
+                  <button
+                    type="button"
+                    onClick={() => handleStartDelivery(nextStop)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-bold bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#1C1C1E] dark:text-white cursor-pointer"
+                  >
+                    <Navigation className="size-3.5 text-[#007AFF]" />
+                    Start Delivery
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => openExchangeModal(nextStop)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-bold bg-[#007AFF] dark:bg-[#0A84FF] text-white cursor-pointer ml-auto"
+                >
+                  <CheckCircle2 className="size-3.5" />
+                  Complete Stop
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* Complete Delivery / Bottle Exchange Modal */}
         <Modal
           isOpen={isExchangeModalOpen}
           onClose={() => setIsExchangeModalOpen(false)}
-          title={`Complete Delivery: ${activeStop?.orderNumber}`}
+          title={
+            activeStop
+              ? `Complete #${activeStop.orderNumber}`
+              : "Complete Delivery"
+          }
         >
           {activeStop && (
             <form onSubmit={handleSubmitExchange} className="space-y-4">
-              <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700 text-xs space-y-1">
-                <div>
-                  <strong>Customer:</strong> {activeStop.customerName}
-                </div>
-                <div>
-                  <strong>Address:</strong> {activeStop.deliveryAddress} ({activeStop.digitalAddress})
-                </div>
-                <div>
-                  <strong>Order Total:</strong> GH₵ {activeStop.amount.toFixed(2)}{" "}
-                  <span className="font-semibold text-[#0055a4] dark:text-blue-light-400">
-                    ({activeStop.paymentMethod === "CASH_ON_DELIVERY" ? "Cash to Collect" : "Pre-paid Mobile Money"})
-                  </span>
-                </div>
-              </div>
-
-              {/* Counters */}
               <div className="grid grid-cols-2 gap-3">
-                {/* Filled Delivered */}
-                <div className="p-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
-                  <span className="text-[11px] font-bold text-gray-700 dark:text-gray-300 block mb-2">
+                <div>
+                  <label className="block text-[12px] font-bold text-[#8E8E93] uppercase mb-1">
                     Bottles Delivered
-                  </span>
-                  <div className="flex items-center justify-between">
-                    <button
-                      type="button"
-                      onClick={() => setFilledDelivered(Math.max(0, filledDelivered - 1))}
-                      aria-label="Decrease bottles delivered"
-                      className="size-8 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-white font-bold flex items-center justify-center cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-700"
-                    >
-                      <svg className="size-3.5" viewBox="0 0 20 20" fill="currentColor">
-                        <path fillRule="evenodd" d="M4 10a.75.75 0 01.75-.75h10.5a.75.75 0 010 1.5H4.75A.75.75 0 014 10z" clipRule="evenodd" />
-                      </svg>
-                    </button>
-                    <span className="text-base font-bold text-[#0055a4] dark:text-blue-light-400">
-                      {filledDelivered}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setFilledDelivered(filledDelivered + 1)}
-                      aria-label="Increase bottles delivered"
-                      className="size-8 rounded-lg bg-[#0055a4] text-white font-bold flex items-center justify-center cursor-pointer hover:bg-[#004488]"
-                    >
-                      <svg className="size-3.5" viewBox="0 0 20 20" fill="currentColor">
-                        <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
-                      </svg>
-                    </button>
-                  </div>
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={filledDelivered}
+                    onChange={(e) =>
+                      setFilledDelivered(parseInt(e.target.value || "0", 10))
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[15px] font-bold text-[#1C1C1E] dark:text-white focus:outline-none"
+                  />
                 </div>
-
-                {/* Empty Collected */}
-                <div className="p-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
-                  <span className="text-[11px] font-bold text-gray-700 dark:text-gray-300 block mb-2">
-                    Empty Bottles Collected
-                  </span>
-                  <div className="flex items-center justify-between">
-                    <button
-                      type="button"
-                      onClick={() => setEmptyCollected(Math.max(0, emptyCollected - 1))}
-                      aria-label="Decrease empty bottles collected"
-                      className="size-8 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-white font-bold flex items-center justify-center cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-700"
-                    >
-                      <svg className="size-3.5" viewBox="0 0 20 20" fill="currentColor">
-                        <path fillRule="evenodd" d="M4 10a.75.75 0 01.75-.75h10.5a.75.75 0 010 1.5H4.75A.75.75 0 014 10z" clipRule="evenodd" />
-                      </svg>
-                    </button>
-                    <span className="text-base font-bold text-emerald-600 dark:text-emerald-400">
-                      {emptyCollected}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setEmptyCollected(emptyCollected + 1)}
-                      aria-label="Increase empty bottles collected"
-                      className="size-8 rounded-lg bg-emerald-600 text-white font-bold flex items-center justify-center cursor-pointer hover:bg-emerald-700"
-                    >
-                      <svg className="size-3.5" viewBox="0 0 20 20" fill="currentColor">
-                        <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
-                      </svg>
-                    </button>
-                  </div>
+                <div>
+                  <label className="block text-[12px] font-bold text-[#8E8E93] uppercase mb-1">
+                    Empties Collected
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={emptyCollected}
+                    onChange={(e) =>
+                      setEmptyCollected(parseInt(e.target.value || "0", 10))
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[15px] font-bold text-[#1C1C1E] dark:text-white focus:outline-none"
+                  />
                 </div>
               </div>
 
-              {/* Damaged Bottles Counter */}
-              <div className="p-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 flex items-center justify-between">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <span className="text-xs font-bold text-gray-700 dark:text-gray-300 block">
+                  <label className="block text-[12px] font-bold text-[#8E8E93] uppercase mb-1">
                     Damaged Bottles
-                  </span>
-                  <span className="text-[10px] text-gray-400">Bottles needing repair</span>
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={damagedCount}
+                    onChange={(e) =>
+                      setDamagedCount(parseInt(e.target.value || "0", 10))
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[15px] font-bold text-[#1C1C1E] dark:text-white focus:outline-none"
+                  />
                 </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setDamagedCount(Math.max(0, damagedCount - 1))}
-                    aria-label="Decrease damaged bottles"
-                    className="size-7 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-white font-bold flex items-center justify-center cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-700"
-                  >
-                    <svg className="size-3.5" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M4 10a.75.75 0 01.75-.75h10.5a.75.75 0 010 1.5H4.75A.75.75 0 014 10z" clipRule="evenodd" />
-                    </svg>
-                  </button>
-                  <span className="w-5 text-center text-xs font-bold text-red-600">
-                    {damagedCount}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setDamagedCount(damagedCount + 1)}
-                    aria-label="Increase damaged bottles"
-                    className="size-7 rounded-lg bg-red-600 text-white font-bold flex items-center justify-center cursor-pointer hover:bg-red-700"
-                  >
-                    <svg className="size-3.5" viewBox="0 0 20 20" fill="currentColor">
-                      <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
-                    </svg>
-                  </button>
-                </div>
-              </div>
-
-              {/* Cash Collection Input if Cash on Delivery */}
-              {activeStop.paymentMethod === "CASH_ON_DELIVERY" && (
                 <div>
-                  <label className="text-xs font-bold text-gray-900 dark:text-white uppercase tracking-wider block mb-1">
+                  <label className="block text-[12px] font-bold text-[#8E8E93] uppercase mb-1">
                     Cash Collected (GH₵)
                   </label>
                   <input
                     type="number"
                     step="0.01"
+                    min={0}
                     value={cashCollected}
-                    onChange={(e) => setCashCollected(parseFloat(e.target.value) || 0)}
-                    className="w-full h-9.5 px-3 text-xs font-mono font-bold rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4]"
+                    onChange={(e) =>
+                      setCashCollected(parseFloat(e.target.value || "0"))
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[15px] font-bold text-[#1C1C1E] dark:text-white focus:outline-none"
                   />
                 </div>
-              )}
+              </div>
 
-              {/* Customer Sign-off Notes */}
               <div>
-                <label className="text-xs font-bold text-gray-900 dark:text-white uppercase tracking-wider block mb-1">
-                  Delivery Note (Optional)
+                <label className="block text-[12px] font-bold text-[#8E8E93] uppercase mb-1">
+                  Delivery Note
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Left with reception, handed to customer..."
                   value={customerNotes}
                   onChange={(e) => setCustomerNotes(e.target.value)}
-                  className="w-full h-9.5 px-3 text-xs rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4]"
+                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] text-[#1C1C1E] dark:text-white focus:outline-none"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-gray-100 dark:border-gray-800">
-                <button
-                  type="button"
-                  onClick={() => setIsExchangeModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="px-4 py-2 text-xs font-semibold rounded-lg text-white bg-emerald-600 hover:bg-emerald-700 transition shadow-sm disabled:opacity-50 cursor-pointer"
-                >
-                  {isSubmitting ? "Saving..." : "Confirm Delivery"}
-                </button>
-              </div>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full py-3 rounded-full bg-[#34C759] text-white text-[14px] font-bold cursor-pointer disabled:opacity-50"
+              >
+                {isSubmitting ? "Saving..." : "Confirm Delivery"}
+              </button>
             </form>
           )}
         </Modal>
-      </div>
+      </motion.div>
     </AppLayout>
   );
 }

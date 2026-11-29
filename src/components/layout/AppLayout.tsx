@@ -6,6 +6,9 @@ import { SidebarProvider, useSidebar } from "@/context/SidebarContext";
 import AppHeader from "./AppHeader";
 import AppSidebar from "./AppSidebar";
 import Backdrop from "./Backdrop";
+import CustomerShell from "@/components/customer/CustomerShell";
+import DriverShell from "@/components/driver/DriverShell";
+import AgentShell from "@/components/agent/AgentShell";
 import { SkeletonAppShell } from "@/components/ui/skeleton";
 import type { RoleType } from "@/types/next-auth";
 
@@ -25,6 +28,18 @@ const LayoutContent: React.FC<{
   // Render sidebar according to the user's logged-in session role
   const sessionRole = (session?.user as { role?: RoleType })?.role;
   const activeRole: RoleType = sessionRole || (Array.isArray(role) ? role[0] : role);
+
+  if (activeRole === "CUSTOMER") {
+    return <CustomerShell>{children}</CustomerShell>;
+  }
+
+  if (activeRole === "DRIVER") {
+    return <DriverShell>{children}</DriverShell>;
+  }
+
+  if (activeRole === "AGENT") {
+    return <AgentShell>{children}</AgentShell>;
+  }
 
   return (
     <div className="flex h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 antialiased selection:bg-[#0055a4] selection:text-white overflow-hidden">

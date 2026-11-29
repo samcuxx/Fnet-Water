@@ -4,19 +4,19 @@ import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import AppLayout from "@/components/layout/AppLayout";
-import StatCard from "@/components/common/StatCard";
-import Badge from "@/components/ui/badge/Badge";
-import Alert from "@/components/ui/alert/Alert";
-import { Modal } from "@/components/ui/Modal";
-import Input from "@/components/form/input/InputField";
-import Label from "@/components/form/Label";
-import Select from "@/components/form/Select";
-import TextArea from "@/components/form/input/TextArea";
-import DispenserPayoffGauge from "@/components/dispenser/DispenserPayoffGauge";
-import { SkeletonTelemetry } from "@/components/ui/skeleton";
-import { staggerContainer, fadeInUp, cardHoverMotion } from "@/lib/animations";
 import {
+  Cpu,
+  Droplets,
+  AlertTriangle,
+  CheckCircle2,
+  CreditCard,
+  Wrench,
+  Plus,
+} from "lucide-react";
+import AppLayout from "@/components/layout/AppLayout";
+import CustomerPageHeader from "@/components/customer/CustomerPageHeader";
+import { Modal } from "@/components/ui/Modal";
+import type {
   StoredDispenserPlan,
   StoredDispenserPayment,
   DispenserCatalogModel,
@@ -28,28 +28,25 @@ export default function CustomerDispenserPage() {
   const [payments, setPayments] = useState<StoredDispenserPayment[]>([]);
   const [catalog, setCatalog] = useState<DispenserCatalogModel[]>([]);
 
-  // Modals
   const [isPayModalOpen, setIsPayModalOpen] = useState(false);
   const [isFaultModalOpen, setIsFaultModalOpen] = useState(false);
   const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
 
-  // Payment Form State
   const [payAmount, setPayAmount] = useState("150");
   const [isPaying, setIsPaying] = useState(false);
   const [payError, setPayError] = useState("");
-  const [paySuccessMessage, setPaySuccessMessage] = useState("");
 
-  // Fault Report State
   const [faultType, setFaultType] = useState<string>("COOLING_FAILURE");
   const [faultDesc, setFaultDesc] = useState("");
-  const [faultUrgency, setFaultUrgency] = useState<"LOW" | "NORMAL" | "HIGH">("NORMAL");
+  const [faultUrgency, setFaultUrgency] = useState<"LOW" | "NORMAL" | "HIGH">(
+    "NORMAL"
+  );
   const [isSubmittingFault, setIsSubmittingFault] = useState(false);
   const [faultError, setFaultError] = useState("");
   const [faultSuccess, setFaultSuccess] = useState("");
 
-  // Apply State
   const [selectedModel, setSelectedModel] = useState("Aquamaster Pro Hot/Cold");
-  const [applyAddress, setApplyAddress] = useState("East Legon");
+  const [applyAddress, setApplyAddress] = useState("");
   const [isApplying, setIsApplying] = useState(false);
   const [applyError, setApplyError] = useState("");
 
@@ -74,23 +71,25 @@ export default function CustomerDispenserPage() {
     loadData();
   }, [loadData]);
 
-  // Handle Monthly Installment Payment via Paystack
   const handlePayment = async (e: React.FormEvent) => {
     e.preventDefault();
     setPayError("");
     const amt = parseFloat(payAmount);
     if (isNaN(amt) || amt <= 0) {
-      setPayError("Please enter a valid amount greater than GH₵ 0.00");
+      setPayError("Enter an amount greater than GH₵ 0.00");
       return;
     }
     if (plan && amt > plan.outstandingBalance) {
-      setPayError(`Amount cannot exceed outstanding balance of GH₵ ${plan.outstandingBalance.toFixed(2)}`);
+      setPayError(
+        `Amount cannot exceed GH₵ ${plan.outstandingBalance.toFixed(2)}`
+      );
       return;
     }
 
     setIsPaying(true);
     try {
-      const origin = typeof window !== "undefined" ? window.location.origin : "";
+      const origin =
+        typeof window !== "undefined" ? window.location.origin : "";
       const res = await fetch("/api/payments/initialize", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -104,23 +103,23 @@ export default function CustomerDispenserPage() {
 
       const data = await res.json();
       if (!res.ok || !data.success || !data.authorizationUrl) {
-        throw new Error(data.error || "Failed to initialize payment gateway.");
+        throw new Error(data.error || "Failed to start payment.");
       }
 
-      // Redirect directly to official Paystack checkout
       window.location.href = data.authorizationUrl;
     } catch (err) {
-      setPayError(err instanceof Error ? err.message : "Error connecting to payment provider.");
+      setPayError(
+        err instanceof Error ? err.message : "Error connecting to payment."
+      );
       setIsPaying(false);
     }
   };
 
-  // Handle Fault Report
   const handleFaultReport = async (e: React.FormEvent) => {
     e.preventDefault();
     setFaultError("");
     if (!faultDesc || faultDesc.trim().length < 5) {
-      setFaultError("Please describe the issue in detail (at least 5 characters).");
+      setFaultError("Please describe the issue (at least 5 characters).");
       return;
     }
 
@@ -138,23 +137,28 @@ export default function CustomerDispenserPage() {
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || "Failed to submit fault report.");
+        throw new Error(data.error || "Failed to submit report.");
       }
 
-      setFaultSuccess(data.message);
+      setFaultSuccess(data.message || "Issue reported. Support will reach out.");
       setIsFaultModalOpen(false);
       setFaultDesc("");
     } catch (err) {
-      setFaultError(err instanceof Error ? err.message : "Error submitting request.");
+      setFaultError(
+        err instanceof Error ? err.message : "Error submitting report."
+      );
     } finally {
       setIsSubmittingFault(false);
     }
   };
 
-  // Handle Application Submit
   const handleApply = async (e: React.FormEvent) => {
     e.preventDefault();
     setApplyError("");
+    if (!applyAddress.trim()) {
+      setApplyError("Please enter your delivery address.");
+      return;
+    }
     setIsApplying(true);
     try {
       const res = await fetch("/api/customer/dispenser/apply", {
@@ -162,7 +166,7 @@ export default function CustomerDispenserPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           modelName: selectedModel,
-          deliveryAddressText: applyAddress,
+          deliveryAddressText: applyAddress.trim(),
           paymentMethod: "MOBILE_MONEY",
         }),
       });
@@ -175,533 +179,286 @@ export default function CustomerDispenserPage() {
       setIsApplyModalOpen(false);
       await loadData();
     } catch (err) {
-      setApplyError(err instanceof Error ? err.message : "Error applying for dispenser.");
+      setApplyError(
+        err instanceof Error ? err.message : "Error applying for dispenser."
+      );
     } finally {
       setIsApplying(false);
     }
   };
 
-  if (isLoading) {
-    return (
-      <AppLayout role="CUSTOMER">
-        <div className="py-2">
-          <SkeletonTelemetry />
-        </div>
-      </AppLayout>
-    );
-  }
+  const paidPct = plan
+    ? Math.min(
+        100,
+        Math.round(
+          ((plan.totalCost - plan.outstandingBalance) /
+            Math.max(1, plan.totalCost)) *
+            100
+        )
+      )
+    : 0;
 
   return (
     <AppLayout role="CUSTOMER">
-      <div className="space-y-6">
-        {/* Success Notifications */}
-        {paySuccessMessage && (
-          <div className="p-3 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-xl text-xs text-emerald-800 dark:text-emerald-300 flex items-center justify-between">
-            <span>{paySuccessMessage}</span>
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        className="space-y-6"
+      >
+        <CustomerPageHeader
+          title="Dispensers"
+          subtitle={
+            plan
+              ? `${plan.modelName} · ${
+                  plan.isFullyPaid ? "Owned" : "Rent-to-Own"
+                }`
+              : "Manage your water dispenser & payments"
+          }
+          backHref="/customer"
+          rightElement={
             <button
-              onClick={() => setPaySuccessMessage("")}
-              className="text-emerald-600 hover:text-emerald-800 font-bold ml-2 cursor-pointer"
+              type="button"
+              onClick={() => setIsApplyModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-bold bg-[#FF9500] dark:bg-[#FF9F0A] text-white hover:opacity-90 transition cursor-pointer"
             >
-              Dismiss
+              <Plus className="size-4" />
+              Get Plan
             </button>
-          </div>
-        )}
+          }
+        />
 
         {faultSuccess && (
-          <div className="p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-xl text-xs text-blue-800 dark:text-blue-light-400 flex items-center justify-between">
+          <div className="bg-[#34C759]/12 text-[#248A3D] dark:text-[#30D158] px-4 py-3 rounded-2xl text-[13.5px] font-semibold flex items-center justify-between">
             <span>{faultSuccess}</span>
             <button
+              type="button"
               onClick={() => setFaultSuccess("")}
-              className="text-[#0055a4] hover:text-blue-800 font-bold ml-2 cursor-pointer"
+              className="font-bold ml-3 cursor-pointer"
             >
-              Dismiss
+              Close
             </button>
           </div>
         )}
 
-        {/* Low Water Warning if < 15% */}
-        {plan && plan.waterLevelPercent < 15 && (
-          <Alert
-            variant="warning"
-            title="Low Bottle Water Level"
-            message={`Your dispenser bottle is at ${plan.waterLevelPercent}% capacity. Reorder a refill bottle soon to ensure uninterrupted clean water.`}
-          />
-        )}
-
-        {/* Tamper / Sensor Warning if active */}
-        {plan && plan.tamperAlert && (
-          <Alert
-            variant="error"
-            title="Sensor Tamper / Tilt Alert"
-            message="Your dispenser has detected movement or an irregular sensor reading. If the dispenser was moved, please check the leak tray."
-          />
-        )}
-
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-gray-100 dark:border-gray-800/80">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
-                Smart Water Dispenser
-              </h1>
-              <Badge color={plan?.isFullyPaid ? "success" : "info"} size="sm">
-                {plan?.isFullyPaid ? "Customer Owned" : "Rent-to-Own"}
-              </Badge>
-            </div>
-            <p className="mt-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-              Manage your dispenser plan, track bottle water levels, make monthly payments, or request service.
-            </p>
+        {isLoading ? (
+          <div className="space-y-4">
+            <div className="h-48 rounded-3xl bg-white dark:bg-[#1C1C1E] animate-pulse" />
+            <div className="h-36 rounded-3xl bg-white dark:bg-[#1C1C1E] animate-pulse" />
           </div>
-
-          {plan && !plan.isFullyPaid && (
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setPayError("");
-                  setPayAmount(plan.monthlyDue.toString());
-                  setIsPayModalOpen(true);
-                }}
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#0055a4] hover:bg-[#003d7a] active:bg-[#003d7a] transition shadow-sm cursor-pointer"
-              >
-                <svg className="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-                </svg>
-                <span>Pay Monthly Installment</span>
-              </button>
+        ) : !plan ? (
+          <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-8 text-center shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none space-y-4">
+            <div className="size-16 rounded-full bg-[#FF9500]/12 flex items-center justify-center mx-auto">
+              <Cpu className="size-8 text-[#FF9500] dark:text-[#FF9F0A]" />
             </div>
-          )}
-        </div>
-
-        {/* IF CUSTOMER HAS AN ACTIVE DISPENSER */}
-        {plan ? (
+            <div>
+              <h2 className="text-[20px] font-extrabold text-[#1C1C1E] dark:text-white">
+                No Active Dispenser Plan
+              </h2>
+              <p className="text-[13.5px] text-[#8E8E93] mt-1 max-w-md mx-auto">
+                Get a hot &amp; cold water dispenser with flexible monthly
+                installments.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsApplyModalOpen(true)}
+              className="px-6 py-3 rounded-full text-[14px] font-bold bg-[#FF9500] dark:bg-[#FF9F0A] text-white hover:opacity-90 transition cursor-pointer"
+            >
+              Apply for a Dispenser
+            </button>
+          </div>
+        ) : (
           <>
-            {/* 4 Metric Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              <StatCard
-                title="Amount Paid"
-                value={`GH₵ ${plan.amountPaid.toFixed(2)}`}
-                subtitle={`${plan.installmentsPaidCount} payments completed`}
-                c1="#48bb78"
-                c2="#2f855a"
-                valueClassName="text-emerald-600 dark:text-emerald-400"
-                icon={
-                  <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
-                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                  </svg>
-                }
-              />
-              <StatCard
-                title="Remaining Balance"
-                value={`GH₵ ${plan.outstandingBalance.toFixed(2)}`}
-                subtitle={plan.isFullyPaid ? "Fully paid off" : "To own outright"}
-                c1="#9f7aea"
-                c2="#6b46c1"
-                icon={
-                  <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
-                    <path d="M10.75 2.75a.75.75 0 00-1.5 0v1.087a4.5 4.5 0 00-2.42 1.343.75.75 0 101.06 1.06 3 3 0 012.86-.74v4.54a4.5 4.5 0 00-2.42 1.343.75.75 0 101.06 1.06 3 3 0 011.5-.477v1.134a.75.75 0 001.5 0v-1.087a4.5 4.5 0 002.42-1.343.75.75 0 10-1.06-1.06 3 3 0 01-2.86.74v-4.54a4.5 4.5 0 002.42-1.343.75.75 0 10-1.06-1.06 3 3 0 01-1.5.477V2.75z" />
-                  </svg>
-                }
-              />
-              <StatCard
-                title="Monthly Payment"
-                value={`GH₵ ${plan.monthlyDue.toFixed(2)}`}
-                subtitle="Per month (10 months total)"
-                c1="#4299e1"
-                c2="#2b6cb0"
-                valueClassName="text-[#0055a4] dark:text-sky-400"
-                icon={
-                  <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
-                    <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z" />
-                    <path fillRule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clipRule="evenodd" />
-                  </svg>
-                }
-              />
-              <StatCard
-                title="Next Due Date"
-                value={
-                  plan.isFullyPaid
-                    ? "Complete"
-                    : new Date(plan.nextPaymentDate).toLocaleDateString("en-GB", {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      })
-                }
-                subtitle={plan.isFullyPaid ? "No future dues" : "Automatic reminder sent"}
-                c1="#ed8936"
-                c2="#c05621"
-                icon={
-                  <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
-                    <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd" />
-                  </svg>
-                }
-              />
-            </div>
+            {plan.waterLevelPercent < 15 && (
+              <div className="bg-[#FF9500]/12 text-[#C93400] dark:text-[#FF9F0A] px-4 py-3.5 rounded-2xl flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 text-[13.5px] font-semibold">
+                  <AlertTriangle className="size-5 shrink-0" />
+                  <span>
+                    Water level is low ({plan.waterLevelPercent}%). Time for a
+                    refill!
+                  </span>
+                </div>
+                <Link
+                  href="/customer/order?type=refill"
+                  className="px-3.5 py-1.5 rounded-full text-[12px] font-bold bg-[#FF9500] text-white shrink-0"
+                >
+                  Order Refill
+                </Link>
+              </div>
+            )}
 
-            {/* 7 / 5 Grid Split: Device & IoT Details vs Payoff Gauge */}
-            <div className="grid grid-cols-12 gap-4 md:gap-6">
-              {/* Left (7 cols): Device & Smart Telemetry */}
-              <div className="col-span-12 lg:col-span-7 space-y-4">
-                <div className="p-5 sm:p-6 rounded-xl border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-sm space-y-4">
-                  <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
-                    <div>
-                      <span className="text-[11px] font-mono text-gray-400 block">
-                        SERIAL: {plan.serialNumber}
+            {/* Main Dispenser Hero Card */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <div className="lg:col-span-7 bg-white dark:bg-[#1C1C1E] rounded-3xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none flex flex-col sm:flex-row items-center gap-6">
+                <div className="relative size-36 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] p-3 shrink-0 overflow-hidden">
+                  <Image
+                    src="/images/product/fnet-smart-dispenser.jpg"
+                    alt={plan.modelName}
+                    fill
+                    sizes="144px"
+                    className="object-contain p-2"
+                  />
+                </div>
+
+                <div className="flex-1 w-full space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="text-[18px] font-extrabold text-[#1C1C1E] dark:text-white">
+                      {plan.modelName}
+                    </h2>
+                    <span
+                      className={`px-3 py-1 rounded-full text-[11.5px] font-bold ${
+                        plan.isFullyPaid
+                          ? "bg-[#34C759]/15 text-[#248A3D] dark:text-[#30D158]"
+                          : "bg-[#FF9500]/15 text-[#C93400] dark:text-[#FF9F0A]"
+                      }`}
+                    >
+                      {plan.isFullyPaid ? "Paid Off" : "Active Plan"}
+                    </span>
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between text-[12.5px] mb-1.5">
+                      <span className="font-semibold text-[#8E8E93]">
+                        Ownership Progress
                       </span>
-                      <h3 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white">
-                        {plan.modelName}
-                      </h3>
+                      <span className="font-bold text-[#1C1C1E] dark:text-white">
+                        {paidPct}%
+                      </span>
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      <span className={`size-2.5 rounded-full ${plan.isOnline ? "bg-emerald-500" : "bg-gray-400"}`} />
-                      <span className="text-xs text-gray-500">
-                        {plan.isOnline ? "Connected" : "Offline"}
-                      </span>
+                    <div className="h-2.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] overflow-hidden">
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{ width: `${paidPct}%` }}
+                        transition={{ duration: 0.75 }}
+                        className="h-full rounded-full bg-gradient-to-r from-[#FF9500] to-[#34C759]"
+                      />
                     </div>
                   </div>
 
-                  {/* Telemetry Sensor Metrics */}
-                  <div className="grid grid-cols-3 gap-3">
-                    <div className="p-3 rounded-xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-800/40">
-                      <span className="text-[11px] text-gray-500 block">Bottle Water Level</span>
-                      <div className="mt-1 flex items-baseline gap-1">
-                        <span className={`text-xl font-bold ${plan.waterLevelPercent < 15 ? "text-amber-600" : "text-[#0055a4] dark:text-blue-light-400"}`}>
-                          {plan.waterLevelPercent}%
-                        </span>
-                        <span className="text-[10px] text-gray-400">
-                          (~{((plan.waterLevelPercent / 100) * 18.9).toFixed(1)}L)
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="p-3 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-800/40">
-                      <span className="text-[11px] text-gray-500 block">Daily Consumption</span>
-                      <div className="mt-1 text-xl font-bold text-emerald-600 dark:text-emerald-400">
-                        {plan.dailyUsageLiters} <span className="text-xs font-normal text-gray-400">L/day</span>
-                      </div>
-                    </div>
-
-                    <div className="p-3 rounded-xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-800/40">
-                      <span className="text-[11px] text-gray-500 block">Sensor Battery</span>
-                      <div className="mt-1 text-xl font-bold text-purple-600 dark:text-purple-400">
-                        {plan.batteryPercent}%
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Quick Refill Prompt if water is low */}
-                  {plan.waterLevelPercent < 30 && (
-                    <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 flex items-center justify-between text-xs">
-                      <div>
-                        <strong className="text-amber-800 dark:text-amber-300 block">Running Low on Water?</strong>
-                        <span className="text-amber-700 dark:text-amber-400">Order a fresh 18.9L refill bottle delivered to your doorstep.</span>
-                      </div>
-                      <Link
-                        href="/customer/order"
-                        className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-amber-600 hover:bg-amber-700 transition shrink-0 ml-3"
+                  <div className="flex flex-wrap gap-2.5 pt-1">
+                    {!plan.isFullyPaid && (
+                      <button
+                        type="button"
+                        onClick={() => setIsPayModalOpen(true)}
+                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-[13px] font-bold bg-[#007AFF] dark:bg-[#0A84FF] text-white hover:opacity-90 transition cursor-pointer"
                       >
-                        Order Water
-                      </Link>
-                    </div>
-                  )}
-
-                  {/* Device Info Rows */}
-                  <div className="space-y-2 text-xs pt-1">
-                    <div className="flex justify-between py-1 border-b border-gray-100 dark:border-gray-800">
-                      <span className="text-gray-500">Installation Address:</span>
-                      <span className="font-medium text-gray-800 dark:text-gray-200">{plan.deliveryAddressText}</span>
-                    </div>
-                    <div className="flex justify-between py-1 border-b border-gray-100 dark:border-gray-800">
-                      <span className="text-gray-500">Installation Date:</span>
-                      <span className="font-medium text-gray-800 dark:text-gray-200">{plan.installedDate}</span>
-                    </div>
-                    <div className="flex justify-between py-1">
-                      <span className="text-gray-500">Free Maintenance Warranty:</span>
-                      <span className="font-medium text-emerald-600">Active (Included with Plan)</span>
-                    </div>
-                  </div>
-
-                  {/* Service Support Trigger */}
-                  <div className="pt-2">
+                        <CreditCard className="size-4" />
+                        Pay Installment
+                      </button>
+                    )}
                     <button
                       type="button"
-                      onClick={() => {
-                        setFaultError("");
-                        setIsFaultModalOpen(true);
-                      }}
-                      className="text-xs font-semibold text-gray-600 dark:text-gray-300 hover:text-[#0055a4] dark:hover:text-blue-light-400 flex items-center gap-1.5 cursor-pointer"
+                      onClick={() => setIsFaultModalOpen(true)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-[13px] font-bold bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#1C1C1E] dark:text-white hover:opacity-85 transition cursor-pointer"
                     >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                      </svg>
-                      <span>Need maintenance or repairs? Report an issue</span>
+                      <Wrench className="size-4 text-[#FF9500]" />
+                      Report Issue
                     </button>
                   </div>
                 </div>
               </div>
 
-              {/* Right (5 cols): Rent-to-Own Payoff Gauge */}
-              <div className="col-span-12 lg:col-span-5">
-                <DispenserPayoffGauge
-                  amountPaid={plan.amountPaid}
-                  totalCost={plan.totalCost}
-                  isFullyPaid={plan.isFullyPaid}
-                />
-              </div>
-            </div>
-
-            {/* Payment History Table */}
-            <div className="rounded-xl border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 p-5 sm:p-6 shadow-sm space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-base font-bold text-gray-900 dark:text-white">
-                    Payment History
-                  </h3>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
-                    All monthly installment receipts for {plan.serialNumber}
-                  </p>
+              {/* Balance & Water Level Card */}
+              <div className="lg:col-span-5 bg-white dark:bg-[#1C1C1E] rounded-3xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none flex flex-col justify-between gap-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-[12px] font-bold uppercase tracking-wider text-[#8E8E93]">
+                      Balance Left
+                    </p>
+                    <p className="text-[28px] font-extrabold text-[#1C1C1E] dark:text-white tabular-nums mt-0.5">
+                      GH₵ {plan.outstandingBalance.toFixed(2)}
+                    </p>
+                  </div>
+                  <div className="size-12 rounded-2xl bg-[#30B0C7]/12 flex items-center justify-center">
+                    <Droplets className="size-6 text-[#30B0C7] dark:text-[#64D2FF]" />
+                  </div>
                 </div>
-                <Badge color="success" size="sm">
-                  {payments.length} Payments Logged
-                </Badge>
-              </div>
 
-              <div className="overflow-hidden rounded-xl border border-gray-100 dark:border-gray-800">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-gray-100 dark:border-gray-800 text-gray-500 bg-gray-50/50 dark:bg-gray-800/50">
-                      <th className="py-2.5 px-3">Date</th>
-                      <th className="py-2.5 px-3">Reference</th>
-                      <th className="py-2.5 px-3">Method</th>
-                      <th className="py-2.5 px-3">Amount</th>
-                      <th className="py-2.5 px-3 text-right">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-                    {payments.map((p) => (
-                      <tr key={p.id}>
-                        <td className="py-2.5 px-3 text-gray-500">
-                          {new Date(p.paidAt).toLocaleDateString("en-GB", {
-                            day: "numeric",
-                            month: "short",
-                            year: "numeric",
-                          })}
-                        </td>
-                        <td className="py-2.5 px-3 font-mono font-medium text-gray-800 dark:text-gray-200">
-                          {p.referenceCode}
-                        </td>
-                        <td className="py-2.5 px-3 text-gray-600 dark:text-gray-400">
-                          {p.momoNetwork ? `${p.momoNetwork} Mobile Money` : "Mobile Money"}
-                        </td>
-                        <td className="py-2.5 px-3 font-bold text-gray-900 dark:text-white">
-                          GH₵ {p.amount.toFixed(2)}
-                        </td>
-                        <td className="py-2.5 px-3 text-right">
-                          <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                            Confirmed
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                <div className="pt-3 border-t border-black/[0.05] dark:border-white/[0.06] flex items-center justify-between text-[13px]">
+                  <span className="text-[#8E8E93]">Water Level</span>
+                  <span className="font-bold text-[#30B0C7] dark:text-[#64D2FF]">
+                    {plan.waterLevelPercent}% full
+                  </span>
+                </div>
               </div>
             </div>
-          </>
-        ) : (
-          /* IF CUSTOMER DOES NOT HAVE AN ACTIVE DISPENSER: SHOWCASE CATALOG */
-          <div className="space-y-6">
-            <div className="p-6 rounded-xl bg-gradient-to-r from-[#004488] to-cyan-600 text-white shadow-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div>
-                <span className="text-xs uppercase tracking-wider font-bold text-cyan-200">
-                  Smart Home &amp; Office Solution
-                </span>
-                <h2 className="text-xl sm:text-2xl font-bold mt-1">
-                  Own a Smart Dispenser for just GH₵ 150 / month
-                </h2>
-                <p className="mt-1 text-xs sm:text-sm text-cyan-100 max-w-xl">
-                  Choose your dispenser with zero interest financing. Start with a small deposit and pay monthly. Once completed, the unit is 100% yours!
+
+            {/* Payment History */}
+            <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 sm:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none">
+              <h3 className="text-[17px] font-extrabold text-[#1C1C1E] dark:text-white mb-4">
+                Payment History
+              </h3>
+              {payments.length === 0 ? (
+                <p className="text-[13.5px] text-[#8E8E93] py-4 text-center">
+                  No dispenser payments recorded yet.
                 </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setApplyError("");
-                  setIsApplyModalOpen(true);
-                }}
-                className="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-white text-[#003d7a] hover:bg-cyan-50 transition shadow-sm self-start sm:self-auto cursor-pointer"
-              >
-                Apply for Rent-to-Own
-              </button>
-            </div>
-
-            {/* Catalog Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {catalog.map((mod) => (
-                <div
-                  key={mod.id}
-                  className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 shadow-sm flex flex-col justify-between group hover:shadow-lg transition-all"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <Badge color="primary" size="sm">
-                        Rent-to-Own
-                      </Badge>
-                      <span className="text-xs font-bold text-gray-500">
-                        GH₵ {mod.totalCost.toFixed(2)}
+              ) : (
+                <div className="divide-y divide-black/[0.05] dark:divide-white/[0.06]">
+                  {payments.map((p) => (
+                    <div
+                      key={p.id}
+                      className="py-3.5 flex items-center justify-between gap-3 first:pt-0 last:pb-0"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="size-9 rounded-full bg-[#34C759]/12 flex items-center justify-center">
+                          <CheckCircle2 className="size-4 text-[#34C759]" />
+                        </div>
+                        <div>
+                          <p className="text-[14px] font-bold text-[#1C1C1E] dark:text-white">
+                            Installment Payment
+                          </p>
+                          <p className="text-[12px] text-[#8E8E93]">
+                            {new Date(p.paidAt).toLocaleDateString()}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="text-[14.5px] font-extrabold text-[#1C1C1E] dark:text-white tabular-nums">
+                        GH₵ {p.amount.toFixed(2)}
                       </span>
                     </div>
-
-                    {/* Dispenser Product Photo */}
-                    <div className="relative w-full h-44 rounded-xl overflow-hidden bg-sky-50 dark:bg-gray-800/60 my-2 flex items-center justify-center border border-gray-100 dark:border-gray-800">
-                      <Image
-                        src="/images/product/fnet-smart-dispenser.jpg"
-                        alt={mod.name}
-                        fill
-                        sizes="(max-width: 768px) 100vw, 33vw"
-                        className="object-contain p-2 group-hover:scale-105 transition-transform duration-300"
-                      />
-                    </div>
-
-                    <div>
-                      <h3 className="text-base font-bold text-gray-900 dark:text-white">
-                        {mod.name}
-                      </h3>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">
-                        {mod.tagline}
-                      </p>
-                    </div>
-
-                    <div className="p-3 rounded-xl bg-gray-50 dark:bg-gray-800/60 border border-gray-100 dark:border-gray-700 text-xs space-y-1">
-                      <div className="flex justify-between">
-                        <span className="text-gray-500">Initial Deposit:</span>
-                        <span className="font-bold text-gray-900 dark:text-white">GH₵ {mod.initialDeposit.toFixed(2)}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-gray-500">Monthly Payment:</span>
-                        <span className="font-bold text-[#0055a4] dark:text-blue-light-400">
-                          GH₵ {mod.monthlyDue.toFixed(2)} × {mod.installmentsCount} mos
-                        </span>
-                      </div>
-                    </div>
-
-                    <ul className="space-y-1.5 text-xs text-gray-600 dark:text-gray-400 pt-2">
-                      {mod.features.map((feat, idx) => (
-                        <li key={idx} className="flex items-start gap-1.5">
-                          <svg className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                          </svg>
-                          <span>{feat}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedModel(mod.name);
-                      setApplyError("");
-                      setIsApplyModalOpen(true);
-                    }}
-                    className="mt-5 w-full py-2.5 rounded-xl text-xs font-semibold text-white bg-[#0055a4] hover:bg-[#003d7a] transition shadow-sm cursor-pointer"
-                  >
-                    Select this Model
-                  </button>
+                  ))}
                 </div>
-              ))}
+              )}
             </div>
-          </div>
+          </>
         )}
 
-        {/* MODAL: Pay Monthly Installment */}
+        {/* Pay Installment Modal */}
         <Modal
           isOpen={isPayModalOpen}
           onClose={() => setIsPayModalOpen(false)}
-          title="Make Monthly Installment Payment"
+          title="Pay Dispenser Installment"
         >
           <form onSubmit={handlePayment} className="space-y-4">
             {payError && (
-              <div className="p-3 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 rounded-xl text-xs text-rose-800 dark:text-rose-300">
+              <div className="p-3 rounded-2xl bg-[#FF3B30]/12 text-[#FF3B30] text-[13px] font-semibold">
                 {payError}
               </div>
             )}
-
-            <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-gray-800/60 border border-gray-100 dark:border-gray-700 text-xs space-y-1">
-              <div className="flex justify-between">
-                <span className="text-gray-500">Dispenser:</span>
-                <span className="font-bold text-gray-900 dark:text-white">{plan?.modelName} ({plan?.serialNumber})</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-500">Remaining Balance:</span>
-                <span className="font-bold text-[#0055a4] dark:text-blue-light-400">GH₵ {plan?.outstandingBalance.toFixed(2)}</span>
-              </div>
-            </div>
-
             <div>
-              <Label htmlFor="pay-amount">Amount (GH₵)</Label>
-              <Input
-                id="pay-amount"
+              <label className="block text-[12px] font-bold text-[#8E8E93] uppercase mb-1">
+                Amount (GH₵)
+              </label>
+              <input
                 type="number"
-                min="10"
-                max={plan?.outstandingBalance.toString()}
+                step="0.01"
                 value={payAmount}
                 onChange={(e) => setPayAmount(e.target.value)}
-                required
+                className="w-full px-4 py-3 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[15px] font-bold text-[#1C1C1E] dark:text-white focus:outline-none"
               />
-              <span className="text-[11px] text-gray-400 mt-1 block">
-                Standard monthly installment: GH₵ {plan?.monthlyDue.toFixed(2)}. You can pay extra to finish earlier.
-              </span>
             </div>
-
-            <div className="p-3.5 rounded-xl bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200/60 dark:border-blue-800 text-xs space-y-2">
-              <div className="flex items-center gap-1.5 font-bold text-gray-900 dark:text-white">
-                <svg className="size-4 text-[#0055a4] dark:text-blue-light-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                </svg>
-                <span>Secure Online Payment</span>
-              </div>
-              <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-                You will be redirected to the secure payment portal to complete this installment using Mobile Money, Card, or Bank Transfer.
-              </p>
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300">
-                  MTN MoMo
-                </span>
-                <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-rose-100 dark:bg-rose-950/50 text-rose-800 dark:text-rose-300">
-                  Telecel Cash
-                </span>
-                <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-blue-100 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300">
-                  AT Money
-                </span>
-                <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-purple-100 dark:bg-purple-950/50 text-purple-800 dark:text-purple-300">
-                  Card (Visa / Mastercard)
-                </span>
-              </div>
-            </div>
-
-            <div className="flex justify-end gap-2 pt-3 border-t border-gray-100 dark:border-gray-800">
-              <button
-                type="button"
-                onClick={() => setIsPayModalOpen(false)}
-                className="px-4 py-2 text-xs font-semibold rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={isPaying}
-                className="px-4 py-2 text-xs font-semibold rounded-lg text-white bg-[#0055a4] hover:bg-[#003d7a] transition shadow-sm disabled:opacity-50 cursor-pointer"
-              >
-                {isPaying ? "Connecting..." : `Proceed to Pay GH₵ ${parseFloat(payAmount || "0").toFixed(2)}`}
-              </button>
-            </div>
+            <button
+              type="submit"
+              disabled={isPaying}
+              className="w-full py-3 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] text-white text-[14px] font-bold cursor-pointer disabled:opacity-50"
+            >
+              {isPaying ? "Connecting..." : "Pay Now"}
+            </button>
           </form>
         </Modal>
 
-        {/* MODAL: Report Issue / Request Service */}
+        {/* Report Issue Modal */}
         <Modal
           isOpen={isFaultModalOpen}
           onClose={() => setIsFaultModalOpen(false)}
@@ -709,137 +466,126 @@ export default function CustomerDispenserPage() {
         >
           <form onSubmit={handleFaultReport} className="space-y-4">
             {faultError && (
-              <div className="p-3 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 rounded-xl text-xs text-rose-800 dark:text-rose-300">
+              <div className="p-3 rounded-2xl bg-[#FF3B30]/12 text-[#FF3B30] text-[13px] font-semibold">
                 {faultError}
               </div>
             )}
-
             <div>
-              <Label htmlFor="fault-type">Issue Type</Label>
-              <Select
-                id="fault-type"
-                options={[
-                  { value: "COOLING_FAILURE", label: "Water is not chilling / cooling" },
-                  { value: "HEATING_FAILURE", label: "Water is not heating up" },
-                  { value: "LEAKAGE", label: "Water leaking around tap or base" },
-                  { value: "PUMP_NOISE", label: "Unusual pump or motor noise" },
-                  { value: "SENSOR_ERROR", label: "Sensor indicator light flashing" },
-                  { value: "OTHER", label: "Other general maintenance" },
-                ]}
+              <label className="block text-[12px] font-bold text-[#8E8E93] uppercase mb-1">
+                Issue Type
+              </label>
+              <select
                 value={faultType}
-                onChange={(val) => setFaultType(val)}
-              />
+                onChange={(e) => setFaultType(e.target.value)}
+                className="w-full px-4 py-3 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] font-semibold text-[#1C1C1E] dark:text-white focus:outline-none"
+              >
+                <option value="COOLING_FAILURE">Not Cooling</option>
+                <option value="HEATING_FAILURE">Not Heating</option>
+                <option value="LEAKAGE">Water Leak</option>
+                <option value="SENSOR_FAULT">Sensor / Display Issue</option>
+                <option value="OTHER">Other</option>
+              </select>
             </div>
-
             <div>
-              <Label htmlFor="fault-urgency">Urgency</Label>
-              <Select
-                id="fault-urgency"
-                options={[
-                  { value: "LOW", label: "Low (General question or inspection)" },
-                  { value: "NORMAL", label: "Normal (Service visit in 24-48 hours)" },
-                  { value: "HIGH", label: "High (Urgent leak or power failure)" },
-                ]}
-                value={faultUrgency}
-                onChange={(val) => setFaultUrgency(val as any)}
-              />
+              <label className="block text-[12px] font-bold text-[#8E8E93] uppercase mb-1">
+                Urgency
+              </label>
+              <div className="flex gap-2">
+                {(["LOW", "NORMAL", "HIGH"] as const).map((u) => (
+                  <button
+                    key={u}
+                    type="button"
+                    onClick={() => setFaultUrgency(u)}
+                    className={`flex-1 py-2 rounded-full text-[12.5px] font-bold cursor-pointer ${
+                      faultUrgency === u
+                        ? "bg-[#FF9500] text-white"
+                        : "bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#636366] dark:text-[#AEAEB2]"
+                    }`}
+                  >
+                    {u}
+                  </button>
+                ))}
+              </div>
             </div>
-
             <div>
-              <Label htmlFor="fault-desc">Description of the Issue</Label>
-              <TextArea
-                id="fault-desc"
-                placeholder="Please describe what happened, when it started, or any error signs..."
+              <label className="block text-[12px] font-bold text-[#8E8E93] uppercase mb-1">
+                Description
+              </label>
+              <textarea
+                rows={3}
                 value={faultDesc}
                 onChange={(e) => setFaultDesc(e.target.value)}
-                rows={3}
-                required
+                placeholder="Tell us what happened..."
+                className="w-full px-4 py-3 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] text-[#1C1C1E] dark:text-white focus:outline-none resize-none"
               />
             </div>
-
-            <div className="flex justify-end gap-2 pt-3 border-t border-gray-100 dark:border-gray-800">
-              <button
-                type="button"
-                onClick={() => setIsFaultModalOpen(false)}
-                className="px-4 py-2 text-xs font-semibold rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={isSubmittingFault}
-                className="px-4 py-2 text-xs font-semibold rounded-lg text-white bg-[#0055a4] hover:bg-[#003d7a] transition shadow-sm disabled:opacity-50 cursor-pointer"
-              >
-                {isSubmittingFault ? "Submitting..." : "Submit Service Request"}
-              </button>
-            </div>
+            <button
+              type="submit"
+              disabled={isSubmittingFault}
+              className="w-full py-3 rounded-full bg-[#FF9500] text-white text-[14px] font-bold cursor-pointer disabled:opacity-50"
+            >
+              {isSubmittingFault ? "Sending..." : "Send Report"}
+            </button>
           </form>
         </Modal>
 
-        {/* MODAL: Apply for Dispenser */}
+        {/* Apply Modal */}
         <Modal
           isOpen={isApplyModalOpen}
           onClose={() => setIsApplyModalOpen(false)}
-          title="Apply for Smart Dispenser Rent-to-Own"
+          title="Apply for a Dispenser"
         >
           <form onSubmit={handleApply} className="space-y-4">
             {applyError && (
-              <div className="p-3 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 rounded-xl text-xs text-rose-800 dark:text-rose-300">
+              <div className="p-3 rounded-2xl bg-[#FF3B30]/12 text-[#FF3B30] text-[13px] font-semibold">
                 {applyError}
               </div>
             )}
-
             <div>
-              <Label htmlFor="apply-model">Dispenser Model</Label>
-              <Select
-                id="apply-model"
-                options={catalog.map((m) => ({
-                  value: m.name,
-                  label: `${m.name} (Deposit GH₵ ${m.initialDeposit.toFixed(2)}, then GH₵ ${m.monthlyDue.toFixed(2)}/mo)`,
-                }))}
+              <label className="block text-[12px] font-bold text-[#8E8E93] uppercase mb-1">
+                Model
+              </label>
+              <select
                 value={selectedModel}
-                onChange={(val) => setSelectedModel(val)}
-              />
+                onChange={(e) => setSelectedModel(e.target.value)}
+                className="w-full px-4 py-3 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] font-semibold text-[#1C1C1E] dark:text-white focus:outline-none"
+              >
+                {catalog.length > 0 ? (
+                  catalog.map((m) => (
+                    <option key={m.id} value={m.name}>
+                      {m.name}
+                    </option>
+                  ))
+                ) : (
+                  <option value="Aquamaster Pro Hot/Cold">
+                    Aquamaster Pro Hot/Cold
+                  </option>
+                )}
+              </select>
             </div>
-
             <div>
-              <Label htmlFor="apply-address">Installation Address</Label>
-              <Input
-                id="apply-address"
+              <label className="block text-[12px] font-bold text-[#8E8E93] uppercase mb-1">
+                Delivery Address
+              </label>
+              <input
                 type="text"
+                required
                 value={applyAddress}
                 onChange={(e) => setApplyAddress(e.target.value)}
-                placeholder="Enter street name, house number or landmark"
-                required
+                placeholder="Street, house number, or landmark"
+                className="w-full px-4 py-3 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] text-[#1C1C1E] dark:text-white focus:outline-none"
               />
             </div>
-
-            <div className="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 text-xs space-y-1">
-              <strong className="text-blue-900 dark:text-blue-light-400 block">How Rent-to-Own Works:</strong>
-              <p className="text-blue-800 dark:text-gray-300">
-                A technician delivers and installs your dispenser. After 10 monthly payments, ownership transfers to you automatically.
-              </p>
-            </div>
-
-            <div className="flex justify-end gap-2 pt-3 border-t border-gray-100 dark:border-gray-800">
-              <button
-                type="button"
-                onClick={() => setIsApplyModalOpen(false)}
-                className="px-4 py-2 text-xs font-semibold rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={isApplying}
-                className="px-4 py-2 text-xs font-semibold rounded-lg text-white bg-[#0055a4] hover:bg-[#003d7a] transition shadow-sm disabled:opacity-50 cursor-pointer"
-              >
-                {isApplying ? "Activating..." : "Confirm & Activate Plan"}
-              </button>
-            </div>
+            <button
+              type="submit"
+              disabled={isApplying}
+              className="w-full py-3 rounded-full bg-[#FF9500] text-white text-[14px] font-bold cursor-pointer disabled:opacity-50"
+            >
+              {isApplying ? "Submitting..." : "Submit Application"}
+            </button>
           </form>
         </Modal>
-      </div>
+      </motion.div>
     </AppLayout>
   );
 }

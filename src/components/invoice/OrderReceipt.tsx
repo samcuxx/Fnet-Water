@@ -29,26 +29,26 @@ export default function OrderReceipt({
   });
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800/80 overflow-hidden shadow-sm text-gray-900 dark:text-white print:border-none print:shadow-none print:bg-white print:text-black print:rounded-none">
+    <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl overflow-hidden shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none text-[#1C1C1E] dark:text-white print:border-none print:shadow-none print:bg-white print:text-black print:rounded-none">
       {/* Top Header Bar */}
-      <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-800/40 print:bg-transparent print:border-b-2 print:border-black">
+      <div className="flex items-center justify-between px-6 py-5 border-b border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7]/60 dark:bg-[#2C2C2E]/60 print:bg-transparent print:border-b-2 print:border-black">
         <div className="flex items-center gap-3.5">
           <LogoIcon className="size-12 shrink-0" />
           <div>
-            <h3 className="font-bold text-base sm:text-lg text-gray-900 dark:text-white print:text-black leading-tight">
+            <h3 className="font-bold text-base sm:text-lg text-[#1C1C1E] dark:text-white print:text-black leading-tight">
               F-Net Water Hub
             </h3>
-            <span className="text-[11px] text-gray-500 dark:text-gray-400 print:text-gray-600 block">
-              Official Delivery Receipt &amp; Tax Invoice
+            <span className="text-[11px] text-[#8E8E93] print:text-gray-600 block">
+              Official Order Receipt
             </span>
           </div>
         </div>
 
         <div className="text-right">
-          <span className="text-xs font-mono font-bold text-[#0055a4] dark:text-sky-400 print:text-black block">
+          <span className="text-xs font-mono font-bold text-[#007AFF] dark:text-[#0A84FF] print:text-black block">
             {order.orderNumber}
           </span>
-          <span className="text-[11px] text-gray-400 print:text-gray-600">
+          <span className="text-[11px] text-[#8E8E93] print:text-gray-600">
             {formattedDate}
           </span>
         </div>
@@ -56,40 +56,39 @@ export default function OrderReceipt({
 
       <div className="p-6 sm:p-8 space-y-6">
         {/* From & To Two-Column Section */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pb-6 border-b border-gray-100 dark:border-gray-800 print:border-gray-300">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pb-6 border-b border-black/[0.06] dark:border-white/[0.08] print:border-gray-300">
           <div>
-            <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block mb-1">
+            <span className="text-[11px] font-bold text-[#8E8E93] uppercase tracking-wider block mb-1">
               Issued By:
             </span>
-            <h4 className="font-bold text-sm text-gray-900 dark:text-white print:text-black">
-              F-Net Water Hub Ghana Ltd.
+            <h4 className="font-bold text-sm text-[#1C1C1E] dark:text-white print:text-black">
+              F-Net Water Hub
             </h4>
-            <p className="text-xs text-gray-600 dark:text-gray-300 print:text-gray-700 mt-1 leading-relaxed">
-              Central Bottling &amp; Distribution Plant<br />
-              Boundary Road, East Legon, Accra<br />
-              Ghana Digital Address: GA-183-9021<br />
+            <p className="text-xs text-[#636366] dark:text-[#AEAEB2] print:text-gray-700 mt-1 leading-relaxed">
+              Pure Water &amp; Dispenser Delivery<br />
               Phone: +233 30 200 0000 / +233 24 100 0005
             </p>
           </div>
 
           <div className="sm:text-right">
-            <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block mb-1">
-              Delivered &amp; Billed To:
+            <span className="text-[11px] font-bold text-[#8E8E93] uppercase tracking-wider block mb-1">
+              Delivered To:
             </span>
-            <h4 className="font-bold text-sm text-gray-900 dark:text-white print:text-black">
+            <h4 className="font-bold text-sm text-[#1C1C1E] dark:text-white print:text-black">
               {order.customerName}
             </h4>
-            <p className="text-xs text-gray-600 dark:text-gray-300 print:text-gray-700 mt-1 leading-relaxed">
+            <p className="text-xs text-[#636366] dark:text-[#AEAEB2] print:text-gray-700 mt-1 leading-relaxed">
               {order.deliveryAddressText}<br />
-              Digital Address: {order.deliveryDigitalAddress}<br />
+              {order.deliveryDigitalAddress ? `Digital Address: ${order.deliveryDigitalAddress}` : null}
+              {order.deliveryDigitalAddress ? <br /> : null}
               Phone: {order.customerPhone}<br />
-              Delivery Slot: {order.deliverySlot}
+              Delivery Window: {order.deliverySlot}
             </p>
           </div>
         </div>
 
         {/* Payment & Settlement Summary */}
-        <div className="p-4 rounded-xl bg-gray-50 dark:bg-gray-800/40 border border-gray-100 dark:border-gray-800 print:bg-gray-100 print:border-gray-300 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="p-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] print:bg-gray-100 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div>
             <span className="text-gray-500 dark:text-gray-400 block text-[11px]">Payment Channel</span>
             <span className="font-semibold text-gray-900 dark:text-white print:text-black">
@@ -222,11 +221,11 @@ export default function OrderReceipt({
               </div>
             )}
 
-            <div className="pt-2 border-t border-gray-200 dark:border-gray-700 print:border-black flex justify-between items-baseline">
-              <span className="text-sm font-bold text-gray-900 dark:text-white print:text-black">
+            <div className="pt-2 border-t border-black/[0.06] dark:border-white/[0.08] print:border-black flex justify-between items-baseline">
+              <span className="text-sm font-bold text-[#1C1C1E] dark:text-white print:text-black">
                 Total Paid:
               </span>
-              <span className="text-lg font-bold text-[#0055a4] dark:text-sky-400 print:text-black font-mono">
+              <span className="text-lg font-bold text-[#007AFF] dark:text-[#0A84FF] print:text-black font-mono">
                 GH₵ {order.totalAmount.toFixed(2)}
               </span>
             </div>
@@ -234,28 +233,28 @@ export default function OrderReceipt({
         </div>
 
         {/* Verification Footer & Paid Stamp */}
-        <div className="pt-4 border-t border-gray-100 dark:border-gray-800 print:border-gray-300 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-400">
+        <div className="pt-4 border-t border-black/[0.06] dark:border-white/[0.08] print:border-gray-300 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#8E8E93]">
           <div className="flex items-center gap-2">
-            <div className="size-8 rounded-xl border border-dashed border-gray-300 dark:border-gray-700 flex items-center justify-center font-mono text-[9px] text-gray-400">
+            <div className="size-8 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] flex items-center justify-center font-mono text-[9px] text-[#8E8E93]">
               QR
             </div>
             <span>
-              Verified digital invoice. Scan or reference order number for customer care support.
+              Verified digital receipt. Reference your order number for support.
             </span>
           </div>
 
-          <div className="px-3.5 py-1 rounded-full border border-emerald-500 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold tracking-wider uppercase">
+          <div className="px-3.5 py-1 rounded-full bg-[#34C759]/12 text-[#248A3D] dark:text-[#30D158] text-[10px] font-bold tracking-wider uppercase">
             Official F-Net Receipt
           </div>
         </div>
 
         {/* Action Controls (Hidden on Print) */}
-        <div className="pt-4 border-t border-gray-100 dark:border-gray-800 print:hidden flex items-center justify-end gap-2.5">
+        <div className="pt-4 border-t border-black/[0.06] dark:border-white/[0.08] print:hidden flex items-center justify-end gap-2.5">
           {onClose && (
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold rounded-xl text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition cursor-pointer"
+              className="px-5 py-2.5 text-xs font-bold rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#1C1C1E] dark:text-white hover:opacity-85 transition cursor-pointer"
             >
               Close
             </button>
@@ -265,7 +264,7 @@ export default function OrderReceipt({
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-semibold rounded-xl text-white bg-[#0055a4] hover:bg-[#003d7a] active:bg-[#003d7a] transition shadow-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-bold rounded-full text-white bg-[#007AFF] dark:bg-[#0A84FF] hover:opacity-90 transition cursor-pointer"
             >
               <svg className="size-4" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zm0 8H7v4h6v-4z" clipRule="evenodd" />

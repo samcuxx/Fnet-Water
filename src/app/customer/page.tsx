@@ -2,88 +2,77 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
-import { useTheme } from "next-themes";
-import type { ApexOptions } from "apexcharts";
+import {
+  Droplets,
+  PackageCheck,
+  Cpu,
+  Gift,
+  ShoppingBag,
+  MapPin,
+  ChevronRight,
+  Phone,
+  Truck,
+} from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
-import StatCard from "@/components/common/StatCard";
-import Badge from "@/components/ui/Badge";
-import Modal from "@/components/ui/Modal";
-import { staggerContainer, fadeInUp, cardHoverMotion } from "@/lib/animations";
+import CustomerPageHeader from "@/components/customer/CustomerPageHeader";
+import CustomerVisualHub from "@/components/customer/CustomerVisualHub";
 import type { StoredAddress, StoredCustomerProfile } from "@/lib/customer-store";
 
-const Chart = dynamic(() => import("react-apexcharts"), { ssr: false });
-
-interface RecentOrder {
+interface OrderSummary {
   id: string;
-  title: string;
-  date: string;
-  amount: string;
-  status: "Delivered" | "Assigned" | "Pending";
+  orderNumber: string;
+  status: string;
+  totalAmount: number;
+  createdAt: string;
+  driverName?: string | null;
+  driverPhone?: string | null;
+  items?: Array<{ quantity: number; productName?: string }>;
 }
 
-const RECENT_ORDERS: RecentOrder[] = [
-  {
-    id: "FNW-8821",
-    title: "19L Refill (4 Bottles)",
-    date: "Today, 10:45 AM",
-    amount: "GH₵ 120.00",
-    status: "Delivered",
-  },
-  {
-    id: "FNW-8823",
-    title: "19L Refill (2 Bottles)",
-    date: "Yesterday",
-    amount: "GH₵ 60.00",
-    status: "Delivered",
-  },
-  {
-    id: "FNW-8825",
-    title: "19L Refill (1 Bottle)",
-    date: "Nov 3, 2026",
-    amount: "GH₵ 30.00",
-    status: "Delivered",
-  },
-];
+function getGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
 
 export default function CustomerDashboardPage() {
-  const { resolvedTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
   const [profile, setProfile] = useState<StoredCustomerProfile | null>(null);
-  const [userName, setUserName] = useState<string>("Ama Osei");
+  const [userName, setUserName] = useState<string>("Customer");
   const [addresses, setAddresses] = useState<StoredAddress[]>([]);
-  const [chartTab, setChartTab] = useState<"consumption" | "dispenser">("consumption");
-  const [isReferralModalOpen, setIsReferralModalOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [orders, setOrders] = useState<OrderSummary[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const isDark = mounted && resolvedTheme === "dark";
-
-  // Load customer profile and addresses
   const loadCustomerData = useCallback(async () => {
     try {
-      const [profRes, addrRes] = await Promise.all([
+      const [profRes, addrRes, ordRes] = await Promise.all([
         fetch("/api/customer/profile"),
         fetch("/api/customer/addresses"),
+        fetch("/api/orders?limit=6"),
       ]);
 
-      const profData = await profRes.json();
-      if (profData.success) {
+      const profData = await profRes.json().catch(() => null);
+      if (profData?.success) {
         if (profData.customer) setProfile(profData.customer);
         if (profData.user?.name) setUserName(profData.user.name);
       }
 
-      const addrData = await addrRes.json();
-      if (addrData.success && addrData.addresses) {
+      const addrData = await addrRes.json().catch(() => null);
+      if (addrData?.success && Array.isArray(addrData.addresses)) {
         setAddresses(addrData.addresses);
+      }
+
+      const ordData = await ordRes.json().catch(() => null);
+      if (ordData?.orders && Array.isArray(ordData.orders)) {
+        setOrders(ordData.orders);
+      } else if (Array.isArray(ordData?.data)) {
+        setOrders(ordData.data);
       }
     } catch (err) {
       console.error("Failed to fetch customer dashboard data:", err);
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -91,374 +80,314 @@ export default function CustomerDashboardPage() {
     loadCustomerData();
   }, [loadCustomerData]);
 
-  // Default address
   const defaultAddress =
     addresses.find((a) => a.isDefault) || addresses[0] || null;
 
-  // Monthly Consumption ApexChart
-  const barOptions: ApexOptions = {
-    colors: ["#0057B8"],
-    chart: {
-      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
-      type: "bar",
-      height: 200,
-      toolbar: { show: false },
-    },
-    plotOptions: {
-      bar: {
-        columnWidth: "45%",
-        borderRadius: 4,
-        borderRadiusApplication: "end",
-      },
-    },
-    dataLabels: { enabled: false },
-    xaxis: {
-      categories: ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"],
-      labels: { style: { colors: isDark ? "#9CA3AF" : "#667085", fontSize: "11px" } },
-      axisBorder: { show: false },
-      axisTicks: { show: false },
-    },
-    yaxis: {
-      labels: {
-        style: { colors: isDark ? "#9CA3AF" : "#667085", fontSize: "11px" },
-        formatter: (val) => `${val}`,
-      },
-    },
-    grid: {
-      borderColor: isDark ? "#1F2937" : "#F2F4F7",
-      strokeDashArray: 3,
-    },
-    tooltip: {
-      y: { formatter: (val) => `${val} Refill Bottles` },
-    },
-  };
+  const activeOrder = orders.find(
+    (o) =>
+      o.status === "ASSIGNED" ||
+      o.status === "EN_ROUTE" ||
+      o.status === "IN_TRANSIT" ||
+      o.status === "PENDING"
+  );
 
-  const barSeries = [
-    {
-      name: "19L Refills",
-      data: [6, 8, 7, 10, 9, 12],
-    },
-  ];
-
-  // Dispenser Rent-to-Own Radial Gauge calculation
   const paidMonths = profile?.dispenserPaidMonths ?? 8;
   const totalMonths = profile?.dispenserTotalMonths ?? 12;
-  const gaugePercent = Math.round((paidMonths / totalMonths) * 100);
-
-  const radialOptions: ApexOptions = {
-    colors: ["#0057B8"],
-    chart: {
-      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
-      type: "radialBar",
-      height: 240,
-      sparkline: { enabled: true },
-    },
-    plotOptions: {
-      radialBar: {
-        startAngle: -85,
-        endAngle: 85,
-        hollow: { size: "72%" },
-        track: {
-          background: isDark ? "#1F2937" : "#E4E7EC",
-          strokeWidth: "100%",
-          margin: 5,
-        },
-        dataLabels: {
-          name: { show: false },
-          value: {
-            fontSize: "26px",
-            fontWeight: "700",
-            offsetY: -25,
-            color: isDark ? "#F9FAFB" : "#1D2939",
-            formatter: (val) => `${val}%`,
-          },
-        },
-      },
-    },
-    fill: { type: "solid", colors: ["#0057B8"] },
-    stroke: { lineCap: "round" },
-    labels: ["Installment Progress"],
-  };
-
-  const radialSeries = [gaugePercent];
-
-  // Copy referral code to clipboard
-  const handleCopyCode = () => {
-    const code = profile?.referralCode || "FNW-AMA01";
-    navigator.clipboard.writeText(code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const referralsTowardsNext = (profile?.totalReferrals ?? 5) % 5;
-
-  const getStatusBadge = (status: RecentOrder["status"]) => {
-    switch (status) {
-      case "Delivered":
-        return <Badge color="success" size="sm">Delivered</Badge>;
-      case "Assigned":
-        return <Badge color="info" size="sm">Assigned</Badge>;
-      case "Pending":
-        return <Badge color="warning" size="sm">Pending</Badge>;
-    }
-  };
+  const bottlesHeld = profile?.bottlesHeld ?? 4;
+  const freeCredits = profile?.freeBottleBalance ?? 1;
+  const firstName = userName.split(" ")[0] || "there";
 
   return (
     <AppLayout role="CUSTOMER">
       <motion.div
-        variants={staggerContainer}
-        initial="initial"
-        animate="animate"
-        className="space-y-6 max-w-5xl mx-auto"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35 }}
+        className="space-y-6"
       >
-        {/* Header: Greeting & Primary Order Action */}
-        <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white dark:bg-gray-900/70 p-5 sm:p-6 rounded-xl border border-gray-100 dark:border-gray-800/80 shadow-sm">
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
-                Hello, {userName}
-              </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-blue-50 dark:bg-blue-950/60 text-[#0055a4] dark:text-sky-400 border border-blue-200 dark:border-blue-800/80">
-                {profile?.customerCode || "CUST-8802"}
-              </span>
-            </div>
+        <CustomerPageHeader
+          showBrand
+          title={`${getGreeting()}, ${firstName}`}
+          subtitle={
+            defaultAddress
+              ? `${defaultAddress.areaName}${
+                  defaultAddress.digitalAddress
+                    ? ` · ${defaultAddress.digitalAddress}`
+                    : ""
+                }`
+              : "Pure water delivered to your door"
+          }
+        />
 
-            {defaultAddress && (
-              <Link
-                href="/customer/addresses"
-                className="mt-1.5 inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-[#0055a4] dark:text-gray-400 dark:hover:text-sky-400 transition"
-              >
-                <svg className="size-3.5 text-[#0055a4] shrink-0 fill-current" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
-                </svg>
-                <span className="truncate max-w-[200px] sm:max-w-xs">{defaultAddress.areaName}</span>
-                <span className="font-mono text-[11px] text-gray-400">({defaultAddress.digitalAddress})</span>
-              </Link>
-            )}
-          </div>
-
-          {/* Dual Order Actions: Refill & Non-Refill */}
-          <div className="flex items-center gap-2.5 self-start sm:self-auto flex-wrap">
+        {/* Editorial Hero Actions directly on canvas */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-2.5">
             <Link
               href="/customer/order?type=refill"
-              className="inline-flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#0055a4] hover:bg-[#003d7a] active:bg-[#003d7a] transition shadow-sm cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-[14px] font-bold text-white bg-[#007AFF] dark:bg-[#0A84FF] hover:opacity-90 active:scale-[0.98] transition shadow-sm"
             >
-              Order Refill
+              <Droplets className="size-4" />
+              Quick Refill
             </Link>
             <Link
               href="/customer/order?type=non-refill"
-              className="inline-flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#0055a4] dark:text-sky-400 bg-white dark:bg-gray-900 border border-[#0055a4]/80 dark:border-sky-400/80 hover:bg-blue-50/60 dark:hover:bg-blue-950/40 active:bg-blue-100 transition shadow-sm cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-[14px] font-bold text-[#007AFF] dark:text-[#0A84FF] bg-white dark:bg-[#1C1C1E] hover:opacity-90 active:scale-[0.98] transition shadow-[0_2px_10px_rgba(0,0,0,0.03)] dark:shadow-none"
             >
+              <ShoppingBag className="size-4" />
               Order Non-Refill
             </Link>
           </div>
-        </motion.div>
 
-        {/* 3-Card Summary Strip */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <StatCard
-            title="Bottles Held"
-            value={profile?.bottlesHeld ?? 4}
-            subtitle="Empty bottles ready"
-            c1="#4299e1"
-            c2="#2b6cb0"
-            icon={
-              <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
-              </svg>
-            }
-          />
-          <StatCard
-            title="Free Credits"
-            value={profile?.freeBottleBalance ?? 1}
-            subtitle="Referral reward"
-            c1="#48bb78"
-            c2="#2f855a"
-            valueClassName="text-emerald-600 dark:text-emerald-400"
-            href="/customer/referrals"
-            icon={
-              <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M20 6h-2.18c.11-.31.18-.65.18-1a2.5 2.5 0 0 0-5 0c0 .35.07.69.18 1H11a2.5 2.5 0 0 0-5 0c0 .35.07.69.18 1H4a2 2 0 0 0-2 2v3a1 1 0 0 0 1 1h1v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7h1a1 1 0 0 0 1-1V8a2 2 0 0 0-2-2z" />
-              </svg>
-            }
-          />
-          <StatCard
-            title="Dispenser Plan"
-            value={`${paidMonths}/${totalMonths}m`}
-            subtitle="Rent-to-own"
-            c1="#ed8936"
-            c2="#c05621"
-            href="/customer/dispenser"
-            icon={
-              <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
-                <path d="M10 2a4 4 0 00-4 4v1H5a1 1 0 00-.993.883L4 8v8a2 2 0 001.85 1.995L6 18h8a2 2 0 001.995-1.85L16 16V8a1 1 0 00-.883-.993L15 7h-1V6a4 4 0 00-4-4zm0 2a2 2 0 012 2v1H8V6a2 2 0 012-2z" />
-              </svg>
-            }
-          />
+          {defaultAddress && (
+            <Link
+              href="/customer/addresses"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/75 dark:bg-[#1C1C1E]/80 text-[12.5px] font-semibold text-[#636366] dark:text-[#AEAEB2] hover:text-[#007AFF] dark:hover:text-[#0A84FF] transition self-start sm:self-auto"
+            >
+              <MapPin className="size-3.5 text-[#007AFF] dark:text-[#0A84FF] shrink-0" />
+              <span className="truncate max-w-[210px]">{defaultAddress.areaName}</span>
+            </Link>
+          )}
         </div>
 
-        {/* Clean Visual Hub with Tab Switcher */}
-        <div className="rounded-xl border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 p-5 sm:p-6 shadow-sm">
-          <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
-            {/* Pill Tab Switcher */}
-            <div className="flex items-center gap-1.5 p-1 rounded-xl bg-gray-100 dark:bg-gray-800 text-xs">
-              <button
-                type="button"
-                onClick={() => setChartTab("consumption")}
-                className={`px-3 py-1.5 rounded-xl font-bold transition cursor-pointer ${
-                  chartTab === "consumption"
-                    ? "bg-white dark:bg-gray-900 text-[#0055a4] dark:text-sky-400 shadow-sm"
-                    : "text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
-                }`}
-              >
-                Refill Usage
-              </button>
-              <button
-                type="button"
-                onClick={() => setChartTab("dispenser")}
-                className={`px-3 py-1.5 rounded-xl font-bold transition cursor-pointer ${
-                  chartTab === "dispenser"
-                    ? "bg-white dark:bg-gray-900 text-[#0055a4] dark:text-sky-400 shadow-sm"
-                    : "text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
-                }`}
-              >
-                Dispenser Plan
-              </button>
+        {/* Active Delivery Banner (if an order is in progress) */}
+        {activeOrder && (
+          <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-4 sm:p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="size-11 rounded-full bg-[#34C759]/12 dark:bg-[#30D158]/15 flex items-center justify-center shrink-0">
+                <Truck className="size-5 text-[#34C759] dark:text-[#30D158]" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <p className="text-[15px] font-bold text-[#1C1C1E] dark:text-white truncate">
+                    Order #{activeOrder.orderNumber}
+                  </p>
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#34C759]/15 text-[#248A3D] dark:text-[#30D158]">
+                    {activeOrder.status.replace("_", " ")}
+                  </span>
+                </div>
+                <p className="text-[12.5px] text-[#8E8E93] mt-0.5 truncate">
+                  {activeOrder.driverName
+                    ? `Driver: ${activeOrder.driverName}`
+                    : "Preparing your delivery"}
+                </p>
+              </div>
             </div>
 
-            <span className="text-xs text-gray-500 dark:text-gray-400">
-              {chartTab === "consumption" ? "Avg 8.6 btls/mo" : `${gaugePercent}% paid`}
-            </span>
+            <div className="flex items-center gap-2 shrink-0">
+              {activeOrder.driverPhone && (
+                <a
+                  href={`tel:${activeOrder.driverPhone}`}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-bold bg-[#34C759] dark:bg-[#30D158] text-white hover:opacity-90 transition"
+                >
+                  <Phone className="size-3.5" />
+                  Call Driver
+                </a>
+              )}
+              <Link
+                href="/customer/orders"
+                className="inline-flex items-center gap-1 px-4 py-2 rounded-full text-[13px] font-bold bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#1C1C1E] dark:text-white hover:opacity-85 transition"
+              >
+                Track
+                <ChevronRight className="size-4" />
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {/* Lively Animated Visuals */}
+        {loading ? (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div className="lg:col-span-5 bg-white dark:bg-[#1C1C1E] rounded-3xl p-6 h-44 animate-pulse flex items-center gap-5">
+              <div className="size-24 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] shrink-0" />
+              <div className="flex-1 space-y-3">
+                <div className="h-3 w-3/4 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                <div className="h-2 w-full rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                <div className="h-3 w-2/3 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                <div className="h-2 w-full rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+              </div>
+            </div>
+            <div className="lg:col-span-7 bg-white dark:bg-[#1C1C1E] rounded-3xl p-6 h-44 animate-pulse flex flex-col justify-between">
+              <div className="flex justify-between items-center">
+                <div className="h-4 w-28 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                <div className="h-7 w-36 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+              </div>
+              <div className="flex items-end justify-between gap-3 h-24 pt-2">
+                {[45, 70, 55, 85, 65, 95].map((h, idx) => (
+                  <div
+                    key={idx}
+                    style={{ height: `${h}%` }}
+                    className="flex-1 max-w-[28px] mx-auto rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E]"
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <CustomerVisualHub
+            bottlesHeld={bottlesHeld}
+            freeCredits={freeCredits}
+            paidMonths={paidMonths}
+            totalMonths={totalMonths}
+          />
+        )}
+
+        {/* Explore 2x2 / 4-Column Grid */}
+        <section>
+          <h2 className="text-[20px] font-extrabold tracking-tight text-[#1C1C1E] dark:text-white mb-3">
+            Explore
+          </h2>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <Link
+              href="/customer/order"
+              className="bg-white dark:bg-[#1C1C1E] rounded-[22px] p-4 sm:p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none hover:scale-[1.01] transition flex flex-col items-start gap-2"
+            >
+              <Droplets className="size-6 text-[#007AFF] dark:text-[#0A84FF]" />
+              <div>
+                <p className="text-[15px] font-bold text-[#1C1C1E] dark:text-white">
+                  Order Water
+                </p>
+                <p className="text-[12px] text-[#8E8E93]">
+                  Refills &amp; packs
+                </p>
+              </div>
+            </Link>
+
+            <Link
+              href="/customer/orders"
+              className="bg-white dark:bg-[#1C1C1E] rounded-[22px] p-4 sm:p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none hover:scale-[1.01] transition flex flex-col items-start gap-2"
+            >
+              <PackageCheck className="size-6 text-[#34C759] dark:text-[#30D158]" />
+              <div>
+                <p className="text-[15px] font-bold text-[#1C1C1E] dark:text-white">
+                  Track Orders
+                </p>
+                <p className="text-[12px] text-[#8E8E93]">
+                  Live delivery status
+                </p>
+              </div>
+            </Link>
+
+            <Link
+              href="/customer/dispenser"
+              className="bg-white dark:bg-[#1C1C1E] rounded-[22px] p-4 sm:p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none hover:scale-[1.01] transition flex flex-col items-start gap-2"
+            >
+              <Cpu className="size-6 text-[#FF9500] dark:text-[#FF9F0A]" />
+              <div>
+                <p className="text-[15px] font-bold text-[#1C1C1E] dark:text-white">
+                  Dispensers
+                </p>
+                <p className="text-[12px] text-[#8E8E93]">
+                  {paidMonths}/{totalMonths} months paid
+                </p>
+              </div>
+            </Link>
+
+            <Link
+              href="/customer/referrals"
+              className="bg-white dark:bg-[#1C1C1E] rounded-[22px] p-4 sm:p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none hover:scale-[1.01] transition flex flex-col items-start gap-2"
+            >
+              <Gift className="size-6 text-[#AF52DE] dark:text-[#BF5AF2]" />
+              <div>
+                <p className="text-[15px] font-bold text-[#1C1C1E] dark:text-white">
+                  Refer &amp; Earn
+                </p>
+                <p className="text-[12px] text-[#8E8E93]">
+                  {freeCredits} free {freeCredits === 1 ? "refill" : "refills"}
+                </p>
+              </div>
+            </Link>
+          </div>
+        </section>
+
+        {/* Recent Orders */}
+        <section>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-[20px] font-extrabold tracking-tight text-[#1C1C1E] dark:text-white">
+              Recent Orders
+            </h2>
+            <Link
+              href="/customer/orders"
+              className="inline-flex items-center gap-1 text-[13.5px] font-semibold text-[#007AFF] dark:text-[#0A84FF] hover:opacity-80 transition"
+            >
+              See All
+              <ChevronRight className="size-4" />
+            </Link>
           </div>
 
-          <div className="pt-3">
-            {chartTab === "consumption" ? (
-              <Chart options={barOptions} series={barSeries} type="bar" height={200} />
-            ) : (
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
-                <div className="relative size-32 rounded-xl overflow-hidden bg-sky-50 dark:bg-gray-800/60 p-2 shrink-0 border border-gray-100 dark:border-gray-800">
-                  <Image
-                    src="/images/product/fnet-smart-dispenser.jpg"
-                    alt="Smart Digital Dispenser"
-                    fill
-                    sizes="128px"
-                    className="object-contain p-1"
+          <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-2 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none divide-y divide-black/[0.05] dark:divide-white/[0.06]">
+            {loading ? (
+              <div className="p-4 space-y-3">
+                {[1, 2, 3].map((i) => (
+                  <div
+                    key={i}
+                    className="h-12 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] animate-pulse"
                   />
-                </div>
-                <div className="flex flex-col items-center flex-1 w-full max-w-sm">
-                  <Chart options={radialOptions} series={radialSeries} type="radialBar" height={220} />
-                  <div className="w-full pt-2 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 border-t border-gray-100 dark:border-gray-800">
-                    <span>Paid: GH₵ {(paidMonths * 200).toFixed(2)}</span>
-                    <span>Remaining: GH₵ {((totalMonths - paidMonths) * 200).toFixed(2)}</span>
-                  </div>
-                </div>
+                ))}
               </div>
+            ) : orders.length === 0 ? (
+              <div className="py-10 px-4 text-center">
+                <p className="text-[15px] font-bold text-[#1C1C1E] dark:text-white">
+                  No orders yet
+                </p>
+                <p className="text-[13px] text-[#8E8E93] mt-1 mb-4">
+                  Tap Quick Refill above to place your first water order.
+                </p>
+                <Link
+                  href="/customer/order?type=refill"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[13px] font-bold text-white bg-[#007AFF] dark:bg-[#0A84FF]"
+                >
+                  Order Water
+                </Link>
+              </div>
+            ) : (
+              orders.slice(0, 4).map((ord) => {
+                const itemCount =
+                  ord.items?.reduce((acc, i) => acc + (i.quantity || 1), 0) || 1;
+                const isDelivered = ord.status === "DELIVERED";
+                return (
+                  <Link
+                    key={ord.id}
+                    href={`/customer/orders/${ord.id}/receipt`}
+                    className="flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition"
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div className="size-10 rounded-full bg-[#007AFF]/10 dark:bg-[#0A84FF]/15 flex items-center justify-center shrink-0">
+                        <Droplets className="size-[18px] text-[#007AFF] dark:text-[#0A84FF]" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[14.5px] font-bold text-[#1C1C1E] dark:text-white truncate">
+                          #{ord.orderNumber} · {itemCount}{" "}
+                          {itemCount === 1 ? "item" : "items"}
+                        </p>
+                        <p className="text-[12px] text-[#8E8E93] mt-0.5">
+                          {new Date(ord.createdAt).toLocaleDateString()}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-3 shrink-0">
+                      <div className="text-right">
+                        <p className="text-[14px] font-bold text-[#1C1C1E] dark:text-white tabular-nums">
+                          GH₵ {Number(ord.totalAmount || 0).toFixed(2)}
+                        </p>
+                        <span
+                          className={`inline-block text-[11px] font-bold ${
+                            isDelivered
+                              ? "text-[#34C759] dark:text-[#30D158]"
+                              : "text-[#007AFF] dark:text-[#0A84FF]"
+                          }`}
+                        >
+                          {ord.status.replace("_", " ")}
+                        </span>
+                      </div>
+                      <ChevronRight className="size-4 text-[#8E8E93]" />
+                    </div>
+                  </Link>
+                );
+              })
             )}
           </div>
-        </div>
-
-        {/* Recent Activity List (Mobile Friendly & Clean) */}
-        <div className="rounded-xl border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 p-5 sm:p-6 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-base font-bold text-gray-900 dark:text-white">
-              Recent Refills
-            </h3>
-            <span className="text-xs text-gray-400">Past 30 days</span>
-          </div>
-
-          <div className="divide-y divide-gray-100 dark:divide-gray-800">
-            {RECENT_ORDERS.map((ord) => (
-              <div key={ord.id} className="py-3 flex items-center justify-between gap-3 first:pt-0 last:pb-0">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-8 h-8 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 flex items-center justify-center shrink-0">
-                    <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5">
-                      <rect x="3" y="2" width="14" height="16" rx="2" />
-                      <line x1="6.5" y1="6" x2="13.5" y2="6" />
-                      <line x1="6.5" y1="9" x2="13.5" y2="9" />
-                      <line x1="6.5" y1="12" x2="10" y2="12" />
-                    </svg>
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold text-gray-900 dark:text-white truncate">
-                        {ord.title}
-                      </span>
-                      <span className="font-mono text-[10px] text-gray-400">
-                        {ord.id}
-                      </span>
-                    </div>
-                    <span className="text-[11px] text-gray-500 dark:text-gray-400 block">
-                      {ord.date}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2.5 shrink-0 text-right">
-                  <span className="text-xs font-semibold text-gray-900 dark:text-white">
-                    {ord.amount}
-                  </span>
-                  {getStatusBadge(ord.status)}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Referral Reward Modal */}
-        <Modal
-          isOpen={isReferralModalOpen}
-          onClose={() => setIsReferralModalOpen(false)}
-          title="Refer Friends, Earn Free Refills"
-        >
-          <div className="space-y-4">
-            <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
-              Earn 1 free 19L refill credit for every 5 friends who complete their first refill order with your code.
-            </p>
-
-            <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700 flex items-center justify-between gap-3">
-              <div>
-                <span className="text-[11px] text-gray-500 dark:text-gray-400 block">
-                  Your Referral Code
-                </span>
-                <div className="text-base font-mono font-bold text-[#0055a4] dark:text-blue-light-400 tracking-wider">
-                  {profile?.referralCode || "FNW-AMA01"}
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={handleCopyCode}
-                className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#0055a4] hover:bg-[#003d7a] text-white transition shadow-sm cursor-pointer"
-              >
-                {copied ? "Copied!" : "Copy Code"}
-              </button>
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between text-xs mb-1">
-                <span className="text-gray-600 dark:text-gray-400">Next Free Refill</span>
-                <span className="font-semibold text-[#0055a4] dark:text-blue-light-400">
-                  {referralsTowardsNext} / 5 completed
-                </span>
-              </div>
-              <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 overflow-hidden">
-                <div
-                  className="bg-[#0055a4] h-2 rounded-full transition-all"
-                  style={{ width: `${(referralsTowardsNext / 5) * 100}%` }}
-                />
-              </div>
-            </div>
-
-            <div className="flex justify-end pt-2 border-t border-gray-100 dark:border-gray-800">
-              <button
-                type="button"
-                onClick={() => setIsReferralModalOpen(false)}
-                className="px-4 py-2 text-xs font-medium rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition cursor-pointer"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </Modal>
+        </section>
       </motion.div>
     </AppLayout>
   );

@@ -44,8 +44,8 @@ export const Modal: React.FC<ModalProps> = ({
   }, [isOpen, onClose]);
 
   const contentClasses = isFullscreen
-    ? "w-full h-full rounded-none"
-    : "relative w-full max-w-lg rounded-xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-2xl";
+    ? "w-full h-full rounded-none bg-white dark:bg-[#1C1C1E]"
+    : "relative w-full max-w-lg rounded-3xl bg-white dark:bg-[#1C1C1E] shadow-2xl";
 
   return (
     <AnimatePresence>
@@ -61,7 +61,7 @@ export const Modal: React.FC<ModalProps> = ({
             initial="hidden"
             animate="visible"
             exit="exit"
-            className="fixed inset-0 h-full w-full bg-gray-900/55 backdrop-blur-xs"
+            className="fixed inset-0 h-full w-full bg-[#000000]/55 backdrop-blur-md"
             onClick={onClose}
           />
 
@@ -76,7 +76,7 @@ export const Modal: React.FC<ModalProps> = ({
             onClick={(e) => e.stopPropagation()}
           >
             {(title || showCloseButton) && (
-              <div className="flex items-center justify-between px-6 py-4.5 border-b border-gray-100 dark:border-gray-800">
+              <div className="flex items-center justify-between px-6 py-4.5 border-b border-black/[0.06] dark:border-white/[0.08]">
                 {title ? (
                   <h3 className="text-sm sm:text-base font-bold text-gray-900 dark:text-white">
                     {title}

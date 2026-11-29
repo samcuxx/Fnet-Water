@@ -4,6 +4,9 @@ import React, { useState, useEffect, useCallback } from "react";
 import { useSession } from "next-auth/react";
 import { motion } from "framer-motion";
 import AppLayout from "@/components/layout/AppLayout";
+import CustomerProfileView from "@/components/customer/CustomerProfileView";
+import DriverProfileView from "@/components/driver/DriverProfileView";
+import AgentProfileView from "@/components/agent/AgentProfileView";
 import Modal from "@/components/ui/Modal";
 import Badge from "@/components/ui/Badge";
 import Skeleton from "@/components/ui/skeleton";
@@ -55,7 +58,7 @@ export default function ProfilePage() {
           phone: data.profile.phone || "",
         });
         setAddressForm({
-          deliveryArea: data.profile.deliveryArea || "East Legon",
+          deliveryArea: data.profile.deliveryArea || "",
         });
       }
     } catch (err) {
@@ -190,6 +193,42 @@ export default function ProfilePage() {
   };
 
   const userRole: RoleType = profile?.role || (session?.user as { role?: RoleType })?.role || "ADMIN";
+
+  if (userRole === "CUSTOMER") {
+    return (
+      <AppLayout role="CUSTOMER">
+        <CustomerProfileView
+          profile={profile}
+          loading={loading}
+          onRefresh={fetchProfile}
+        />
+      </AppLayout>
+    );
+  }
+
+  if (userRole === "DRIVER") {
+    return (
+      <AppLayout role="DRIVER">
+        <DriverProfileView
+          profile={profile}
+          loading={loading}
+          onRefresh={fetchProfile}
+        />
+      </AppLayout>
+    );
+  }
+
+  if (userRole === "AGENT") {
+    return (
+      <AppLayout role="AGENT">
+        <AgentProfileView
+          profile={profile}
+          loading={loading}
+          onRefresh={fetchProfile}
+        />
+      </AppLayout>
+    );
+  }
 
   const getRoleBadgeColor = (role: RoleType): "primary" | "info" | "success" | "warning" | "dark" => {
     switch (role) {
