@@ -107,22 +107,39 @@ export default function AdminSettingsPage() {
 
         {loading ? (
           <div className="space-y-4 animate-pulse">
-            <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-5 h-[92px] flex items-center gap-4">
-              <div className="w-11 h-11 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+            <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-5 flex items-center gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] shrink-0" />
               <div className="space-y-2 flex-1">
-                <div className="h-4 w-48 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
-                <div className="h-3 w-64 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                <div className="h-3 w-40 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                <div className="h-4 w-64 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
               </div>
             </div>
-            {[0, 1].map((i) => (
-              <div key={i} className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-6 space-y-4">
-                <div className="h-4 w-36 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="h-11 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
-                  <div className="h-11 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
-                </div>
+            <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-6 space-y-4">
+              <div className="h-4 w-44 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {[0, 1, 2, 3].map((i) => (
+                  <div key={i} className="space-y-1.5">
+                    <div className="h-3 w-36 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                    <div className="h-11 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                  </div>
+                ))}
               </div>
-            ))}
+            </div>
+            <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-6 space-y-4">
+              <div className="h-4 w-40 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                {[0, 1, 2].map((i) => (
+                  <div key={i} className="space-y-1.5">
+                    <div className="h-3 w-32 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                    <div className="h-11 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="flex items-center justify-between pt-1">
+              <div className="h-3 w-36 rounded-full bg-white dark:bg-[#1C1C1E]" />
+              <div className="h-11 w-32 rounded-full bg-white dark:bg-[#1C1C1E]" />
+            </div>
           </div>
         ) : (
           <form onSubmit={handleSave} className="space-y-4">

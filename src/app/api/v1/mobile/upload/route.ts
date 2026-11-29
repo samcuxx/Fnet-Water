@@ -1,6 +1,11 @@
-import { writeFile, mkdir } from "fs/promises";
 import path from "path";
-import { getRequestOrigin, mobileError, mobileSuccess, verifyMobileAuth } from "@/lib/mobile-auth";
+import {
+  getRequestOrigin,
+  mobileError,
+  mobileSuccess,
+  verifyMobileAuth,
+} from "@/lib/mobile-auth";
+import { uploadAssetToStorage } from "@/lib/minio";
 
 export async function POST(request: Request) {
   try {
@@ -8,9 +13,6 @@ export async function POST(request: Request) {
     if (!authResult.ok) return authResult.response;
 
     const contentType = request.headers.get("content-type") || "";
-    const uploadDir = path.join(process.cwd(), "public", "uploads", "avatars");
-    await mkdir(uploadDir, { recursive: true });
-
     let filename = "";
     let buffer: Buffer | null = null;
     let mimeType = "image/jpeg";
@@ -21,26 +23,25 @@ export async function POST(request: Request) {
       if (!file) {
         return mobileError("BAD_REQUEST", "No file provided in form-data.", 400);
       }
-
       const bytes = await file.arrayBuffer();
       buffer = Buffer.from(bytes);
       mimeType = file.type || "image/jpeg";
-
-      const ext = path.extname(file.name) || (mimeType.includes("png") ? ".png" : ".jpg");
+      const ext =
+        path.extname(file.name) || (mimeType.includes("png") ? ".png" : ".jpg");
       filename = `avatar-${authResult.user.id}-${Date.now()}${ext}`;
     } else {
-      // JSON base64 upload
       const body = await request.json().catch(() => null);
       if (!body?.base64) {
-        return mobileError("BAD_REQUEST", "Provide a file or base64 data to upload.", 400);
+        return mobileError(
+          "BAD_REQUEST",
+          "Provide a file or base64 data to upload.",
+          400
+        );
       }
-
-      let base64Clean = body.base64;
-      if (base64Clean.includes(",")) {
-        base64Clean = base64Clean.split(",")[1];
-      }
-
-      buffer = Buffer.from(base64Clean, "base64");
+      const raw = body.base64.includes(",")
+        ? body.base64.split(",")[1]
+        : body.base64;
+      buffer = Buffer.from(raw, "base64");
       mimeType = body.mimeType || "image/jpeg";
       const ext = mimeType.includes("png") ? ".png" : ".jpg";
       filename = `avatar-${authResult.user.id}-${Date.now()}${ext}`;
@@ -50,23 +51,29 @@ export async function POST(request: Request) {
       return mobileError("BAD_REQUEST", "Uploaded file buffer is empty.", 400);
     }
 
-    const filePath = path.join(uploadDir, filename);
-    await writeFile(filePath, buffer);
+    const uploaded = await uploadAssetToStorage({
+      buffer,
+      folder: "avatars",
+      filename,
+      mimeType,
+    });
 
-    const relativeUrl = `/uploads/avatars/${filename}`;
     const origin = getRequestOrigin(request);
-    const fullUrl = `${origin}${relativeUrl}`;
+    const fullUrl = uploaded.url.startsWith("http")
+      ? uploaded.url
+      : `${origin}${uploaded.url}`;
 
     return mobileSuccess(
       {
-        url: relativeUrl,
+        url: uploaded.url,
         fullUrl,
+        provider: uploaded.provider,
         filename,
         size: buffer.length,
         mimeType,
       },
       201,
-      "Avatar uploaded successfully."
+      "Image uploaded successfully."
     );
   } catch (error) {
     console.error("[Mobile Upload Error]:", error);

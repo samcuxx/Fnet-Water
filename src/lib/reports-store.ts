@@ -9,6 +9,8 @@ export interface BusinessAnalyticsSummary {
   range: DateRangeFilter;
   revenue: {
     totalGrossGHS: number;
+    waterSalesGHS: number;
+    dispenserInstallmentsGHS: number;
     previousPeriodGHS: number;
     growthPercent: number;
     currency: "GHS";
@@ -117,6 +119,22 @@ export async function getBusinessAnalytics(
   const filteredOrders = filterOrdersByDateRange(allOrders, range);
 
   // 1. Revenue Calculations
+  const waterSalesGHS = transactions
+    .filter(
+      (t) =>
+        t.status === "PAID" &&
+        (t.type === "WATER_ORDER" || t.type === "TAKEAWAY_BOTTLES")
+    )
+    .reduce((sum, t) => sum + Number(t.amount || 0), 0);
+
+  const dispenserInstallmentsGHS = transactions
+    .filter(
+      (t) =>
+        t.status === "PAID" &&
+        (t.type === "DISPENSER_INSTALLMENT" || t.type === "DISPENSER_DEPOSIT")
+    )
+    .reduce((sum, t) => sum + Number(t.amount || 0), 0);
+
   const totalGrossGHS = filteredOrders
     .filter((o) => o.status !== "CANCELLED")
     .reduce((sum, o) => sum + o.totalAmount, 0);
@@ -274,6 +292,8 @@ export async function getBusinessAnalytics(
     range,
     revenue: {
       totalGrossGHS: Math.round(totalGrossGHS * 100) / 100,
+      waterSalesGHS: Math.round(waterSalesGHS * 100) / 100,
+      dispenserInstallmentsGHS: Math.round(dispenserInstallmentsGHS * 100) / 100,
       previousPeriodGHS,
       growthPercent,
       currency: "GHS",

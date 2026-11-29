@@ -13,6 +13,7 @@ export interface DispenserCatalogModel {
   initialDeposit: number; // in GH₵
   monthlyDue: number; // in GH₵
   installmentsCount: number; // 10 months
+  image?: string;
   features: string[];
   specs: {
     coolingCapacity: string;
@@ -271,11 +272,114 @@ const memoryFaults = new Map<string, StoredDispenserFault>(
   initialFaults.map((f) => [f.id, f])
 );
 
+const globalForDispenserCatalog = globalThis as unknown as {
+  memoryDispenserCatalog?: Map<string, DispenserCatalogModel>;
+};
+
+const memoryDispenserCatalog: Map<string, DispenserCatalogModel> = (() => {
+  if (globalForDispenserCatalog.memoryDispenserCatalog) {
+    return globalForDispenserCatalog.memoryDispenserCatalog;
+  }
+  const map = new Map<string, DispenserCatalogModel>(
+    DISPENSER_CATALOG.map((m) => [m.id, { ...m }])
+  );
+  if (process.env.NODE_ENV !== "production") {
+    globalForDispenserCatalog.memoryDispenserCatalog = map;
+  }
+  return map;
+})();
+
 /**
  * Retrieve dispenser models catalog
  */
 export function getDispenserCatalog(): DispenserCatalogModel[] {
-  return DISPENSER_CATALOG;
+  return Array.from(memoryDispenserCatalog.values());
+}
+
+export function createDispenserCatalogModel(input: {
+  name: string;
+  tagline: string;
+  totalCost: number;
+  initialDeposit: number;
+  monthlyDue?: number;
+  installmentsCount: number;
+  image?: string;
+  features?: string[];
+  specs?: Partial<DispenserCatalogModel["specs"]>;
+}): DispenserCatalogModel {
+  const id = `mod_${Date.now().toString(36)}`;
+  const totalCost = Math.max(1, Number(input.totalCost));
+  const initialDeposit = Math.max(0, Number(input.initialDeposit));
+  const installmentsCount = Math.max(1, Math.floor(Number(input.installmentsCount || 10)));
+  const monthlyDue =
+    input.monthlyDue !== undefined && Number(input.monthlyDue) > 0
+      ? Number(input.monthlyDue)
+      : Math.round(((totalCost - initialDeposit) / installmentsCount) * 100) / 100;
+
+  const model: DispenserCatalogModel = {
+    id,
+    name: input.name.trim(),
+    tagline: input.tagline.trim(),
+    totalCost,
+    initialDeposit,
+    monthlyDue,
+    installmentsCount,
+    image: input.image?.trim() || undefined,
+    features:
+      Array.isArray(input.features) && input.features.length > 0
+        ? input.features.map((f) => f.trim()).filter(Boolean)
+        : ["Hot & Cold water taps", "Smart IoT water level tracking"],
+    specs: {
+      coolingCapacity: input.specs?.coolingCapacity?.trim() || "2.5 L/hr (4°C - 10°C)",
+      heatingCapacity: input.specs?.heatingCapacity?.trim() || "5.0 L/hr (85°C - 95°C)",
+      tankType: input.specs?.tankType?.trim() || "Food-grade SUS304 stainless steel",
+      dimensions: input.specs?.dimensions?.trim() || "310 x 360 x 1040 mm",
+    },
+  };
+
+  memoryDispenserCatalog.set(id, model);
+  return model;
+}
+
+export function updateDispenserCatalogModel(
+  id: string,
+  updates: Partial<Omit<DispenserCatalogModel, "id">>
+): DispenserCatalogModel | null {
+  const existing = memoryDispenserCatalog.get(id);
+  if (!existing) return null;
+
+  const totalCost =
+    updates.totalCost !== undefined ? Number(updates.totalCost) : existing.totalCost;
+  const initialDeposit =
+    updates.initialDeposit !== undefined
+      ? Number(updates.initialDeposit)
+      : existing.initialDeposit;
+  const installmentsCount =
+    updates.installmentsCount !== undefined
+      ? Math.max(1, Math.floor(Number(updates.installmentsCount)))
+      : existing.installmentsCount;
+  const monthlyDue =
+    updates.monthlyDue !== undefined
+      ? Number(updates.monthlyDue)
+      : Math.round(((totalCost - initialDeposit) / installmentsCount) * 100) / 100;
+
+  const next: DispenserCatalogModel = {
+    ...existing,
+    ...updates,
+    name: updates.name !== undefined ? updates.name.trim() : existing.name,
+    tagline: updates.tagline !== undefined ? updates.tagline.trim() : existing.tagline,
+    totalCost,
+    initialDeposit,
+    installmentsCount,
+    monthlyDue,
+    specs: updates.specs ? { ...existing.specs, ...updates.specs } : existing.specs,
+  };
+  memoryDispenserCatalog.set(id, next);
+  return next;
+}
+
+export function deleteDispenserCatalogModel(id: string): boolean {
+  return memoryDispenserCatalog.delete(id);
 }
 
 /**
@@ -294,7 +398,7 @@ export async function getCustomerDispenserPlan(
   return {
     plan: planCopy,
     payments,
-    catalog: DISPENSER_CATALOG,
+    catalog: getDispenserCatalog(),
   };
 }
 
@@ -316,9 +420,10 @@ export async function applyForDispenserPlan(
     throw new Error("You already have an active dispenser rent-to-own plan.");
   }
 
-  const model = DISPENSER_CATALOG.find(
-    (m) => m.name.toLowerCase() === data.modelName.toLowerCase()
-  ) || DISPENSER_CATALOG[0];
+  const catalog = getDispenserCatalog();
+  const model =
+    catalog.find((m) => m.name.toLowerCase() === data.modelName.toLowerCase()) ||
+    catalog[0];
 
   const profile = await getCustomerProfile(userId);
   const user = await getUserById(userId);

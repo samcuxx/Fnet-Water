@@ -76,7 +76,7 @@ export async function PATCH(request: Request) {
     }
 
     const body = await request.json();
-    const { action = "details", name, email, phone, deliveryArea, currentPassword, newPassword } = body;
+    const { action = "details", name, email, phone, deliveryArea, avatar, currentPassword, newPassword } = body;
 
     // Action A: Change Password
     if (action === "password") {
@@ -152,6 +152,7 @@ export async function PATCH(request: Request) {
       email: email?.trim().toLowerCase() || currentUser.email,
       phone: phone ? normalizeGhanaPhone(phone.trim()) : currentUser.phone,
       deliveryArea: deliveryArea !== undefined ? deliveryArea.trim() : currentUser.deliveryArea,
+      avatar: avatar !== undefined ? avatar : currentUser.avatar,
     });
 
     if (!updated) {

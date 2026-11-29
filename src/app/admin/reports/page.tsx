@@ -164,6 +164,23 @@ export default function AdminReportsPage() {
                 </span>
               </div>
 
+              <div className="flex flex-wrap items-center gap-3 text-[12px] text-[#8E8E93] mt-2">
+                <span className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-[#0A84FF]" />
+                  Water Products:{" "}
+                  <strong className="text-[#1C1C1E] dark:text-white">
+                    GHS {(analytics?.revenue?.waterSalesGHS ?? 0).toLocaleString()}
+                  </strong>
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-[#AF52DE]" />
+                  Dispenser Plans:{" "}
+                  <strong className="text-[#1C1C1E] dark:text-white">
+                    GHS {(analytics?.revenue?.dispenserInstallmentsGHS ?? 0).toLocaleString()}
+                  </strong>
+                </span>
+              </div>
+
               <div className="grid grid-cols-7 gap-2 items-end h-[104px] mt-4">
                 {(dailyTrend.length > 0
                   ? dailyTrend

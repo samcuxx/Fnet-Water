@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import CustomerPageHeader from "@/components/customer/CustomerPageHeader";
 import Modal from "@/components/ui/Modal";
+import ProfileAvatarUpload from "@/components/ui/ProfileAvatarUpload";
 
 interface CustomerProfileProps {
   profile: {
@@ -26,6 +27,7 @@ interface CustomerProfileProps {
     name: string;
     email: string;
     phone: string;
+    avatar?: string;
     customerCode?: string;
     bottlesHeld?: number;
     dispenserPlan?: string;
@@ -155,9 +157,11 @@ export default function CustomerProfileView({
           {/* Identity Card */}
           <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none flex items-center justify-between gap-4">
             <div className="flex items-center gap-4 min-w-0">
-              <div className="size-14 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] text-white text-xl font-extrabold flex items-center justify-center shrink-0">
-                {initial}
-              </div>
+              <ProfileAvatarUpload
+                avatar={profile?.avatar}
+                initial={initial}
+                onUploaded={onRefresh}
+              />
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <h2 className="text-[18px] font-extrabold text-[#1C1C1E] dark:text-white truncate">

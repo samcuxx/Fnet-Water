@@ -237,7 +237,7 @@ export async function createProductRecord(input: {
     depositFee: Number(input.depositFee ?? 0),
     stockQuantity: Number(input.stockQuantity ?? 100),
     unit,
-    image: input.image?.trim() || "/images/product/fnet-18l-bottle.jpg",
+    image: input.image?.trim() || undefined,
     isActive: input.isActive ?? true,
     createdAt: new Date().toISOString(),
   };

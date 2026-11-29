@@ -1,19 +1,12 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useTheme } from "next-themes";
 import { motion, AnimatePresence } from "framer-motion";
 import Logo from "@/components/brand/Logo";
 
 export default function HomePage() {
-  const { setTheme } = useTheme();
-
-  // Enforce strict light mode on the landing page
-  useEffect(() => {
-    setTheme("light");
-  }, [setTheme]);
 
   // Consumption calculator state
   const [weeklyBottles, setWeeklyBottles] = useState<number>(3);

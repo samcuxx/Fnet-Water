@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Droplets, Plus, Pencil, Trash2, X } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import ImageUpload from "@/components/ui/ImageUpload";
 
 type ProductType = "REFILLABLE_BOTTLE" | "TAKEAWAY_BOTTLE" | "BULK_SUPPLY";
 
@@ -32,11 +33,9 @@ export default function AdminProductsPage() {
     name: "",
     type: "TAKEAWAY_BOTTLE" as ProductType,
     price: "",
-    depositFee: "0",
     stockQuantity: "100",
-    unit: "pack",
     description: "",
-    image: "/images/product/fnet-18l-bottle.jpg",
+    image: "",
   });
 
   const loadProducts = useCallback(async () => {
@@ -63,11 +62,9 @@ export default function AdminProductsPage() {
       name: "",
       type: "TAKEAWAY_BOTTLE",
       price: "",
-      depositFee: "0",
       stockQuantity: "100",
-      unit: "pack",
       description: "",
-      image: "/images/product/fnet-18l-bottle.jpg",
+      image: "",
     });
     setModalOpen(true);
   };
@@ -78,11 +75,9 @@ export default function AdminProductsPage() {
       name: p.name,
       type: p.type || "TAKEAWAY_BOTTLE",
       price: String(p.price ?? 0),
-      depositFee: String(p.depositFee ?? 0),
       stockQuantity: String(p.stockQuantity ?? 100),
-      unit: p.unit || "pack",
       description: p.description || "",
-      image: p.image || "/images/product/fnet-18l-bottle.jpg",
+      image: p.image || "",
     });
     setModalOpen(true);
   };
@@ -91,6 +86,12 @@ export default function AdminProductsPage() {
     e.preventDefault();
     setSaving(true);
     setFeedback(null);
+    const derivedUnit =
+      form.type === "REFILLABLE_BOTTLE"
+        ? "bottle"
+        : form.type === "BULK_SUPPLY"
+        ? "1,000L"
+        : "pack";
     try {
       const res = await fetch("/api/products", {
         method: editingProduct ? "PATCH" : "POST",
@@ -100,9 +101,8 @@ export default function AdminProductsPage() {
           name: form.name,
           type: form.type,
           price: Number(form.price),
-          depositFee: Number(form.depositFee || 0),
           stockQuantity: Number(form.stockQuantity || 0),
-          unit: form.unit,
+          unit: derivedUnit,
           description: form.description,
           image: form.image,
         }),
@@ -194,15 +194,21 @@ export default function AdminProductsPage() {
             {[0, 1, 2, 3, 4, 5].map((i) => (
               <div
                 key={i}
-                className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-5 space-y-4"
+                className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-5 flex flex-col justify-between gap-4"
               >
                 <div className="h-36 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
-                <div className="flex items-start justify-between gap-3">
-                  <div className="space-y-2">
-                    <div className="h-4 w-32 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
-                    <div className="h-3 w-20 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="space-y-2">
+                      <div className="h-4 w-32 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                      <div className="h-3 w-24 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                    </div>
+                    <div className="h-7 w-20 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
                   </div>
-                  <div className="h-7 w-20 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                  <div className="flex items-center gap-2 pt-1 border-t border-[#F2F2F7] dark:border-[#2C2C2E]">
+                    <div className="flex-1 h-9 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                    <div className="h-9 w-20 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                  </div>
                 </div>
               </div>
             ))}
@@ -229,12 +235,12 @@ export default function AdminProductsPage() {
                 key={product.id}
                 className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-5 flex flex-col justify-between gap-4"
               >
-                <div className="h-36 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] flex items-center justify-center overflow-hidden p-3 relative">
+                <div className="h-36 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] flex items-center justify-center overflow-hidden relative">
                   {product.image ? (
                     <img
                       src={product.image}
                       alt={product.name}
-                      className="h-full w-auto object-contain"
+                      className="w-full h-full object-cover object-center"
                     />
                   ) : (
                     <Droplets className="w-10 h-10 text-[#0A84FF]" />
@@ -333,56 +339,44 @@ export default function AdminProductsPage() {
                 </select>
 
                 <div className="grid grid-cols-2 gap-3">
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    required
-                    value={form.price}
-                    onChange={(e) => setForm({ ...form, price: e.target.value })}
-                    placeholder="Price (GHS)"
-                    className="w-full h-11 px-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] text-[#1C1C1E] dark:text-white focus:outline-none"
-                  />
-                  <input
-                    type="number"
-                    step="1"
-                    min="0"
-                    value={form.stockQuantity}
-                    onChange={(e) =>
-                      setForm({ ...form, stockQuantity: e.target.value })
-                    }
-                    placeholder="Stock Qty"
-                    className="w-full h-11 px-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] text-[#1C1C1E] dark:text-white focus:outline-none"
-                  />
+                  <div>
+                    <label className="text-[11.5px] font-semibold text-[#8E8E93] block mb-1 px-1">
+                      Price (GH₵)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      required
+                      value={form.price}
+                      onChange={(e) => setForm({ ...form, price: e.target.value })}
+                      placeholder="25.00"
+                      className="w-full h-11 px-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] font-semibold text-[#1C1C1E] dark:text-white focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11.5px] font-semibold text-[#8E8E93] block mb-1 px-1">
+                      Stock Quantity
+                    </label>
+                    <input
+                      type="number"
+                      step="1"
+                      min="0"
+                      value={form.stockQuantity}
+                      onChange={(e) =>
+                        setForm({ ...form, stockQuantity: e.target.value })
+                      }
+                      placeholder="100"
+                      className="w-full h-11 px-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] font-semibold text-[#1C1C1E] dark:text-white focus:outline-none"
+                    />
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <input
-                    type="text"
-                    value={form.unit}
-                    onChange={(e) => setForm({ ...form, unit: e.target.value })}
-                    placeholder="Unit (bottle / pack)"
-                    className="w-full h-11 px-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] text-[#1C1C1E] dark:text-white focus:outline-none"
-                  />
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    value={form.depositFee}
-                    onChange={(e) =>
-                      setForm({ ...form, depositFee: e.target.value })
-                    }
-                    placeholder="Deposit Fee"
-                    className="w-full h-11 px-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] text-[#1C1C1E] dark:text-white focus:outline-none"
-                  />
-                </div>
-
-                <input
-                  type="text"
+                <ImageUpload
                   value={form.image}
-                  onChange={(e) => setForm({ ...form, image: e.target.value })}
-                  placeholder="Image Path"
-                  className="w-full h-11 px-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] text-[#1C1C1E] dark:text-white focus:outline-none"
+                  onChange={(url) => setForm({ ...form, image: url })}
+                  folder="products"
+                  label="Product Photo"
                 />
 
                 <textarea

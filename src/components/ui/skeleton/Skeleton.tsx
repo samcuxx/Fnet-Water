@@ -1,4 +1,5 @@
 import React from "react";
+import { LogoIcon } from "@/components/brand/Logo";
 
 export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
   className?: string;
@@ -24,8 +25,8 @@ export function SkeletonMetrics({ count = 4 }: { count?: number }) {
     count === 3
       ? "grid-cols-1 md:grid-cols-3"
       : count === 2
-      ? "grid-cols-1 md:grid-cols-2"
-      : "grid-cols-1 md:grid-cols-2 lg:grid-cols-4";
+        ? "grid-cols-1 md:grid-cols-2"
+        : "grid-cols-1 md:grid-cols-2 lg:grid-cols-4";
 
   return (
     <div className={`grid ${gridCols} gap-6`}>
@@ -126,9 +127,8 @@ export function SkeletonCard({
         {Array.from({ length: lines }).map((_, i) => (
           <Skeleton
             key={i}
-            className={`h-4 ${
-              i === lines - 1 ? "w-3/5" : i % 2 === 0 ? "w-full" : "w-4/5"
-            }`}
+            className={`h-4 ${i === lines - 1 ? "w-3/5" : i % 2 === 0 ? "w-full" : "w-4/5"
+              }`}
           />
         ))}
       </div>
@@ -252,39 +252,22 @@ export function SkeletonTelemetry() {
  */
 export function SkeletonAppShell() {
   return (
-    <div className="flex h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 overflow-hidden">
-      {/* Static Gradient Sidebar Shell (no skeleton loading on sidebar) */}
-      <aside className="hidden xl:flex flex-col w-64 h-screen bg-gradient-to-b from-[#0055a4] to-[#003d7a] text-white shadow-2xl shrink-0">
-        <div className="p-6 flex flex-col items-center text-center gap-3 border-b border-white/10">
-          <div className="w-16 h-16 bg-gray-50 border border-white/20 rounded-xl flex items-center justify-center shadow-sm">
-            <span className="text-[#0055a4] font-bold text-sm">FNET</span>
-          </div>
-          <div>
-            <div className="font-bold text-base leading-tight text-white">FNet Water Hub</div>
-            <div className="text-xs text-blue-200 mt-0.5">Water &amp; Dispenser System</div>
+    <div className="min-h-screen w-full bg-[#F2F2F7] dark:bg-[#000000] text-[#1C1C1E] dark:text-white flex items-center justify-center relative overflow-hidden">
+
+
+      <div className="relative z-10 flex flex-col items-center gap-5 px-6">
+        <div className="size-20 rounded-[26px] bg-white dark:bg-[#1C1C1E] shadow-[0_8px_30px_rgba(0,0,0,0.06)] dark:shadow-none flex items-center justify-center animate-pulse">
+          <LogoIcon className="size-12" />
+        </div>
+
+        <div className="flex flex-col items-center gap-2">
+          <p className="text-[15px] font-bold tracking-tight text-[#1C1C1E] dark:text-white">
+            FNet Water Hub
+          </p>
+          <div className="w-32 h-1.5 rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
+            {/* <div className="h-full w-1/2 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] animate-[pulse_1.1s_ease-in-out_infinite]" /> */}
           </div>
         </div>
-      </aside>
-
-      {/* Main Content Column */}
-      <div className="flex-1 flex flex-col min-w-0">
-        {/* Static Top Header Bar */}
-        <header className="bg-white dark:bg-gray-900 shadow-sm border-b border-gray-200 dark:border-gray-800 px-6 py-4 h-[69px] shrink-0" />
-
-        {/* Main Content Skeleton matching Dashboard */}
-        <main className="flex-1 p-6 overflow-auto">
-          <div className="max-w-[1600px] mx-auto w-full space-y-6">
-            <div className="flex flex-col items-center gap-2">
-              <Skeleton className="h-7 w-48" />
-              <Skeleton className="h-4 w-80" />
-            </div>
-            <SkeletonMetrics count={4} />
-            <div className="bg-white dark:bg-gray-900 rounded-xl p-6 shadow-sm border border-gray-100 dark:border-gray-800 space-y-4">
-              <Skeleton className="h-5 w-48" />
-              <Skeleton className="h-64 w-full rounded-xl" />
-            </div>
-          </div>
-        </main>
       </div>
     </div>
   );

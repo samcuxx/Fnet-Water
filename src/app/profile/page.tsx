@@ -27,6 +27,7 @@ interface UserProfileData {
   bottlesHeld?: number;
   dispenserPlan?: string;
   deliveryArea?: string;
+  avatar?: string;
 }
 
 export default function ProfilePage() {
