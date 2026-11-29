@@ -41,7 +41,7 @@ const Badge: React.FC<BadgeProps> = ({
   const variants: Record<BadgeVariant, Record<BadgeColor, string>> = {
     light: {
       primary:
-        "bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400",
+        "bg-blue-50 text-[#0055a4] dark:bg-[#0055a4]/15 dark:text-blue-500",
       success:
         "bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-400",
       error:
@@ -53,7 +53,7 @@ const Badge: React.FC<BadgeProps> = ({
       dark: "bg-gray-700 text-white dark:bg-white/10 dark:text-white",
     },
     solid: {
-      primary: "bg-brand-500 text-white",
+      primary: "bg-[#0055a4] text-white",
       success: "bg-success-500 text-white",
       error: "bg-error-500 text-white",
       warning: "bg-warning-500 text-white",

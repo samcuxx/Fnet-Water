@@ -4,7 +4,7 @@ import React from "react";
 
 export default function FactoryBufferCard() {
   return (
-    <div className="rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 p-5 sm:p-6 shadow-xs flex items-center gap-4 sm:gap-5 h-full">
+    <div className="rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 shadow-sm flex items-center gap-4 sm:gap-5 h-full">
       {/* Circular Aqua Ring */}
       <div className="relative size-16 sm:size-18 shrink-0 flex items-center justify-center">
         <svg className="size-full -rotate-90" viewBox="0 0 36 36">
@@ -26,7 +26,7 @@ export default function FactoryBufferCard() {
           />
         </svg>
         <div className="absolute inset-0 flex items-center justify-center">
-          <span className="text-xs font-black text-gray-900 dark:text-white">8.4k</span>
+          <span className="text-xs font-bold text-gray-900 dark:text-white">8.4k</span>
         </div>
       </div>
 

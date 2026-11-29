@@ -82,7 +82,7 @@ export default function CustomerOrdersPage() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-gray-100 dark:border-gray-800/80">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-gray-900 dark:text-white">
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
               My Orders &amp; Deliveries
             </h1>
             <p className="mt-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
@@ -92,7 +92,7 @@ export default function CustomerOrdersPage() {
 
           <Link
             href="/customer/order"
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-bold text-white bg-brand-500 hover:bg-brand-600 active:bg-brand-700 transition shadow-xs self-start sm:self-auto cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-[#0055a4] hover:bg-[#003d7a] active:bg-[#003d7a] transition shadow-sm self-start sm:self-auto cursor-pointer"
           >
             <svg className="size-4" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
@@ -109,7 +109,7 @@ export default function CustomerOrdersPage() {
               placeholder="Search by order number (FNW-...), area, or product..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full h-11 pl-10 pr-3.5 text-xs sm:text-sm rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-950 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 transition shadow-2xs"
+              className="w-full h-11 pl-10 pr-3.5 text-xs sm:text-sm rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-950 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition shadow-sm"
             />
             <svg
               className="size-4 text-gray-400 absolute left-3.5 top-3.5 pointer-events-none"
@@ -131,7 +131,7 @@ export default function CustomerOrdersPage() {
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               aria-label="Filter by order status"
-              className="w-full h-11 px-3.5 text-xs sm:text-sm rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-950 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 transition cursor-pointer shadow-2xs"
+              className="w-full h-11 px-3.5 text-xs sm:text-sm rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-950 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition cursor-pointer shadow-sm"
             >
               <option value="ALL">All Statuses</option>
               <option value="PENDING">Order Placed</option>
@@ -147,13 +147,13 @@ export default function CustomerOrdersPage() {
         {loading ? (
           <SkeletonFeed count={4} />
         ) : filteredOrders.length === 0 ? (
-          <div className="p-8 text-center bg-white dark:bg-gray-900/70 rounded-[28px] border border-gray-100 dark:border-gray-800/80 shadow-xs">
+          <div className="p-8 text-center bg-white dark:bg-gray-900/70 rounded-xl border border-gray-100 dark:border-gray-800/80 shadow-sm">
             <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
               No orders found matching your search.
             </p>
             <Link
               href="/customer/order"
-              className="mt-3.5 inline-block px-5 py-2.5 rounded-2xl text-xs font-bold bg-brand-500 hover:bg-brand-600 text-white transition shadow-xs"
+              className="mt-3.5 inline-block px-5 py-2.5 rounded-xl text-xs font-bold bg-[#0055a4] hover:bg-[#003d7a] text-white transition shadow-sm"
             >
               Place Your First Refill Order
             </Link>
@@ -171,7 +171,7 @@ export default function CustomerOrdersPage() {
                 variants={fadeInUp}
                 whileHover={cardHoverMotion.whileHover}
                 transition={cardHoverMotion.transition}
-                className="p-5 sm:p-6 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs space-y-3.5"
+                className="p-5 sm:p-6 rounded-xl border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-sm space-y-3.5"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-gray-100 dark:border-gray-800">
                   <div className="flex items-center gap-2">
@@ -190,7 +190,7 @@ export default function CustomerOrdersPage() {
 
                   <div className="flex items-center gap-3 self-start sm:self-auto">
                     {getStatusBadge(ord.status)}
-                    <span className="text-sm font-black text-gray-900 dark:text-white">
+                    <span className="text-sm font-bold text-gray-900 dark:text-white">
                       GH₵ {ord.totalAmount.toFixed(2)}
                     </span>
                   </div>
@@ -248,7 +248,7 @@ export default function CustomerOrdersPage() {
                     <button
                       type="button"
                       onClick={() => openTracking(ord)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold text-brand-600 dark:text-sky-400 bg-brand-50 hover:bg-brand-100 dark:bg-brand-950/60 dark:hover:bg-brand-900/60 transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold text-[#0055a4] dark:text-sky-400 bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 dark:hover:bg-blue-900/60 transition cursor-pointer"
                     >
                       <span>Track Delivery</span>
                       <svg className="size-3.5" viewBox="0 0 20 20" fill="currentColor">
@@ -288,10 +288,10 @@ export default function CustomerOrdersPage() {
               </div>
 
               {/* Stepper */}
-              <div className="relative pl-6 space-y-4 py-2 before:absolute before:left-2 before:top-3 before:bottom-3 before:w-0.5 before:bg-brand-500">
+              <div className="relative pl-6 space-y-4 py-2 before:absolute before:left-2 before:top-3 before:bottom-3 before:w-0.5 before:bg-[#0055a4]">
                 {/* 1. Order Placed */}
                 <div className="relative">
-                  <div className="absolute -left-6 top-0.5 size-3 rounded-full bg-brand-500 ring-4 ring-brand-100 dark:ring-brand-950" />
+                  <div className="absolute -left-6 top-0.5 size-3 rounded-full bg-[#0055a4] ring-4 ring-blue-100 dark:ring-blue-950" />
                   <span className="text-xs font-bold text-gray-900 dark:text-white block">
                     1. Order Placed
                   </span>
@@ -307,7 +307,7 @@ export default function CustomerOrdersPage() {
                       selectedOrder.status === "ASSIGNED" ||
                       selectedOrder.status === "OUT_FOR_DELIVERY" ||
                       selectedOrder.status === "DELIVERED"
-                        ? "bg-brand-500 ring-4 ring-brand-100 dark:ring-brand-950"
+                        ? "bg-[#0055a4] ring-4 ring-blue-100 dark:ring-blue-950"
                         : "bg-gray-300 dark:bg-gray-700"
                     }`}
                   />
@@ -333,7 +333,7 @@ export default function CustomerOrdersPage() {
                     className={`absolute -left-6 top-0.5 size-3 rounded-full ${
                       selectedOrder.status === "OUT_FOR_DELIVERY" ||
                       selectedOrder.status === "DELIVERED"
-                        ? "bg-brand-500 ring-4 ring-brand-100 dark:ring-brand-950"
+                        ? "bg-[#0055a4] ring-4 ring-blue-100 dark:ring-blue-950"
                         : "bg-gray-300 dark:bg-gray-700"
                     }`}
                   />

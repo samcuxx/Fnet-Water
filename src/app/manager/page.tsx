@@ -16,14 +16,9 @@ export default function ManagerDashboardPage() {
         {/* Header */}
         <div className="pb-4 border-b border-gray-200 dark:border-gray-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
-                Dispatch Hub &amp; Logistics Control
-              </h1>
-              <Badge color="info" size="sm">
-                Manager
-              </Badge>
-            </div>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+              Dispatch Hub &amp; Logistics Control
+            </h1>
             <p className="mt-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
               Coordinate drivers, track bottle returns, and balance factory stock.
             </p>
@@ -31,7 +26,7 @@ export default function ManagerDashboardPage() {
 
           <Link
             href="/manager/deliveries"
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-brand-500 hover:bg-brand-600 active:bg-brand-700 transition shadow-theme-xs self-start sm:self-auto cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white bg-[#0055a4] hover:bg-[#003d7a] transition shadow-sm self-start sm:self-auto cursor-pointer"
           >
             <span>Delivery Queue</span>
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

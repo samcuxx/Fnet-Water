@@ -40,7 +40,7 @@ export default function ReceiptViewClient({ orderId }: { orderId: string }) {
         <div className="print:hidden">
           <Link
             href="/customer/orders"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-500 hover:text-brand-600 dark:hover:text-blue-light-400 transition"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-500 hover:text-[#0055a4] dark:hover:text-blue-light-400 transition"
           >
             <span>&larr;</span>
             <span>Back to My Orders</span>
@@ -50,7 +50,7 @@ export default function ReceiptViewClient({ orderId }: { orderId: string }) {
         {loading ? (
           <SkeletonReceipt />
         ) : error || !order ? (
-          <div className="p-8 text-center text-xs text-rose-500 bg-rose-50 dark:bg-rose-950/20 rounded-[28px] border border-rose-200 dark:border-rose-800">
+          <div className="p-8 text-center text-xs text-rose-500 bg-rose-50 dark:bg-rose-950/20 rounded-xl border border-rose-200 dark:border-rose-800">
             {error || "Receipt not found."}
           </div>
         ) : (

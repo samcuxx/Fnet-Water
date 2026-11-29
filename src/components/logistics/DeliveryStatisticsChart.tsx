@@ -40,7 +40,7 @@ export default function DeliveryStatisticsChart() {
       width: 3,
       colors: ["transparent"],
     },
-    colors: ["#00AEEF", "#0057B8"],
+    colors: ["#3182CE", "#ED8936"],
     xaxis: {
       categories: [
         "Mon",
@@ -101,10 +101,10 @@ export default function DeliveryStatisticsChart() {
   ];
 
   return (
-    <div className="rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 p-5 sm:p-6 shadow-xs">
+    <div className="rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 shadow-sm">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
         <div>
-          <h3 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white">
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
             Daily Delivery Run Statistics
           </h3>
           <p className="text-xs text-gray-500 dark:text-gray-400">
@@ -112,7 +112,7 @@ export default function DeliveryStatisticsChart() {
           </p>
         </div>
 
-        <span className="text-xs font-bold px-3 py-1 rounded-full bg-brand-50 dark:bg-brand-500/10 text-brand-600 dark:text-sky-400 self-start sm:self-auto border border-brand-200/50 dark:border-brand-500/20">
+        <span className="text-xs font-bold px-3 py-1 rounded-full bg-blue-50 dark:bg-[#0055a4]/10 text-[#0055a4] dark:text-sky-400 self-start sm:self-auto border border-blue-200/50 dark:border-[#0055a4]/20">
           Weekly Fulfillment: 98.4%
         </span>
       </div>

@@ -7,14 +7,14 @@ export const SidebarWidget: React.FC = () => {
         <span className="font-semibold text-gray-800 dark:text-gray-200">
           Support & Refills
         </span>
-        <span className="text-[10px] font-bold text-brand-600 dark:text-blue-light-400">
+        <span className="text-[10px] font-bold text-[#0055a4] dark:text-blue-light-400">
           Ghana
         </span>
       </div>
       <p className="text-[11px] text-gray-500 dark:text-gray-400 leading-snug">
         Need emergency bulk water or bottle exchange support?
       </p>
-      <div className="mt-2 text-[11px] font-semibold text-brand-600 dark:text-sky-400">
+      <div className="mt-2 text-[11px] font-semibold text-[#0055a4] dark:text-sky-400">
         0244 95 05 05 / 0550 222 888
       </div>
     </div>

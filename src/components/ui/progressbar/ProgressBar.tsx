@@ -25,7 +25,7 @@ const ProgressBar: React.FC<ProgressBarProps> = ({
   };
 
   const colorClasses = {
-    brand: "bg-brand-500",
+    brand: "bg-[#0055a4]",
     success: "bg-success-500",
     warning: "bg-warning-500",
     error: "bg-error-500",

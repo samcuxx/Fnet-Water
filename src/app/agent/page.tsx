@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useTheme } from "next-themes";
 import type { ApexOptions } from "apexcharts";
 import AppLayout from "@/components/layout/AppLayout";
+import StatCard from "@/components/common/StatCard";
 import Badge from "@/components/ui/Badge";
 import Modal from "@/components/ui/Modal";
 import type { AgentStats } from "@/lib/referral-store";
@@ -372,7 +373,7 @@ export default function AgentDashboardPage() {
     return (
       <AppLayout role="AGENT">
         <div className="flex items-center justify-center min-h-[50vh]">
-          <div className="size-8 rounded-full border-2 border-brand-500 border-t-transparent animate-spin" />
+          <div className="size-8 rounded-full border-2 border-[#0055a4] border-t-transparent animate-spin" />
         </div>
       </AppLayout>
     );
@@ -397,7 +398,7 @@ export default function AgentDashboardPage() {
       <div className="space-y-6 max-w-6xl mx-auto">
         {/* Success Alert */}
         {onboardSuccess && (
-          <div className="p-4 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-2xl text-xs text-emerald-800 dark:text-emerald-300 flex items-center justify-between shadow-xs">
+          <div className="p-4 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl text-xs text-emerald-800 dark:text-emerald-300 flex items-center justify-between shadow-sm">
             <div className="flex items-center gap-2">
               <svg className="size-4 shrink-0 text-emerald-600" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
@@ -417,7 +418,7 @@ export default function AgentDashboardPage() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-gray-100 dark:border-gray-800/80">
           <div>
             <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-gray-900 dark:text-white">
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
                 Zone Supervisor &amp; Agent Hub
               </h1>
               <Badge color="primary" size="sm">
@@ -439,7 +440,7 @@ export default function AgentDashboardPage() {
                 setOnboardError(null);
                 setIsOnboardModalOpen(true);
               }}
-              className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-white bg-brand-500 hover:bg-brand-600 active:bg-brand-700 transition shadow-xs cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#0055a4] hover:bg-[#003d7a] active:bg-[#003d7a] transition shadow-sm cursor-pointer"
             >
               <svg className="size-4" viewBox="0 0 20 20" fill="currentColor">
                 <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
@@ -450,12 +451,12 @@ export default function AgentDashboardPage() {
         </div>
 
         {/* Agent Code & Referral Share Banner */}
-        <div className="p-5 sm:p-6 rounded-[28px] bg-gradient-to-r from-brand-700 via-brand-600 to-sky-600 text-white shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="p-5 sm:p-6 rounded-xl bg-gradient-to-r from-[#003d7a] via-[#004488] to-sky-600 text-white shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <span className="text-[11px] font-bold uppercase tracking-wider text-sky-200 block">
               Zone Supervisor &amp; Agent Code
             </span>
-            <div className="text-2xl sm:text-3xl font-black font-mono tracking-wider">
+            <div className="text-2xl sm:text-3xl font-bold font-mono tracking-wider">
               {s.agentCode}
             </div>
             <p className="text-xs text-blue-100 max-w-lg leading-relaxed">
@@ -473,7 +474,7 @@ export default function AgentDashboardPage() {
             <button
               type="button"
               onClick={handleCopy}
-              className="px-4 py-2.5 rounded-xl font-bold text-xs bg-white text-brand-700 hover:bg-blue-50 transition shadow-xs whitespace-nowrap cursor-pointer"
+              className="px-4 py-2.5 rounded-xl font-bold text-xs bg-white text-[#003d7a] hover:bg-blue-50 transition shadow-sm whitespace-nowrap cursor-pointer"
             >
               {copied ? "Copied!" : "Copy Link"}
             </button>
@@ -481,12 +482,12 @@ export default function AgentDashboardPage() {
         </div>
 
         {/* ZONE SELECTOR: Horizontal Pills */}
-        <div id="zones" className="bg-white dark:bg-gray-900/70 p-4 sm:p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 shadow-xs space-y-3">
+        <div id="zones" className="bg-white dark:bg-gray-900/70 p-4 sm:p-5 rounded-xl border border-gray-100 dark:border-gray-800/80 shadow-sm space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-black uppercase tracking-wider text-gray-900 dark:text-white block">
+            <span className="text-xs font-bold uppercase tracking-wider text-gray-900 dark:text-white block">
               Operational Delivery Zones
             </span>
-            <span className="text-xs text-brand-600 dark:text-sky-400 font-bold">
+            <span className="text-xs text-[#0055a4] dark:text-sky-400 font-bold">
               {filteredCustomers.length} Customers in View
             </span>
           </div>
@@ -499,9 +500,9 @@ export default function AgentDashboardPage() {
                   key={zone}
                   type="button"
                   onClick={() => setSelectedZone(zone)}
-                  className={`py-2 px-3.5 rounded-2xl text-xs font-bold transition whitespace-nowrap cursor-pointer ${
+                  className={`py-2 px-3.5 rounded-xl text-xs font-bold transition whitespace-nowrap cursor-pointer ${
                     isSelected
-                      ? "bg-brand-500 text-white shadow-xs"
+                      ? "bg-[#0055a4] text-white shadow-sm"
                       : "bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700"
                   }`}
                 >
@@ -513,53 +514,63 @@ export default function AgentDashboardPage() {
         </div>
 
         {/* 4 ZONE OPERATIONAL METRIC CARDS */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div className="p-4 sm:p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs">
-            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium block">
-              Zone Customers
-            </span>
-            <div className="mt-1 text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">
-              {zoneCustomerCount}
-            </div>
-            <span className="text-[11px] text-gray-400 mt-0.5 block truncate">
-              {selectedZone === "All Zones" ? "Across all territories" : `In ${selectedZone}`}
-            </span>
-          </div>
-
-          <div className="p-4 sm:p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs">
-            <span className="text-xs text-brand-600 dark:text-sky-400 font-medium block">
-              Zone Refill Volume
-            </span>
-            <div className="mt-1 text-2xl sm:text-3xl font-black text-brand-600 dark:text-sky-400">
-              {zoneTotalRefills}
-            </div>
-            <span className="text-[11px] text-gray-400 mt-0.5 block">18.9L bottles ordered</span>
-          </div>
-
-          <div className="p-4 sm:p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs">
-            <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium block">
-              Active Dispensers
-            </span>
-            <div className="mt-1 text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400">
-              {zoneDispensersCount}
-            </div>
-            <span className="text-[11px] text-gray-400 mt-0.5 block">Rent-to-own signed</span>
-          </div>
-
-          <div className="p-4 sm:p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs">
-            <span className="text-xs text-amber-600 dark:text-amber-400 font-bold block">
-              Supervisor Commission
-            </span>
-            <div className="mt-1 text-2xl sm:text-3xl font-black text-amber-600 dark:text-amber-400">
-              GH₵ {zoneCommissionGHS.toFixed(2)}
-            </div>
-            <span className="text-[11px] text-gray-400 mt-0.5 block">GH₵ 5.00 / refill bottle</span>
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <StatCard
+            title="Zone Customers"
+            value={zoneCustomerCount}
+            subtitle={selectedZone === "All Zones" ? "Across all territories" : `In ${selectedZone}`}
+            c1="#4299e1"
+            c2="#2b6cb0"
+            icon={
+              <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
+              </svg>
+            }
+          />
+          <StatCard
+            title="Zone Refill Volume"
+            value={zoneTotalRefills}
+            subtitle="18.9L bottles ordered"
+            c1="#9f7aea"
+            c2="#6b46c1"
+            valueClassName="text-[#0055a4] dark:text-sky-400"
+            icon={
+              <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+              </svg>
+            }
+          />
+          <StatCard
+            title="Active Dispensers"
+            value={zoneDispensersCount}
+            subtitle="Rent-to-own signed"
+            c1="#48bb78"
+            c2="#2f855a"
+            valueClassName="text-emerald-600 dark:text-emerald-400"
+            icon={
+              <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M10 2a4 4 0 00-4 4v1H5a1 1 0 00-.993.883L4 8v8a2 2 0 001.85 1.995L6 18h8a2 2 0 001.995-1.85L16 16V8a1 1 0 00-.883-.993L15 7h-1V6a4 4 0 00-4-4zm0 2a2 2 0 012 2v1H8V6a2 2 0 012-2z" />
+              </svg>
+            }
+          />
+          <StatCard
+            title="Supervisor Commission"
+            value={`GH₵ ${zoneCommissionGHS.toFixed(2)}`}
+            subtitle="GH₵ 5.00 / refill bottle"
+            c1="#ed8936"
+            c2="#c05621"
+            valueClassName="text-amber-600 dark:text-amber-400"
+            icon={
+              <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M10.75 2.75a.75.75 0 00-1.5 0v1.087a4.5 4.5 0 00-2.42 1.343.75.75 0 101.06 1.06 3 3 0 012.86-.74v4.54a4.5 4.5 0 00-2.42 1.343.75.75 0 101.06 1.06 3 3 0 011.5-.477v1.134a.75.75 0 001.5 0v-1.087a4.5 4.5 0 002.42-1.343.75.75 0 10-1.06-1.06 3 3 0 01-2.86.74v-4.54a4.5 4.5 0 002.42-1.343.75.75 0 10-1.06-1.06 3 3 0 01-1.5.477V2.75z" />
+              </svg>
+            }
+          />
         </div>
 
         {/* 7/5 GRID SPLIT: ApexCharts Visualizations */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-7 bg-white dark:bg-gray-900/70 p-5 sm:p-6 rounded-[28px] border border-gray-100 dark:border-gray-800/80 shadow-xs space-y-3">
+          <div className="lg:col-span-7 bg-white dark:bg-gray-900/70 p-5 sm:p-6 rounded-xl border border-gray-100 dark:border-gray-800/80 shadow-sm space-y-3">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold text-gray-900 dark:text-white">
@@ -578,7 +589,7 @@ export default function AgentDashboardPage() {
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-white dark:bg-gray-900/70 p-5 sm:p-6 rounded-[28px] border border-gray-100 dark:border-gray-800/80 shadow-xs space-y-3 flex flex-col justify-between">
+          <div className="lg:col-span-5 bg-white dark:bg-gray-900/70 p-5 sm:p-6 rounded-xl border border-gray-100 dark:border-gray-800/80 shadow-sm space-y-3 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-gray-900 dark:text-white">
@@ -599,7 +610,7 @@ export default function AgentDashboardPage() {
         </div>
 
         {/* CUSTOMER DIRECTORY UNDER ZONES */}
-        <div id="customers" className="bg-white dark:bg-gray-900/70 p-5 sm:p-6 rounded-[28px] border border-gray-100 dark:border-gray-800/80 shadow-xs space-y-4">
+        <div id="customers" className="bg-white dark:bg-gray-900/70 p-5 sm:p-6 rounded-xl border border-gray-100 dark:border-gray-800/80 shadow-sm space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <h3 className="text-base font-bold text-gray-900 dark:text-white">
@@ -617,7 +628,7 @@ export default function AgentDashboardPage() {
                 placeholder="Search name, phone, code..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full h-10 px-3.5 text-xs rounded-2xl border border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-950 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 shadow-2xs"
+                className="w-full h-10 px-3.5 text-xs rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-950 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] shadow-sm"
               />
             </div>
           </div>
@@ -627,7 +638,7 @@ export default function AgentDashboardPage() {
               No customers found in this zone. Click &ldquo;Register Customer in Zone&rdquo; to add one.
             </div>
           ) : (
-            <div className="overflow-hidden rounded-2xl border border-gray-100 dark:border-gray-800">
+            <div className="overflow-hidden rounded-xl border border-gray-100 dark:border-gray-800">
               <table className="w-full text-left text-xs">
                 <thead className="bg-gray-50/70 dark:bg-gray-800/50 text-gray-500 font-semibold border-b border-gray-100 dark:border-gray-800">
                   <tr>
@@ -647,7 +658,7 @@ export default function AgentDashboardPage() {
                         <span className="font-bold text-gray-900 dark:text-white block">
                           {cust.customerName}
                         </span>
-                        <span className="text-[11px] font-mono text-brand-600 dark:text-sky-400">
+                        <span className="text-[11px] font-mono text-[#0055a4] dark:text-sky-400">
                           {cust.customerCode}
                         </span>
                       </td>
@@ -675,7 +686,7 @@ export default function AgentDashboardPage() {
                         </span>
                       </td>
                       <td className="py-3 px-4">
-                        <span className="font-bold text-brand-600 dark:text-sky-400">
+                        <span className="font-bold text-[#0055a4] dark:text-sky-400">
                           {cust.refillsCount} Refills
                         </span>
                       </td>
@@ -683,7 +694,7 @@ export default function AgentDashboardPage() {
                         <button
                           type="button"
                           onClick={() => handleQuickOrder(cust)}
-                          className="px-3 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 dark:bg-brand-950/60 dark:hover:bg-brand-900/60 text-brand-600 dark:text-sky-400 font-bold text-xs transition cursor-pointer"
+                          className="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 dark:hover:bg-blue-900/60 text-[#0055a4] dark:text-sky-400 font-bold text-xs transition cursor-pointer"
                         >
                           Order Refill
                         </button>
@@ -719,7 +730,7 @@ export default function AgentDashboardPage() {
                 placeholder="e.g. Kwame Adjei"
                 value={custName}
                 onChange={(e) => setCustName(e.target.value)}
-                className="w-full h-10 px-3.5 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500"
+                className="w-full h-10 px-3.5 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4]"
               />
             </div>
 
@@ -734,7 +745,7 @@ export default function AgentDashboardPage() {
                   placeholder="e.g. 0244123456"
                   value={custPhone}
                   onChange={(e) => setCustPhone(e.target.value)}
-                  className="w-full h-10 px-3.5 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 font-mono"
+                  className="w-full h-10 px-3.5 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] font-mono"
                 />
               </div>
 
@@ -748,7 +759,7 @@ export default function AgentDashboardPage() {
                   placeholder="e.g. kwame@gmail.com"
                   value={custEmail}
                   onChange={(e) => setCustEmail(e.target.value)}
-                  className="w-full h-10 px-3.5 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500"
+                  className="w-full h-10 px-3.5 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4]"
                 />
               </div>
             </div>
@@ -761,7 +772,7 @@ export default function AgentDashboardPage() {
                 <select
                   value={custZone}
                   onChange={(e) => setCustZone(e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500"
+                  className="w-full h-10 px-3 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4]"
                 >
                   {OPERATIONAL_ZONES.filter((z) => z !== "All Zones").map((z) => (
                     <option key={z} value={z}>
@@ -778,7 +789,7 @@ export default function AgentDashboardPage() {
                 <select
                   value={custDispenser}
                   onChange={(e) => setCustDispenser(e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500"
+                  className="w-full h-10 px-3 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4]"
                 >
                   <option value="Smart Rent-to-Own">Smart Rent-to-Own (GH₵ 120/mo)</option>
                   <option value="Customer Owned">Customer Owned</option>
@@ -797,11 +808,11 @@ export default function AgentDashboardPage() {
                 placeholder="e.g. Boundary Road, Near Shell, GA-492-1029"
                 value={custArea}
                 onChange={(e) => setCustArea(e.target.value)}
-                className="w-full h-10 px-3.5 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500"
+                className="w-full h-10 px-3.5 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4]"
               />
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-brand-50/50 dark:bg-brand-950/20 border border-brand-200/80 dark:border-brand-900/60 text-[11px] text-brand-800 dark:text-sky-300">
+            <div className="p-3.5 rounded-xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200/80 dark:border-blue-900/60 text-[11px] text-blue-800 dark:text-sky-300">
               This customer will be managed under <strong>{custZone}</strong> and tagged to your supervisor referral code (<strong>{s.agentCode}</strong>).
             </div>
 
@@ -816,7 +827,7 @@ export default function AgentDashboardPage() {
               <button
                 type="submit"
                 disabled={isOnboarding}
-                className="px-4 py-2 font-bold text-white bg-brand-500 hover:bg-brand-600 rounded-xl shadow-xs disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 font-bold text-white bg-[#0055a4] hover:bg-[#003d7a] rounded-xl shadow-sm disabled:opacity-50 cursor-pointer"
               >
                 {isOnboarding ? "Registering..." : "Complete Registration"}
               </button>
@@ -832,7 +843,7 @@ export default function AgentDashboardPage() {
         >
           {orderModalCustomer && (
             <div className="space-y-4 text-xs">
-              <div className="p-3.5 rounded-2xl bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 space-y-1.5">
+              <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 space-y-1.5">
                 <div className="flex justify-between">
                   <span className="text-gray-500">Zone:</span>
                   <span className="font-bold text-gray-900 dark:text-white">
@@ -847,7 +858,7 @@ export default function AgentDashboardPage() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-500">Phone:</span>
-                  <span className="font-mono text-brand-600 dark:text-sky-400">
+                  <span className="font-mono text-[#0055a4] dark:text-sky-400">
                     {orderModalCustomer.phone}
                   </span>
                 </div>
@@ -871,7 +882,7 @@ export default function AgentDashboardPage() {
                   <button
                     type="button"
                     onClick={() => setQuickRefillQty((prev) => prev + 1)}
-                    className="size-9 rounded-xl bg-brand-500 text-white font-bold flex items-center justify-center hover:bg-brand-600 cursor-pointer"
+                    className="size-9 rounded-xl bg-[#0055a4] text-white font-bold flex items-center justify-center hover:bg-[#004488] cursor-pointer"
                   >
                     +
                   </button>
@@ -893,7 +904,7 @@ export default function AgentDashboardPage() {
                   type="button"
                   disabled={isOrderingQuick}
                   onClick={submitQuickOrder}
-                  className="px-4 py-2 font-bold text-white bg-brand-500 hover:bg-brand-600 rounded-xl shadow-xs disabled:opacity-50 cursor-pointer"
+                  className="px-4 py-2 font-bold text-white bg-[#0055a4] hover:bg-[#003d7a] rounded-xl shadow-sm disabled:opacity-50 cursor-pointer"
                 >
                   {isOrderingQuick ? "Dispatching..." : "Confirm & Dispatch"}
                 </button>

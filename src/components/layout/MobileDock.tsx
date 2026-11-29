@@ -239,7 +239,7 @@ export default function MobileDock({ role }: MobileDockProps) {
               href={item.href}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition active:scale-95 ${
                 isActive
-                  ? "bg-brand-50 text-brand-600 dark:bg-brand-950 dark:text-blue-light-400 shadow-xs"
+                  ? "bg-blue-50 text-[#0055a4] dark:bg-blue-950 dark:text-blue-light-400 shadow-sm"
                   : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
               }`}
             >

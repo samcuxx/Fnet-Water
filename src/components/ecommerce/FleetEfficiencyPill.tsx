@@ -4,7 +4,7 @@ import React from "react";
 
 export default function FleetEfficiencyPill() {
   return (
-    <div className="rounded-[28px] bg-[#0B1E38] text-white p-5 sm:p-6 shadow-sm flex items-center gap-4 sm:gap-5 h-full">
+    <div className="rounded-xl bg-gradient-to-r from-[#0055a4] to-[#003d7a] text-white p-6 shadow-sm flex items-center gap-4 sm:gap-5 h-full">
       {/* Circular Radial Ring */}
       <div className="relative size-16 sm:size-18 shrink-0 flex items-center justify-center">
         <svg className="size-full -rotate-90" viewBox="0 0 36 36">
@@ -26,7 +26,7 @@ export default function FleetEfficiencyPill() {
           />
         </svg>
         <div className="absolute inset-0 flex items-center justify-center">
-          <span className="text-sm font-black text-white">94.2</span>
+          <span className="text-sm font-bold text-white">94.2</span>
         </div>
       </div>
 

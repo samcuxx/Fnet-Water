@@ -2,6 +2,7 @@
 
 import React from "react";
 import AppLayout from "@/components/layout/AppLayout";
+import StatCard from "@/components/common/StatCard";
 import Badge from "@/components/ui/badge/Badge";
 
 interface FieldAgent {
@@ -55,14 +56,9 @@ export default function AdminAgentsPage() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-gray-100 dark:border-gray-800/80">
           <div>
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-gray-900 dark:text-white">
-                Field Sales Agents
-              </h1>
-              <Badge color="primary" size="sm">
-                Distribution Network
-              </Badge>
-            </div>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+              Field Sales Agents
+            </h1>
             <p className="mt-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
               Community agents onboarding new residential, shop, and corporate pure water accounts across Ghana.
             </p>
@@ -70,34 +66,49 @@ export default function AdminAgentsPage() {
         </div>
 
         {/* 3 Metric Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-          <div className="p-5 sm:p-6 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs">
-            <span className="text-xs text-gray-500 font-medium block">Active Field Agents</span>
-            <div className="mt-1 text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">
-              {mockAgents.length} Agents
-            </div>
-            <span className="text-[11px] text-gray-400 mt-1 block">Operational across assigned territories</span>
-          </div>
-
-          <div className="p-5 sm:p-6 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs">
-            <span className="text-xs text-brand-600 dark:text-sky-400 font-medium block">Agent Customer Accounts</span>
-            <div className="mt-1 text-2xl sm:text-3xl font-black text-brand-600 dark:text-sky-400">
-              {mockAgents.reduce((acc, a) => acc + a.activeAccounts, 0)} Accounts
-            </div>
-            <span className="text-[11px] text-gray-400 mt-1 block">Onboarded through field sales</span>
-          </div>
-
-          <div className="p-5 sm:p-6 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs">
-            <span className="text-xs text-emerald-600 font-medium block">Dispensers Deployed</span>
-            <div className="mt-1 text-2xl sm:text-3xl font-black text-emerald-600">
-              {mockAgents.reduce((acc, a) => acc + a.dispensersDeployed, 0)} Units
-            </div>
-            <span className="text-[11px] text-gray-400 mt-1 block">Rent-to-own signed via agents</span>
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <StatCard
+            title="Active Field Agents"
+            value={`${mockAgents.length} Agents`}
+            subtitle="Operational across assigned territories"
+            c1="#4299e1"
+            c2="#2b6cb0"
+            icon={
+              <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
+              </svg>
+            }
+          />
+          <StatCard
+            title="Agent Customer Accounts"
+            value={`${mockAgents.reduce((acc, a) => acc + a.activeAccounts, 0)} Accounts`}
+            subtitle="Onboarded through field sales"
+            c1="#9f7aea"
+            c2="#6b46c1"
+            valueClassName="text-[#0055a4] dark:text-sky-400"
+            icon={
+              <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
+              </svg>
+            }
+          />
+          <StatCard
+            title="Dispensers Deployed"
+            value={`${mockAgents.reduce((acc, a) => acc + a.dispensersDeployed, 0)} Units`}
+            subtitle="Rent-to-own signed via agents"
+            c1="#48bb78"
+            c2="#2f855a"
+            valueClassName="text-emerald-600 dark:text-emerald-400"
+            icon={
+              <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M10 2a4 4 0 00-4 4v1H5a1 1 0 00-.993.883L4 8v8a2 2 0 001.85 1.995L6 18h8a2 2 0 001.995-1.85L16 16V8a1 1 0 00-.883-.993L15 7h-1V6a4 4 0 00-4-4zm0 2a2 2 0 012 2v1H8V6a2 2 0 012-2z" />
+              </svg>
+            }
+          />
         </div>
 
         {/* Agents Table */}
-        <div className="overflow-hidden rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs">
+        <div className="overflow-hidden rounded-xl border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-sm">
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-gray-100 dark:border-gray-800 text-gray-500 font-semibold bg-gray-50/50 dark:bg-gray-800/50">
@@ -128,7 +139,7 @@ export default function AdminAgentsPage() {
                   <td className="py-3 px-4 font-bold text-gray-900 dark:text-white">
                     {agt.activeAccounts} Accounts
                   </td>
-                  <td className="py-3 px-4 font-semibold text-brand-600 dark:text-blue-light-400">
+                  <td className="py-3 px-4 font-semibold text-[#0055a4] dark:text-blue-light-400">
                     {agt.dispensersDeployed} Units
                   </td>
                   <td className="py-3 px-4 font-bold text-emerald-600">

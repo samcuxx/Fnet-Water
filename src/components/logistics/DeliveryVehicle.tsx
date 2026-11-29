@@ -45,17 +45,17 @@ const fleet: Vehicle[] = [
 
 export default function DeliveryVehicle() {
   return (
-    <div className="rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 p-5 sm:p-6 shadow-xs">
+    <div className="rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 shadow-sm">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h3 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white">
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
             Delivery Fleet on Route
           </h3>
           <p className="text-xs text-gray-500 dark:text-gray-400">
             Live GPS and bottle capacity tracking
           </p>
         </div>
-        <span className="text-xs font-bold text-brand-600 dark:text-sky-400">
+        <span className="text-xs font-bold text-[#0055a4] dark:text-sky-400">
           3 Active Vehicles
         </span>
       </div>
@@ -64,7 +64,7 @@ export default function DeliveryVehicle() {
         {fleet.map((v) => (
           <div
             key={v.id}
-            className="p-3.5 rounded-2xl border border-gray-100 dark:border-gray-800/60 bg-gray-50/70 dark:bg-gray-800/30 text-xs transition hover:border-gray-200 dark:hover:border-gray-700"
+            className="p-3.5 rounded-xl border border-gray-100 dark:border-gray-800/60 bg-gray-50/70 dark:bg-gray-800/30 text-xs transition hover:border-gray-200 dark:hover:border-gray-700"
           >
             <div className="flex items-center justify-between">
               <div className="font-semibold text-gray-900 dark:text-white">
@@ -83,7 +83,7 @@ export default function DeliveryVehicle() {
               <div>
                 Driver: <strong className="text-gray-800 dark:text-gray-200">{v.driver}</strong> • {v.route}
               </div>
-              <div className="font-medium text-brand-600 dark:text-sky-400">
+              <div className="font-medium text-[#0055a4] dark:text-sky-400">
                 {v.capacity}
               </div>
             </div>

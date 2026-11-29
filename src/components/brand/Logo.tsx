@@ -66,10 +66,10 @@ export default function Logo({
 
   const secondaryTextColor =
     variant === "light"
-      ? "text-brand-600"
+      ? "text-[#0055a4]"
       : variant === "dark"
       ? "text-sky-400"
-      : "text-brand-600 dark:text-sky-400";
+      : "text-[#0055a4] dark:text-sky-400";
 
   const taglineColor =
     variant === "light"
@@ -81,7 +81,7 @@ export default function Logo({
   const content = (
     <div className={`inline-flex items-center gap-2.5 sm:gap-3.5 ${className}`}>
       <LogoIcon
-        className={`${selectedSize.icon} shrink-0 drop-shadow-xs`}
+        className={`${selectedSize.icon} shrink-0 drop-shadow-sm`}
         variant={variant === "white" ? "white" : "transparent"}
       />
       {!iconOnly && (

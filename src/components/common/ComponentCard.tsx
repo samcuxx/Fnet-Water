@@ -32,7 +32,7 @@ const ComponentCard: React.FC<ComponentCardProps> = ({
           ? { y: -3, transition: { duration: 0.2, ease: "easeOut" } }
           : undefined
       }
-      className={`rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs overflow-hidden transition-shadow ${className}`}
+      className={`rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm hover:shadow-md overflow-hidden transition-shadow ${className}`}
     >
       {/* Card Header */}
       <div className="px-6 py-5 flex items-center justify-between border-b border-gray-100/80 dark:border-gray-800/60">

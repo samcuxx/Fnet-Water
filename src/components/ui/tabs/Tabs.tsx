@@ -45,7 +45,7 @@ export const Tabs: React.FC<TabsProps> = ({
               onClick={() => handleSelect(tab.id)}
               className={`inline-flex items-center gap-2 py-3 px-1 border-b-2 text-sm font-medium transition-colors ${
                 isActive
-                  ? "border-brand-500 text-brand-600 dark:border-brand-400 dark:text-brand-400"
+                  ? "border-[#0055a4] text-[#0055a4] dark:border-blue-500 dark:text-blue-500"
                   : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
               }`}
             >
@@ -55,7 +55,7 @@ export const Tabs: React.FC<TabsProps> = ({
                 <span
                   className={`ml-1 text-[11px] font-semibold px-2 py-0.5 rounded-full ${
                     isActive
-                      ? "bg-brand-50 text-brand-600 dark:bg-brand-500/20 dark:text-brand-300"
+                      ? "bg-blue-50 text-[#0055a4] dark:bg-[#0055a4]/20 dark:text-blue-300"
                       : "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
                   }`}
                 >

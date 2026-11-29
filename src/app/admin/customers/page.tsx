@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { motion } from "framer-motion";
 import AppLayout from "@/components/layout/AppLayout";
+import StatCard from "@/components/common/StatCard";
 import Modal from "@/components/ui/Modal";
 import Badge from "@/components/ui/Badge";
 import { SkeletonMetrics, SkeletonTable } from "@/components/ui/skeleton";
@@ -292,7 +293,7 @@ export default function AdminCustomersPage() {
         {/* Header Section */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-gray-100 dark:border-gray-800/80">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-gray-900 dark:text-white">
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
               Customer Directory
             </h1>
             <p className="mt-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
@@ -305,7 +306,7 @@ export default function AdminCustomersPage() {
               setFormError(null);
               setIsAddModalOpen(true);
             }}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-white bg-brand-500 hover:bg-brand-600 active:bg-brand-700 transition shadow-xs self-start sm:self-auto cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#0055a4] hover:bg-[#003d7a] active:bg-[#003d7a] transition shadow-sm self-start sm:self-auto cursor-pointer"
           >
             <svg className="size-4" viewBox="0 0 20 20" fill="currentColor">
               <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
@@ -318,57 +319,59 @@ export default function AdminCustomersPage() {
         {initialLoading ? (
           <SkeletonMetrics count={4} />
         ) : (
-          <motion.div
-            variants={staggerContainer}
-            initial="hidden"
-            animate="visible"
-            className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4"
-          >
-            <motion.div
-              variants={fadeInUp}
-              {...cardHoverMotion}
-              className="p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs cursor-pointer"
-            >
-              <span className="text-xs font-medium text-gray-500 dark:text-gray-400">Total Accounts</span>
-              <div className="mt-1 text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">
-                {metrics.total}
-              </div>
-              <span className="text-[11px] text-gray-400 mt-1 block">Registered customers</span>
-            </motion.div>
-            <motion.div
-              variants={fadeInUp}
-              {...cardHoverMotion}
-              className="p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs cursor-pointer"
-            >
-              <span className="text-xs font-medium text-gray-500 dark:text-gray-400">Active Refill Users</span>
-              <div className="mt-1 text-2xl sm:text-3xl font-black text-brand-600 dark:text-sky-400">
-                {metrics.active}
-              </div>
-              <span className="text-[11px] text-gray-400 mt-1 block">Active water subscribers</span>
-            </motion.div>
-            <motion.div
-              variants={fadeInUp}
-              {...cardHoverMotion}
-              className="p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs cursor-pointer"
-            >
-              <span className="text-xs font-medium text-gray-500 dark:text-gray-400">Bottles in Custody</span>
-              <div className="mt-1 text-2xl sm:text-3xl font-black text-blue-600 dark:text-blue-400">
-                {metrics.totalBottles}
-              </div>
-              <span className="text-[11px] text-gray-400 mt-1 block">18.9L bottles in field</span>
-            </motion.div>
-            <motion.div
-              variants={fadeInUp}
-              {...cardHoverMotion}
-              className="p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs cursor-pointer"
-            >
-              <span className="text-xs font-medium text-gray-500 dark:text-gray-400">Active Dispenser Leases</span>
-              <div className="mt-1 text-2xl sm:text-3xl font-black text-amber-600 dark:text-amber-400">
-                {metrics.dispenserPlans}
-              </div>
-              <span className="text-[11px] text-gray-400 mt-1 block">Rent-to-own dispensers</span>
-            </motion.div>
-          </motion.div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <StatCard
+              title="Total Accounts"
+              value={metrics.total}
+              subtitle="Registered customers"
+              c1="#4299e1"
+              c2="#2b6cb0"
+              icon={
+                <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                  <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
+                </svg>
+              }
+            />
+            <StatCard
+              title="Active Refill Users"
+              value={metrics.active}
+              subtitle="Active water subscribers"
+              c1="#48bb78"
+              c2="#2f855a"
+              valueClassName="text-[#0055a4] dark:text-sky-400"
+              icon={
+                <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+              }
+            />
+            <StatCard
+              title="Bottles in Custody"
+              value={metrics.totalBottles}
+              subtitle="18.9L bottles in field"
+              c1="#38b2ac"
+              c2="#285e61"
+              valueClassName="text-blue-600 dark:text-blue-400"
+              icon={
+                <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+                </svg>
+              }
+            />
+            <StatCard
+              title="Active Dispenser Leases"
+              value={metrics.dispenserPlans}
+              subtitle="Rent-to-own dispensers"
+              c1="#ed8936"
+              c2="#c05621"
+              valueClassName="text-amber-600 dark:text-amber-400"
+              icon={
+                <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                  <path d="M10 2a4 4 0 00-4 4v1H5a1 1 0 00-.993.883L4 8v8a2 2 0 001.85 1.995L6 18h8a2 2 0 001.995-1.85L16 16V8a1 1 0 00-.883-.993L15 7h-1V6a4 4 0 00-4-4zm0 2a2 2 0 012 2v1H8V6a2 2 0 012-2z" />
+                </svg>
+              }
+            />
+          </div>
         )}
 
         {/* Filter & Search Bar */}
@@ -379,7 +382,7 @@ export default function AdminCustomersPage() {
               placeholder="Search by customer name, code (CUST-...), phone, or email..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full h-11 pl-10 pr-3.5 text-xs sm:text-sm rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-950 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 transition shadow-2xs"
+              className="w-full h-11 pl-10 pr-3.5 text-xs sm:text-sm rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-950 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition shadow-sm"
             />
             <svg
               className="size-4 text-gray-400 absolute left-3.5 top-3.5 pointer-events-none"
@@ -400,7 +403,7 @@ export default function AdminCustomersPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full h-11 px-3.5 text-xs sm:text-sm rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-950 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 transition cursor-pointer shadow-2xs"
+              className="w-full h-11 px-3.5 text-xs sm:text-sm rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-950 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition cursor-pointer shadow-sm"
             >
               <option value="ALL">All Statuses</option>
               <option value="ACTIVE">Active Customers</option>
@@ -417,7 +420,7 @@ export default function AdminCustomersPage() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
-            className="bg-white dark:bg-gray-900/70 border border-gray-100 dark:border-gray-800/80 rounded-[28px] overflow-hidden shadow-xs"
+            className="bg-white dark:bg-gray-900/70 border border-gray-100 dark:border-gray-800/80 rounded-xl overflow-hidden shadow-sm"
           >
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm border-collapse">
@@ -462,7 +465,7 @@ export default function AdminCustomersPage() {
 
                       <td className="py-3.5 px-4">
                         <span className="inline-flex items-center gap-1.5 font-medium text-gray-900 dark:text-white">
-                          <span className="w-2 h-2 rounded-full bg-brand-500"></span>
+                          <span className="w-2 h-2 rounded-full bg-[#0055a4]"></span>
                           {cust.bottlesHeld ?? 0} bottles
                         </span>
                       </td>
@@ -488,7 +491,7 @@ export default function AdminCustomersPage() {
                             type="button"
                             onClick={() => openEditModal(cust)}
                             title="Edit Customer"
-                            className="p-1.5 rounded-lg text-gray-500 hover:text-brand-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
+                            className="p-1.5 rounded-lg text-gray-500 hover:text-[#0055a4] hover:bg-gray-100 dark:hover:bg-gray-800 transition"
                           >
                             <svg className="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                               <path
@@ -582,7 +585,7 @@ export default function AdminCustomersPage() {
                 placeholder="e.g. Ama Osei"
                 value={newCustData.name}
                 onChange={(e) => setNewCustData({ ...newCustData, name: e.target.value })}
-                className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 transition"
+                className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
               />
             </div>
 
@@ -597,7 +600,7 @@ export default function AdminCustomersPage() {
                   placeholder="ama@example.com"
                   value={newCustData.email}
                   onChange={(e) => setNewCustData({ ...newCustData, email: e.target.value })}
-                  className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 transition"
+                  className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
                 />
               </div>
 
@@ -611,7 +614,7 @@ export default function AdminCustomersPage() {
                   placeholder="024 123 4567"
                   value={newCustData.phone}
                   onChange={(e) => setNewCustData({ ...newCustData, phone: e.target.value })}
-                  className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 transition"
+                  className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
                 />
               </div>
             </div>
@@ -626,7 +629,7 @@ export default function AdminCustomersPage() {
                   placeholder="e.g. East Legon, Accra"
                   value={newCustData.deliveryArea}
                   onChange={(e) => setNewCustData({ ...newCustData, deliveryArea: e.target.value })}
-                  className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 transition"
+                  className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
                 />
               </div>
 
@@ -637,7 +640,7 @@ export default function AdminCustomersPage() {
                 <select
                   value={newCustData.dispenserPlan}
                   onChange={(e) => setNewCustData({ ...newCustData, dispenserPlan: e.target.value })}
-                  className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 transition"
+                  className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
                 >
                   <option value="Smart Rent-to-Own">Smart Rent-to-Own Plan</option>
                   <option value="Standard Hot/Cold">Direct Purchase (Standard Hot/Cold)</option>
@@ -657,7 +660,7 @@ export default function AdminCustomersPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-4 py-2 text-xs font-medium rounded-lg text-white bg-brand-500 hover:bg-brand-600 active:bg-brand-700 transition shadow-theme-xs disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 text-xs font-medium rounded-lg text-white bg-[#0055a4] hover:bg-[#003d7a] active:bg-[#003d7a] transition shadow-sm disabled:opacity-50 cursor-pointer"
               >
                 {isSubmitting ? "Creating..." : "Save Customer"}
               </button>
@@ -687,7 +690,7 @@ export default function AdminCustomersPage() {
                 required
                 value={editCustData.name}
                 onChange={(e) => setEditCustData({ ...editCustData, name: e.target.value })}
-                className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 transition"
+                className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
               />
             </div>
 
@@ -701,7 +704,7 @@ export default function AdminCustomersPage() {
                   required
                   value={editCustData.email}
                   onChange={(e) => setEditCustData({ ...editCustData, email: e.target.value })}
-                  className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 transition"
+                  className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
                 />
               </div>
 
@@ -714,7 +717,7 @@ export default function AdminCustomersPage() {
                   required
                   value={editCustData.phone}
                   onChange={(e) => setEditCustData({ ...editCustData, phone: e.target.value })}
-                  className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 transition"
+                  className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
                 />
               </div>
             </div>
@@ -730,7 +733,7 @@ export default function AdminCustomersPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-4 py-2 text-xs font-medium rounded-lg text-white bg-brand-500 hover:bg-brand-600 active:bg-brand-700 transition shadow-theme-xs disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 text-xs font-medium rounded-lg text-white bg-[#0055a4] hover:bg-[#003d7a] active:bg-[#003d7a] transition shadow-sm disabled:opacity-50 cursor-pointer"
               >
                 {isSubmitting ? "Saving..." : "Save Changes"}
               </button>
@@ -763,7 +766,7 @@ export default function AdminCustomersPage() {
                 type="button"
                 onClick={handleConfirmDelete}
                 disabled={isSubmitting}
-                className="px-4 py-2 text-xs font-medium rounded-lg text-white bg-red-600 hover:bg-red-700 active:bg-red-800 transition shadow-theme-xs disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 text-xs font-medium rounded-lg text-white bg-red-600 hover:bg-red-700 active:bg-red-800 transition shadow-sm disabled:opacity-50 cursor-pointer"
               >
                 {isSubmitting ? "Removing..." : "Remove Customer"}
               </button>

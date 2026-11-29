@@ -8,6 +8,7 @@ import { motion } from "framer-motion";
 import { useTheme } from "next-themes";
 import type { ApexOptions } from "apexcharts";
 import AppLayout from "@/components/layout/AppLayout";
+import StatCard from "@/components/common/StatCard";
 import Badge from "@/components/ui/Badge";
 import Modal from "@/components/ui/Modal";
 import { staggerContainer, fadeInUp, cardHoverMotion } from "@/lib/animations";
@@ -211,13 +212,13 @@ export default function CustomerDashboardPage() {
         className="space-y-6 max-w-5xl mx-auto"
       >
         {/* Header: Greeting & Primary Order Action */}
-        <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white dark:bg-gray-900/70 p-5 sm:p-6 rounded-[28px] border border-gray-100 dark:border-gray-800/80 shadow-xs">
+        <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white dark:bg-gray-900/70 p-5 sm:p-6 rounded-xl border border-gray-100 dark:border-gray-800/80 shadow-sm">
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-gray-900 dark:text-white">
+              <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
                 Hello, {userName}
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-sky-400 border border-brand-200 dark:border-brand-800/80">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-blue-50 dark:bg-blue-950/60 text-[#0055a4] dark:text-sky-400 border border-blue-200 dark:border-blue-800/80">
                 {profile?.customerCode || "CUST-8802"}
               </span>
             </div>
@@ -225,9 +226,9 @@ export default function CustomerDashboardPage() {
             {defaultAddress && (
               <Link
                 href="/customer/addresses"
-                className="mt-1.5 inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-brand-600 dark:text-gray-400 dark:hover:text-sky-400 transition"
+                className="mt-1.5 inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-[#0055a4] dark:text-gray-400 dark:hover:text-sky-400 transition"
               >
-                <svg className="size-3.5 text-brand-500 shrink-0 fill-current" viewBox="0 0 20 20">
+                <svg className="size-3.5 text-[#0055a4] shrink-0 fill-current" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
                 </svg>
                 <span className="truncate max-w-[200px] sm:max-w-xs">{defaultAddress.areaName}</span>
@@ -240,163 +241,73 @@ export default function CustomerDashboardPage() {
           <div className="flex items-center gap-2.5 self-start sm:self-auto flex-wrap">
             <Link
               href="/customer/order?type=refill"
-              className="inline-flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-white bg-brand-500 hover:bg-brand-600 active:bg-brand-700 transition shadow-xs cursor-pointer"
+              className="inline-flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#0055a4] hover:bg-[#003d7a] active:bg-[#003d7a] transition shadow-sm cursor-pointer"
             >
               Order Refill
             </Link>
             <Link
               href="/customer/order?type=non-refill"
-              className="inline-flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-brand-600 dark:text-sky-400 bg-white dark:bg-gray-900 border border-brand-500/80 dark:border-sky-400/80 hover:bg-brand-50/60 dark:hover:bg-brand-950/40 active:bg-brand-100 transition shadow-xs cursor-pointer"
+              className="inline-flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#0055a4] dark:text-sky-400 bg-white dark:bg-gray-900 border border-[#0055a4]/80 dark:border-sky-400/80 hover:bg-blue-50/60 dark:hover:bg-blue-950/40 active:bg-blue-100 transition shadow-sm cursor-pointer"
             >
               Order Non-Refill
             </Link>
           </div>
         </motion.div>
 
-        {/* 3-Pill Status Summary Strip */}
-        <div className="grid grid-cols-3 gap-3 sm:gap-4">
-          <motion.div
-            variants={fadeInUp}
-            whileHover={cardHoverMotion.whileHover}
-            transition={cardHoverMotion.transition}
-            className="p-4 sm:p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs text-center"
-          >
-            <span className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400 block truncate font-medium">
-              Bottles Held
-            </span>
-            <div className="mt-1.5 text-xl sm:text-2xl font-black text-gray-900 dark:text-white">
-              {profile?.bottlesHeld ?? 4}
-            </div>
-            <span className="mt-0.5 text-[10px] sm:text-[11px] text-brand-600 dark:text-sky-400 font-bold block truncate">
-              Empty bottles ready
-            </span>
-          </motion.div>
-
-          <motion.div
-            variants={fadeInUp}
-            whileHover={cardHoverMotion.whileHover}
-            transition={cardHoverMotion.transition}
-            className="p-4 sm:p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs text-center"
-          >
-            <span className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400 block truncate font-medium">
-              Free Credits
-            </span>
-            <div className="mt-1.5 text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400">
-              {profile?.freeBottleBalance ?? 1}
-            </div>
-            <span className="mt-0.5 text-[10px] sm:text-[11px] text-gray-500 dark:text-gray-400 font-semibold block truncate">
-              Referral reward
-            </span>
-          </motion.div>
-
-          <motion.div
-            variants={fadeInUp}
-            whileHover={cardHoverMotion.whileHover}
-            transition={cardHoverMotion.transition}
-            className="p-4 sm:p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs text-center"
-          >
-            <span className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400 block truncate font-medium">
-              Dispenser Plan
-            </span>
-            <div className="mt-1.5 text-xl sm:text-2xl font-black text-gray-900 dark:text-white">
-              {paidMonths}/{totalMonths}m
-            </div>
-            <span className="mt-0.5 text-[10px] sm:text-[11px] text-sky-600 dark:text-sky-400 font-bold block truncate">
-              Rent-to-own
-            </span>
-          </motion.div>
-        </div>
-
-        {/* 4 Clean Quick Actions (2x2 on mobile, 4x1 on desktop) */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <Link
-            href="/customer/orders"
-            className="p-4 rounded-2xl border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 hover:border-gray-300 dark:hover:border-gray-700 transition shadow-xs flex items-center gap-3 cursor-pointer"
-          >
-            <div className="size-10 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-sky-400 flex items-center justify-center shrink-0">
-              <svg className="size-5 fill-current" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 01-1.581.814L10 14.197l-4.419 2.617A1 1 0 014 16V4zm2 2v8.528l3.419-2.025a1 1 0 011.162 0L14 14.528V6H6z" clipRule="evenodd" />
+        {/* 3-Card Summary Strip */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <StatCard
+            title="Bottles Held"
+            value={profile?.bottlesHeld ?? 4}
+            subtitle="Empty bottles ready"
+            c1="#4299e1"
+            c2="#2b6cb0"
+            icon={
+              <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
               </svg>
-            </div>
-            <div className="min-w-0">
-              <h3 className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white truncate">
-                My Orders
-              </h3>
-              <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate">
-                Track deliveries
-              </p>
-            </div>
-          </Link>
-
-          <Link
-            href="/customer/addresses"
-            className="p-4 rounded-2xl border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 hover:border-gray-300 dark:hover:border-gray-700 transition shadow-xs flex items-center gap-3 cursor-pointer"
-          >
-            <div className="size-10 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
-              <svg className="size-5 fill-current" viewBox="0 0 24 24">
-                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z" />
-              </svg>
-            </div>
-            <div className="min-w-0">
-              <h3 className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white truncate">
-                Address Book
-              </h3>
-              <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate">
-                {addresses.length} saved locations
-              </p>
-            </div>
-          </Link>
-
-          <Link
-            href="/customer/dispenser"
-            className="p-4 rounded-2xl border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 hover:border-gray-300 dark:hover:border-gray-700 transition shadow-xs flex items-center gap-3 cursor-pointer"
-          >
-            <div className="size-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-              <svg className="size-5 fill-current" viewBox="0 0 24 24">
-                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
-              </svg>
-            </div>
-            <div className="min-w-0">
-              <h3 className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white truncate">
-                Smart Dispenser
-              </h3>
-              <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate">
-                Rent-to-own tracking
-              </p>
-            </div>
-          </Link>
-
-          <Link
+            }
+          />
+          <StatCard
+            title="Free Credits"
+            value={profile?.freeBottleBalance ?? 1}
+            subtitle="Referral reward"
+            c1="#48bb78"
+            c2="#2f855a"
+            valueClassName="text-emerald-600 dark:text-emerald-400"
             href="/customer/referrals"
-            className="p-4 rounded-2xl border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 hover:border-gray-300 dark:hover:border-gray-700 transition shadow-xs flex items-center gap-3 text-left cursor-pointer"
-          >
-            <div className="size-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-              <svg className="size-5 fill-current" viewBox="0 0 24 24">
+            icon={
+              <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M20 6h-2.18c.11-.31.18-.65.18-1a2.5 2.5 0 0 0-5 0c0 .35.07.69.18 1H11a2.5 2.5 0 0 0-5 0c0 .35.07.69.18 1H4a2 2 0 0 0-2 2v3a1 1 0 0 0 1 1h1v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7h1a1 1 0 0 0 1-1V8a2 2 0 0 0-2-2z" />
               </svg>
-            </div>
-            <div className="min-w-0">
-              <h3 className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white truncate">
-                Refer Friends
-              </h3>
-              <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold truncate">
-                5:1 Free bottle rule
-              </p>
-            </div>
-          </Link>
+            }
+          />
+          <StatCard
+            title="Dispenser Plan"
+            value={`${paidMonths}/${totalMonths}m`}
+            subtitle="Rent-to-own"
+            c1="#ed8936"
+            c2="#c05621"
+            href="/customer/dispenser"
+            icon={
+              <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M10 2a4 4 0 00-4 4v1H5a1 1 0 00-.993.883L4 8v8a2 2 0 001.85 1.995L6 18h8a2 2 0 001.995-1.85L16 16V8a1 1 0 00-.883-.993L15 7h-1V6a4 4 0 00-4-4zm0 2a2 2 0 012 2v1H8V6a2 2 0 012-2z" />
+              </svg>
+            }
+          />
         </div>
 
         {/* Clean Visual Hub with Tab Switcher */}
-        <div className="rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 p-5 sm:p-6 shadow-xs">
+        <div className="rounded-xl border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 p-5 sm:p-6 shadow-sm">
           <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
             {/* Pill Tab Switcher */}
-            <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-gray-100 dark:bg-gray-800 text-xs">
+            <div className="flex items-center gap-1.5 p-1 rounded-xl bg-gray-100 dark:bg-gray-800 text-xs">
               <button
                 type="button"
                 onClick={() => setChartTab("consumption")}
                 className={`px-3 py-1.5 rounded-xl font-bold transition cursor-pointer ${
                   chartTab === "consumption"
-                    ? "bg-white dark:bg-gray-900 text-brand-600 dark:text-sky-400 shadow-xs"
+                    ? "bg-white dark:bg-gray-900 text-[#0055a4] dark:text-sky-400 shadow-sm"
                     : "text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
                 }`}
               >
@@ -407,7 +318,7 @@ export default function CustomerDashboardPage() {
                 onClick={() => setChartTab("dispenser")}
                 className={`px-3 py-1.5 rounded-xl font-bold transition cursor-pointer ${
                   chartTab === "dispenser"
-                    ? "bg-white dark:bg-gray-900 text-brand-600 dark:text-sky-400 shadow-xs"
+                    ? "bg-white dark:bg-gray-900 text-[#0055a4] dark:text-sky-400 shadow-sm"
                     : "text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
                 }`}
               >
@@ -425,7 +336,7 @@ export default function CustomerDashboardPage() {
               <Chart options={barOptions} series={barSeries} type="bar" height={200} />
             ) : (
               <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
-                <div className="relative size-32 rounded-2xl overflow-hidden bg-sky-50 dark:bg-gray-800/60 p-2 shrink-0 border border-gray-100 dark:border-gray-800">
+                <div className="relative size-32 rounded-xl overflow-hidden bg-sky-50 dark:bg-gray-800/60 p-2 shrink-0 border border-gray-100 dark:border-gray-800">
                   <Image
                     src="/images/product/fnet-smart-dispenser.jpg"
                     alt="Smart Digital Dispenser"
@@ -447,7 +358,7 @@ export default function CustomerDashboardPage() {
         </div>
 
         {/* Recent Activity List (Mobile Friendly & Clean) */}
-        <div className="rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 p-5 sm:p-6 shadow-xs">
+        <div className="rounded-xl border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 p-5 sm:p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-base font-bold text-gray-900 dark:text-white">
               Recent Refills
@@ -509,14 +420,14 @@ export default function CustomerDashboardPage() {
                 <span className="text-[11px] text-gray-500 dark:text-gray-400 block">
                   Your Referral Code
                 </span>
-                <div className="text-base font-mono font-bold text-brand-600 dark:text-blue-light-400 tracking-wider">
+                <div className="text-base font-mono font-bold text-[#0055a4] dark:text-blue-light-400 tracking-wider">
                   {profile?.referralCode || "FNW-AMA01"}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={handleCopyCode}
-                className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-brand-500 hover:bg-brand-600 text-white transition shadow-theme-xs cursor-pointer"
+                className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#0055a4] hover:bg-[#003d7a] text-white transition shadow-sm cursor-pointer"
               >
                 {copied ? "Copied!" : "Copy Code"}
               </button>
@@ -525,13 +436,13 @@ export default function CustomerDashboardPage() {
             <div>
               <div className="flex items-center justify-between text-xs mb-1">
                 <span className="text-gray-600 dark:text-gray-400">Next Free Refill</span>
-                <span className="font-semibold text-brand-600 dark:text-blue-light-400">
+                <span className="font-semibold text-[#0055a4] dark:text-blue-light-400">
                   {referralsTowardsNext} / 5 completed
                 </span>
               </div>
               <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 overflow-hidden">
                 <div
-                  className="bg-brand-500 h-2 rounded-full transition-all"
+                  className="bg-[#0055a4] h-2 rounded-full transition-all"
                   style={{ width: `${(referralsTowardsNext / 5) * 100}%` }}
                 />
               </div>

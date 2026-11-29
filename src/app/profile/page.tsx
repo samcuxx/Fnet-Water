@@ -234,9 +234,9 @@ export default function ProfilePage() {
         )}
 
         {/* Page Container */}
-        <div className="rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 p-6 sm:p-8 shadow-xs">
+        <div className="rounded-xl border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 p-6 sm:p-8 shadow-sm">
           <div className="mb-6 pb-4 border-b border-gray-100 dark:border-gray-800">
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-gray-900 dark:text-white">
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
               Account Profile
             </h1>
             <p className="mt-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
@@ -246,14 +246,14 @@ export default function ProfilePage() {
 
           {loading ? (
             <div className="space-y-6">
-              <div className="p-6 border border-gray-100 dark:border-gray-800/80 rounded-2xl bg-gray-50/40 dark:bg-gray-800/20 flex flex-col sm:flex-row items-center gap-5">
+              <div className="p-6 border border-gray-100 dark:border-gray-800/80 rounded-xl bg-gray-50/40 dark:bg-gray-800/20 flex flex-col sm:flex-row items-center gap-5">
                 <Skeleton className="size-20 rounded-full shrink-0" />
                 <div className="space-y-2 flex-1 w-full text-center sm:text-left">
                   <Skeleton className="h-6 w-48 mx-auto sm:mx-0 rounded-lg" />
                   <Skeleton className="h-4 w-32 mx-auto sm:mx-0 rounded-lg" />
                 </div>
               </div>
-              <div className="p-6 border border-gray-100 dark:border-gray-800/80 rounded-2xl bg-gray-50/40 dark:bg-gray-800/20 space-y-4">
+              <div className="p-6 border border-gray-100 dark:border-gray-800/80 rounded-xl bg-gray-50/40 dark:bg-gray-800/20 space-y-4">
                 <Skeleton className="h-5 w-40 rounded-lg" />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Skeleton className="h-10 w-full rounded-xl" />
@@ -269,10 +269,10 @@ export default function ProfilePage() {
               className="space-y-6"
             >
               {/* CARD 1: UserMetaCard */}
-              <div className="p-5 sm:p-6 border border-gray-100 dark:border-gray-800/80 rounded-2xl bg-gray-50/40 dark:bg-gray-800/20">
+              <div className="p-5 sm:p-6 border border-gray-100 dark:border-gray-800/80 rounded-xl bg-gray-50/40 dark:bg-gray-800/20">
                 <div className="flex flex-col gap-5 mb-6 xl:flex-row xl:items-center xl:justify-between">
                   <div className="flex flex-col items-center w-full gap-5 sm:flex-row">
-                    <div className="size-16 sm:size-20 flex items-center justify-center rounded-full bg-gradient-to-tr from-brand-500 to-sky-400 text-white font-black text-2xl sm:text-3xl shrink-0 ring-4 ring-brand-100 dark:ring-brand-950 shadow-xs">
+                    <div className="size-16 sm:size-20 flex items-center justify-center rounded-full bg-gradient-to-tr from-[#0055a4] to-sky-400 text-white font-bold text-2xl sm:text-3xl shrink-0 ring-4 ring-blue-100 dark:ring-blue-950 shadow-sm">
                       {profile?.name?.charAt(0).toUpperCase() || "U"}
                     </div>
 
@@ -302,7 +302,7 @@ export default function ProfilePage() {
                       setFormError(null);
                       setIsEditInfoOpen(true);
                     }}
-                    className="flex w-full items-center justify-center gap-2 rounded-2xl border border-gray-200 bg-white px-5 py-2.5 text-xs sm:text-sm font-bold text-gray-700 shadow-2xs hover:bg-gray-50 hover:text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/60 lg:inline-flex lg:w-auto shrink-0 cursor-pointer"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-5 py-2.5 text-xs sm:text-sm font-bold text-gray-700 shadow-sm hover:bg-gray-50 hover:text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/60 lg:inline-flex lg:w-auto shrink-0 cursor-pointer"
                   >
                     <svg className="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path
@@ -362,7 +362,7 @@ export default function ProfilePage() {
               </div>
 
               {/* CARD 2: UserAddressCard */}
-              <div className="p-5 border border-gray-200 rounded-2xl dark:border-gray-800 lg:p-6">
+              <div className="p-5 border border-gray-200 rounded-xl dark:border-gray-800 lg:p-6">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
                   <div>
                     <h3 className="text-sm sm:text-base font-semibold text-gray-900 dark:text-white">
@@ -379,7 +379,7 @@ export default function ProfilePage() {
                       setFormError(null);
                       setIsEditAddressOpen(true);
                     }}
-                    className="flex w-full items-center justify-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-2.5 text-xs sm:text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 hover:text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/60 sm:w-auto shrink-0 cursor-pointer"
+                    className="flex w-full items-center justify-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-2.5 text-xs sm:text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 hover:text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/60 sm:w-auto shrink-0 cursor-pointer"
                   >
                     <svg className="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path
@@ -414,7 +414,7 @@ export default function ProfilePage() {
               </div>
 
               {/* CARD 3: Security & Credentials Card */}
-              <div className="p-5 border border-gray-200 rounded-2xl dark:border-gray-800 lg:p-6">
+              <div className="p-5 border border-gray-200 rounded-xl dark:border-gray-800 lg:p-6">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                   <div>
                     <h3 className="text-sm sm:text-base font-semibold text-gray-900 dark:text-white">
@@ -431,7 +431,7 @@ export default function ProfilePage() {
                       setFormError(null);
                       setIsChangePasswordOpen(true);
                     }}
-                    className="flex w-full items-center justify-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-2.5 text-xs sm:text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 hover:text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/60 sm:w-auto shrink-0 cursor-pointer"
+                    className="flex w-full items-center justify-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-2.5 text-xs sm:text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 hover:text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/60 sm:w-auto shrink-0 cursor-pointer"
                   >
                     <svg className="size-4 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path
@@ -471,7 +471,7 @@ export default function ProfilePage() {
                 required
                 value={infoForm.name}
                 onChange={(e) => setInfoForm({ ...infoForm, name: e.target.value })}
-                className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 transition"
+                className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
               />
             </div>
 
@@ -485,7 +485,7 @@ export default function ProfilePage() {
                   required
                   value={infoForm.email}
                   onChange={(e) => setInfoForm({ ...infoForm, email: e.target.value })}
-                  className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 transition"
+                  className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
                 />
               </div>
 
@@ -498,7 +498,7 @@ export default function ProfilePage() {
                   required
                   value={infoForm.phone}
                   onChange={(e) => setInfoForm({ ...infoForm, phone: e.target.value })}
-                  className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 transition"
+                  className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
                 />
               </div>
             </div>
@@ -514,7 +514,7 @@ export default function ProfilePage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-4 py-2 text-xs font-medium rounded-lg text-white bg-brand-500 hover:bg-brand-600 active:bg-brand-700 transition shadow-theme-xs disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 text-xs font-medium rounded-lg text-white bg-[#0055a4] hover:bg-[#003d7a] active:bg-[#003d7a] transition shadow-sm disabled:opacity-50 cursor-pointer"
               >
                 {isSubmitting ? "Saving..." : "Save Changes"}
               </button>
@@ -545,7 +545,7 @@ export default function ProfilePage() {
                 placeholder="e.g. East Legon, Accra"
                 value={addressForm.deliveryArea}
                 onChange={(e) => setAddressForm({ ...addressForm, deliveryArea: e.target.value })}
-                className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 transition"
+                className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
               />
             </div>
 
@@ -560,7 +560,7 @@ export default function ProfilePage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-4 py-2 text-xs font-medium rounded-lg text-white bg-brand-500 hover:bg-brand-600 active:bg-brand-700 transition shadow-theme-xs disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 text-xs font-medium rounded-lg text-white bg-[#0055a4] hover:bg-[#003d7a] active:bg-[#003d7a] transition shadow-sm disabled:opacity-50 cursor-pointer"
               >
                 {isSubmitting ? "Saving..." : "Save Location"}
               </button>
@@ -591,7 +591,7 @@ export default function ProfilePage() {
                 placeholder="Enter current password"
                 value={passwordForm.currentPassword}
                 onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
-                className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 transition"
+                className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
               />
             </div>
 
@@ -606,7 +606,7 @@ export default function ProfilePage() {
                   placeholder="Min 6 characters"
                   value={passwordForm.newPassword}
                   onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
-                  className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 transition"
+                  className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
                 />
               </div>
 
@@ -620,7 +620,7 @@ export default function ProfilePage() {
                   placeholder="Re-enter new password"
                   value={passwordForm.confirmPassword}
                   onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
-                  className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 transition"
+                  className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
                 />
               </div>
             </div>
@@ -636,7 +636,7 @@ export default function ProfilePage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-4 py-2 text-xs font-medium rounded-lg text-white bg-brand-500 hover:bg-brand-600 active:bg-brand-700 transition shadow-theme-xs disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 text-xs font-medium rounded-lg text-white bg-[#0055a4] hover:bg-[#003d7a] active:bg-[#003d7a] transition shadow-sm disabled:opacity-50 cursor-pointer"
               >
                 {isSubmitting ? "Updating..." : "Update Password"}
               </button>

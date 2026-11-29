@@ -5,7 +5,7 @@ import Link from "next/link";
 
 export default function NetworkCommunityCard() {
   return (
-    <div className="relative rounded-[28px] overflow-hidden p-6 text-white shadow-md bg-gradient-to-br from-[#004C99] via-[#0057B8] to-[#0284C7] flex flex-col justify-between h-full group">
+    <div className="relative rounded-xl overflow-hidden p-6 text-white shadow-sm bg-gradient-to-br from-[#0055a4] via-[#004488] to-[#003d7a] flex flex-col justify-between h-full group">
       {/* Subtle background glow/water drops pattern */}
       <div className="absolute -right-8 -bottom-8 size-48 rounded-full bg-sky-400/20 blur-2xl pointer-events-none" />
       <div className="absolute top-0 right-0 p-5 z-10">
@@ -32,7 +32,7 @@ export default function NetworkCommunityCard() {
           </span>
         </div>
 
-        <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight leading-tight max-w-[240px]">
+        <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight leading-tight max-w-[240px]">
           Universal Bottle Exchange
         </h3>
       </div>
@@ -41,13 +41,13 @@ export default function NetworkCommunityCard() {
         {/* Avatar Stack */}
         <div className="flex items-center gap-2">
           <div className="flex -space-x-2 overflow-hidden">
-            <div className="inline-block size-7 rounded-full ring-2 ring-brand-700 bg-sky-200 text-[10px] font-bold text-brand-900 flex items-center justify-center">
+            <div className="inline-block size-7 rounded-full ring-2 ring-[#003d7a] bg-sky-200 text-[10px] font-bold text-blue-900 flex items-center justify-center">
               AO
             </div>
-            <div className="inline-block size-7 rounded-full ring-2 ring-brand-700 bg-amber-200 text-[10px] font-bold text-amber-900 flex items-center justify-center">
+            <div className="inline-block size-7 rounded-full ring-2 ring-[#003d7a] bg-amber-200 text-[10px] font-bold text-amber-900 flex items-center justify-center">
               KA
             </div>
-            <div className="inline-block size-7 rounded-full ring-2 ring-brand-700 bg-emerald-200 text-[10px] font-bold text-emerald-900 flex items-center justify-center">
+            <div className="inline-block size-7 rounded-full ring-2 ring-[#003d7a] bg-emerald-200 text-[10px] font-bold text-emerald-900 flex items-center justify-center">
               NK
             </div>
           </div>

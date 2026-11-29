@@ -168,18 +168,18 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <AuthPageLayout>
+    <AuthPageLayout glass>
       <motion.div
         key={step === 1 ? "title-step-1" : "title-step-2"}
         initial={{ opacity: 0, y: -6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25 }}
-        className="mb-6 sm:mb-8 text-left"
+        className="mb-5 text-center"
       >
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-gray-900">
+        <h2 className="text-xl font-bold text-white">
           {step === 1 ? "Reset Password" : "Create New Password"}
-        </h1>
-        <p className="mt-2 text-xs sm:text-sm text-gray-500">
+        </h2>
+        <p className="mt-1 text-xs text-white/75">
           {step === 1
             ? "Enter your phone number to receive a verification code."
             : `Enter the 5-digit code sent to ${phone} and choose a new password.`}
@@ -193,9 +193,9 @@ export default function ResetPasswordPage() {
             animate={{ opacity: 1, y: 0, height: "auto" }}
             exit={{ opacity: 0, y: -8, height: 0 }}
             transition={{ duration: 0.2 }}
-            className="overflow-hidden mb-5"
+            className="overflow-hidden mb-4"
           >
-            <div className="p-3.5 rounded-2xl text-xs bg-red-50 border border-red-200 text-red-600 font-medium">
+            <div className="p-3 rounded-xl text-xs bg-red-500/20 border border-red-400/40 text-red-100 font-medium">
               {errorMsg}
             </div>
           </motion.div>
@@ -209,9 +209,9 @@ export default function ResetPasswordPage() {
             animate={{ opacity: 1, y: 0, height: "auto" }}
             exit={{ opacity: 0, y: -8, height: 0 }}
             transition={{ duration: 0.2 }}
-            className="overflow-hidden mb-5"
+            className="overflow-hidden mb-4"
           >
-            <div className="p-3.5 rounded-2xl text-xs bg-green-50 border border-green-200 text-green-700 font-medium">
+            <div className="p-3 rounded-xl text-xs bg-emerald-500/20 border border-emerald-400/40 text-emerald-100 font-medium">
               {successMsg}
             </div>
           </motion.div>
@@ -227,9 +227,9 @@ export default function ResetPasswordPage() {
             exit={{ opacity: 0, x: 12 }}
             transition={{ duration: 0.22, ease: "easeOut" }}
           >
-            <form onSubmit={handleSendOtp} className="space-y-5">
+            <form onSubmit={handleSendOtp} className="space-y-4">
               <div>
-                <label className="block text-xs sm:text-sm font-bold text-gray-800 mb-1.5">
+                <label className="block text-xs font-semibold text-white/90 mb-1.5">
                   Phone Number
                 </label>
                 <input
@@ -238,7 +238,7 @@ export default function ResetPasswordPage() {
                   placeholder="024 123 4567"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full h-11 sm:h-12 px-4 rounded-xl sm:rounded-2xl bg-[#F6F8FC] border border-gray-200/90 text-sm font-mono text-gray-900 placeholder:text-gray-400 focus:bg-white focus:border-[#3B66FF] focus:ring-4 focus:ring-[#3B66FF]/10 transition-all outline-hidden"
+                  className="w-full px-4 py-3 rounded-full bg-white/20 border border-white/30 text-sm font-mono text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50 focus:bg-white/30 transition-all"
                 />
               </div>
 
@@ -247,7 +247,11 @@ export default function ResetPasswordPage() {
                 whileTap={{ scale: 0.99 }}
                 type="submit"
                 disabled={isLoading}
-                className="w-full h-11 sm:h-12 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold uppercase tracking-wider text-white bg-[#3B66FF] hover:bg-[#2F54DB] active:scale-[0.99] transition shadow-md shadow-[#3B66FF]/25 disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer mt-2"
+                className="w-full py-3 rounded-full text-xs sm:text-sm font-semibold uppercase tracking-wider text-white transition shadow-lg hover:shadow-xl disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer mt-2"
+                style={{
+                  background: "linear-gradient(to right, #2B6CB0, #3182CE)",
+                  boxShadow: "0 4px 14px 0 rgba(43, 108, 176, 0.39)",
+                }}
               >
                 {isLoading ? "Sending code..." : "Send Verification Code"}
               </motion.button>
@@ -263,14 +267,15 @@ export default function ResetPasswordPage() {
           >
             <form onSubmit={handleResetPassword} className="space-y-4">
               {devOtp && (
-                <div className="p-3 rounded-2xl bg-blue-50/80 border border-blue-200/80 flex items-center justify-between text-xs">
-                  <span className="text-blue-700">
+                <div className="p-3 rounded-xl bg-white/15 border border-white/25 flex items-center justify-between text-xs text-white">
+                  <span>
                     Test Code: <strong className="font-mono font-bold">{devOtp}</strong>
                   </span>
                   <button
                     type="button"
                     onClick={() => setOtpDigits(devOtp.split(""))}
-                    className="text-[11px] font-bold text-[#3B66FF] hover:underline cursor-pointer"
+                    className="text-[11px] font-bold hover:underline cursor-pointer"
+                    style={{ color: "#D4AF37" }}
                   >
                     Auto-Fill
                   </button>
@@ -278,7 +283,7 @@ export default function ResetPasswordPage() {
               )}
 
               <div>
-                <label className="block text-center text-xs font-semibold text-gray-600 mb-2">
+                <label className="block text-center text-xs font-semibold text-white/90 mb-2">
                   Type your 5-digit verification code
                 </label>
                 <div className="flex justify-center gap-2 sm:gap-2.5" onPaste={handlePaste}>
@@ -295,14 +300,14 @@ export default function ResetPasswordPage() {
                       value={otpDigits[index]}
                       onChange={(e) => handleDigitChange(index, e.target.value)}
                       onKeyDown={(e) => handleKeyDown(index, e)}
-                      className="w-11 h-13 sm:w-13 sm:h-15 text-center text-xl sm:text-2xl font-bold font-mono rounded-xl sm:rounded-2xl border border-gray-200 bg-[#F6F8FC] text-gray-900 focus:outline-hidden focus:border-[#3B66FF] focus:bg-white focus:ring-4 focus:ring-[#3B66FF]/15 transition-all shadow-inner"
+                      className="w-11 h-12 sm:w-12 sm:h-14 text-center text-xl font-bold font-mono rounded-xl border border-white/30 bg-white/20 text-white focus:outline-none focus:ring-2 focus:ring-white/50 focus:bg-white/30 transition-all"
                     />
                   ))}
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs sm:text-sm font-bold text-gray-800 mb-1.5">
+                <label className="block text-xs font-semibold text-white/90 mb-1.5">
                   New Password
                 </label>
                 <div className="relative">
@@ -312,12 +317,12 @@ export default function ResetPasswordPage() {
                     placeholder="At least 6 characters"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    className="w-full h-11 sm:h-12 pl-4 pr-11 rounded-xl sm:rounded-2xl bg-[#F6F8FC] border border-gray-200/90 text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white focus:border-[#3B66FF] focus:ring-4 focus:ring-[#3B66FF]/10 transition-all outline-hidden"
+                    className="w-full pl-4 pr-11 py-2.5 rounded-full bg-white/20 border border-white/30 text-sm text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50 focus:bg-white/30 transition-all"
                   />
                   <button
                     type="button"
                     onClick={() => setShowNewPassword(!showNewPassword)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition p-1"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/70 hover:text-white transition p-1"
                     aria-label={showNewPassword ? "Hide password" : "Show password"}
                   >
                     {showNewPassword ? (
@@ -336,7 +341,7 @@ export default function ResetPasswordPage() {
               </div>
 
               <div>
-                <label className="block text-xs sm:text-sm font-bold text-gray-800 mb-1.5">
+                <label className="block text-xs font-semibold text-white/90 mb-1.5">
                   Confirm New Password
                 </label>
                 <div className="relative">
@@ -346,12 +351,12 @@ export default function ResetPasswordPage() {
                     placeholder="Repeat new password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full h-11 sm:h-12 pl-4 pr-11 rounded-xl sm:rounded-2xl bg-[#F6F8FC] border border-gray-200/90 text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white focus:border-[#3B66FF] focus:ring-4 focus:ring-[#3B66FF]/10 transition-all outline-hidden"
+                    className="w-full pl-4 pr-11 py-2.5 rounded-full bg-white/20 border border-white/30 text-sm text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50 focus:bg-white/30 transition-all"
                   />
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition p-1"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/70 hover:text-white transition p-1"
                     aria-label={showConfirmPassword ? "Hide password" : "Show password"}
                   >
                     {showConfirmPassword ? (
@@ -373,7 +378,7 @@ export default function ResetPasswordPage() {
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-[#3B66FF] transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/80 hover:text-white transition cursor-pointer"
                 >
                   <svg className="size-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor">
                     <path d="M12.5 15L7.5 10L12.5 5" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -387,7 +392,11 @@ export default function ResetPasswordPage() {
                 whileTap={{ scale: 0.99 }}
                 type="submit"
                 disabled={isLoading || otpDigits.join("").length < 5}
-                className="w-full h-11 sm:h-12 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold uppercase tracking-wider text-white bg-[#3B66FF] hover:bg-[#2F54DB] active:scale-[0.99] transition shadow-md shadow-[#3B66FF]/25 disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer mt-2"
+                className="w-full py-3 rounded-full text-xs sm:text-sm font-semibold uppercase tracking-wider text-white transition shadow-lg hover:shadow-xl disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer mt-2"
+                style={{
+                  background: "linear-gradient(to right, #2B6CB0, #3182CE)",
+                  boxShadow: "0 4px 14px 0 rgba(43, 108, 176, 0.39)",
+                }}
               >
                 {isLoading ? "Updating..." : "Update Password"}
               </motion.button>
@@ -396,10 +405,11 @@ export default function ResetPasswordPage() {
         )}
       </AnimatePresence>
 
-      <div className="mt-8 pt-6 border-t border-gray-100 text-center">
+      <div className="mt-6 pt-4 border-t border-white/15 text-center">
         <Link
           href="/login"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#3B66FF] hover:underline"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold hover:underline"
+          style={{ color: "#D4AF37" }}
         >
           <svg className="size-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor">
             <path d="M12.5 15L7.5 10L12.5 5" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />

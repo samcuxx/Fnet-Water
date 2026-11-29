@@ -13,9 +13,9 @@ export default function AccraDeliveryZones() {
   ];
 
   return (
-    <div className="rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 p-5 sm:p-6 shadow-xs h-full flex flex-col justify-between">
+    <div className="rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 shadow-sm h-full flex flex-col justify-between">
       <div>
-        <h3 className="text-base font-bold text-gray-900 dark:text-white">
+        <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
           Greater Accra Delivery Zones
         </h3>
         <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
@@ -47,10 +47,10 @@ export default function AccraDeliveryZones() {
         </div>
 
         {/* Right: Modern Route Map Visual Indicator */}
-        <div className="sm:col-span-5 relative rounded-2xl bg-gradient-to-br from-blue-50/80 via-sky-50/50 to-indigo-50/60 dark:from-gray-800/60 dark:to-gray-800/30 border border-blue-100/70 dark:border-gray-700/60 p-4 flex flex-col items-center justify-center text-center">
+        <div className="sm:col-span-5 relative rounded-xl bg-gradient-to-br from-blue-50/80 via-sky-50/50 to-indigo-50/60 dark:from-gray-800/60 dark:to-gray-800/30 border border-blue-100/70 dark:border-gray-700/60 p-4 flex flex-col items-center justify-center text-center">
           <div className="relative size-16 flex items-center justify-center mb-2">
-            <span className="absolute inset-0 rounded-full bg-brand-500/15 animate-ping" />
-            <div className="size-12 rounded-full bg-brand-500 text-white flex items-center justify-center font-black text-sm shadow-sm">
+            <span className="absolute inset-0 rounded-full bg-[#0055a4]/15 animate-ping" />
+            <div className="size-12 rounded-full bg-[#0055a4] text-white flex items-center justify-center font-bold text-sm shadow-sm">
               89%
             </div>
           </div>
@@ -64,7 +64,7 @@ export default function AccraDeliveryZones() {
       </div>
 
       <div className="pt-2 text-right">
-        <span className="text-[11px] font-semibold text-brand-600 dark:text-sky-400 cursor-pointer hover:underline">
+        <span className="text-[11px] font-semibold text-[#0055a4] dark:text-sky-400 cursor-pointer hover:underline">
           View Fleet Map →
         </span>
       </div>

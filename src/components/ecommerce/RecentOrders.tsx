@@ -143,11 +143,11 @@ export default function RecentOrders() {
   };
 
   return (
-    <div className="overflow-hidden rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 p-5 sm:p-7 shadow-xs">
+    <div className="overflow-hidden rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 shadow-sm">
       {/* Toast Feedback */}
       {feedback && (
         <div
-          className={`mb-4 p-3 rounded-2xl text-xs font-semibold flex items-center justify-between transition-all ${
+          className={`mb-4 p-3 rounded-xl text-xs font-semibold flex items-center justify-between transition-all ${
             feedback.type === "success"
               ? "bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-900/60 text-green-700 dark:text-green-300"
               : "bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-300"
@@ -199,7 +199,7 @@ export default function RecentOrders() {
 
           <Link
             href="/manager/deliveries"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-xl text-white bg-brand-500 hover:bg-brand-600 transition shadow-xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg text-white bg-[#0055a4] hover:bg-[#003d7a] transition shadow-sm cursor-pointer"
           >
             <span>Dispatch Hub</span>
             <svg className="size-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -290,7 +290,7 @@ export default function RecentOrders() {
                         <button
                           type="button"
                           onClick={() => openAssignModal(ord)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl text-white bg-brand-500 hover:bg-brand-600 active:bg-brand-700 transition shadow-xs cursor-pointer"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl text-white bg-[#0055a4] hover:bg-[#003d7a] active:bg-[#003d7a] transition shadow-sm cursor-pointer"
                         >
                           <span>Assign Driver</span>
                           <svg className="size-3" viewBox="0 0 20 20" fill="currentColor">
@@ -301,7 +301,7 @@ export default function RecentOrders() {
                       ) : (
                         <Link
                           href="/manager/deliveries"
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 dark:text-sky-400 hover:underline"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#0055a4] dark:text-sky-400 hover:underline"
                         >
                           <span>Track Van</span>
                           <svg className="size-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -326,7 +326,7 @@ export default function RecentOrders() {
       >
         {activeOrder && (
           <form onSubmit={handleAssignDriver} className="space-y-4">
-            <div className="p-3.5 rounded-2xl bg-gray-50 dark:bg-gray-800/60 border border-gray-100 dark:border-gray-700/60 text-xs space-y-1.5">
+            <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-gray-800/60 border border-gray-100 dark:border-gray-700/60 text-xs space-y-1.5">
               <div className="flex justify-between text-gray-500 dark:text-gray-400">
                 <span>Customer:</span>
                 <span className="font-semibold text-gray-900 dark:text-white">{activeOrder.customerName}</span>
@@ -341,7 +341,7 @@ export default function RecentOrders() {
               </div>
               <div className="flex justify-between text-gray-500 dark:text-gray-400">
                 <span>Time Slot:</span>
-                <span className="font-semibold text-brand-600 dark:text-sky-400">{activeOrder.deliverySlot}</span>
+                <span className="font-semibold text-[#0055a4] dark:text-sky-400">{activeOrder.deliverySlot}</span>
               </div>
             </div>
 
@@ -352,7 +352,7 @@ export default function RecentOrders() {
               <select
                 value={selectedDriverId}
                 onChange={(e) => setSelectedDriverId(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-xs sm:text-sm font-medium text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-brand-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-xs sm:text-sm font-medium text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#0055a4]"
                 required
               >
                 {drivers.map((d) => (
@@ -372,7 +372,7 @@ export default function RecentOrders() {
                 onChange={(e) => setDispatchNotes(e.target.value)}
                 rows={2}
                 placeholder="e.g. Call gate phone upon arrival, customer exchanging 2 empty bottles."
-                className="w-full px-3.5 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-xs text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-brand-500"
+                className="w-full px-3.5 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-xs text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#0055a4]"
               />
             </div>
 
@@ -387,7 +387,7 @@ export default function RecentOrders() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-5 py-2 text-xs font-bold rounded-xl text-white bg-brand-500 hover:bg-brand-600 active:bg-brand-700 transition shadow-xs cursor-pointer disabled:opacity-50"
+                className="px-5 py-2 text-xs font-bold rounded-xl text-white bg-[#0055a4] hover:bg-[#003d7a] active:bg-[#003d7a] transition shadow-sm cursor-pointer disabled:opacity-50"
               >
                 {isSubmitting ? "Assigning..." : "Confirm Driver Assignment"}
               </button>

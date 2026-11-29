@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import AppLayout from "@/components/layout/AppLayout";
+import StatCard from "@/components/common/StatCard";
 import { useToast } from "@/context/ToastContext";
 import type { NotificationItem } from "@/components/header/NotificationDropdown";
 
@@ -135,7 +136,7 @@ export default function NotificationsPage() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-gray-100 dark:border-gray-800/80">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-gray-900 dark:text-white">
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
               Notification Center
             </h1>
             <p className="mt-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
@@ -148,7 +149,7 @@ export default function NotificationsPage() {
               <button
                 type="button"
                 onClick={handleMarkAllRead}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 transition shadow-xs cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 transition shadow-sm cursor-pointer"
               >
                 <svg className="size-3.5" viewBox="0 0 20 20" fill="currentColor">
                   <path
@@ -179,76 +180,66 @@ export default function NotificationsPage() {
         </div>
 
         {/* 4 KPI Metric Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-xs">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">Total Alerts</span>
-              <div className="size-8 rounded-xl bg-blue-50 dark:bg-brand-950 text-brand-600 dark:text-sky-400 flex items-center justify-center">
-                <svg className="size-4" viewBox="0 0 20 20" fill="currentColor">
-                  <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z" />
-                </svg>
-              </div>
-            </div>
-            <div className="mt-2 text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">
-              {totalCount}
-            </div>
-            <p className="mt-1 text-[11px] text-gray-400">Received notifications</p>
-          </div>
-
-          <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-xs">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">Unread</span>
-              <div className="size-8 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-                <svg className="size-4" viewBox="0 0 20 20" fill="currentColor">
-                  <path
-                    fillRule="evenodd"
-                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </div>
-            </div>
-            <div className="mt-2 text-2xl sm:text-3xl font-black text-amber-600 dark:text-amber-400">
-              {unreadCount}
-            </div>
-            <p className="mt-1 text-[11px] text-gray-400">Awaiting your review</p>
-          </div>
-
-          <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-xs">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">Orders & Deliveries</span>
-              <div className="size-8 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-                <svg className="size-4" viewBox="0 0 20 20" fill="currentColor">
-                  <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
-                  <path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7h-2v4h4v-2a2 2 0 00-2-2z" />
-                </svg>
-              </div>
-            </div>
-            <div className="mt-2 text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">
-              {operationalCount}
-            </div>
-            <p className="mt-1 text-[11px] text-gray-400">Fulfillment events</p>
-          </div>
-
-          <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-xs">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">SMS Dispatches</span>
-              <div className="size-8 rounded-xl bg-purple-50 dark:bg-purple-950 text-purple-600 dark:text-purple-400 flex items-center justify-center">
-                <svg className="size-4" viewBox="0 0 20 20" fill="currentColor">
-                  <path d="M2 5a2 2 0 012-2h7a2 2 0 012 2v4a2 2 0 01-2 2H9l-3 3v-3H4a2 2 0 01-2-2V5z" />
-                  <path d="M15 7v2a4 4 0 01-4 4H9.828l-1.766 1.767c.28.149.599.233.938.233h2l3 3v-3h2a2 2 0 002-2V9a2 2 0 00-2-2h-1z" />
-                </svg>
-              </div>
-            </div>
-            <div className="mt-2 text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">
-              {totalSmsCount}
-            </div>
-            <p className="mt-1 text-[11px] text-gray-400">Text message audit records</p>
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <StatCard
+            title="Total Alerts"
+            value={totalCount}
+            subtitle="Received notifications"
+            c1="#4299e1"
+            c2="#2b6cb0"
+            icon={
+              <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z" />
+              </svg>
+            }
+          />
+          <StatCard
+            title="Unread"
+            value={unreadCount}
+            subtitle="Awaiting your review"
+            c1="#ed8936"
+            c2="#c05621"
+            valueClassName="text-amber-600 dark:text-amber-400"
+            icon={
+              <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                <path
+                  fillRule="evenodd"
+                  d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z"
+                  clipRule="evenodd"
+                />
+              </svg>
+            }
+          />
+          <StatCard
+            title="Orders & Deliveries"
+            value={operationalCount}
+            subtitle="Fulfillment events"
+            c1="#48bb78"
+            c2="#2f855a"
+            icon={
+              <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
+                <path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7h-2v4h4v-2a2 2 0 00-2-2z" />
+              </svg>
+            }
+          />
+          <StatCard
+            title="SMS Dispatches"
+            value={totalSmsCount}
+            subtitle="Text message audit records"
+            c1="#9f7aea"
+            c2="#6b46c1"
+            icon={
+              <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M2 5a2 2 0 012-2h7a2 2 0 012 2v4a2 2 0 01-2 2H9l-3 3v-3H4a2 2 0 01-2-2V5z" />
+                <path d="M15 7v2a4 4 0 01-4 4H9.828l-1.766 1.767c.28.149.599.233.938.233h2l3 3v-3h2a2 2 0 002-2V9a2 2 0 00-2-2h-1z" />
+              </svg>
+            }
+          />
         </div>
 
         {/* Filter Bar & Search */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800">
           <div className="flex items-center gap-1.5 overflow-x-auto text-xs pb-1 sm:pb-0">
             <button
               type="button"
@@ -325,7 +316,7 @@ export default function NotificationsPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search alerts..."
-                className="w-full px-3 py-1.5 pl-8 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950 text-xs text-gray-900 dark:text-white placeholder:text-gray-400 focus:outline-hidden focus:ring-1 focus:ring-brand-500"
+                className="w-full px-3 py-1.5 pl-8 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950 text-xs text-gray-900 dark:text-white placeholder:text-gray-400 focus:outline-hidden focus:ring-1 focus:ring-[#0055a4]"
               />
               <svg
                 className="size-3.5 absolute left-2.5 top-2.5 text-gray-400"
@@ -345,7 +336,7 @@ export default function NotificationsPage() {
         {/* Content Body: Notifications List OR SMS Delivery Logs */}
         {activeTab === "SMS_LOGS" ? (
           /* SMS Audit Logs View */
-          <div className="rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-xs overflow-hidden">
+          <div className="rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm overflow-hidden">
             <div className="p-4 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold text-gray-900 dark:text-white">
@@ -401,7 +392,7 @@ export default function NotificationsPage() {
           </div>
         ) : (
           /* Notifications List View */
-          <div className="rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-xs overflow-hidden">
+          <div className="rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm overflow-hidden">
             {isLoading ? (
               <div className="p-12 text-center text-xs text-gray-500">
                 Loading notifications...
@@ -430,15 +421,15 @@ export default function NotificationsPage() {
                   <div
                     key={notif.id}
                     className={`p-4 sm:p-5 flex items-start gap-4 hover:bg-gray-50/70 dark:hover:bg-gray-800/40 transition group ${
-                      !notif.isRead ? "bg-brand-50/20 dark:bg-brand-950/20" : ""
+                      !notif.isRead ? "bg-blue-50/20 dark:bg-blue-950/20" : ""
                     }`}
                   >
                     {/* Unread dot / Type Icon */}
                     <div className="relative shrink-0 mt-0.5">
                       <div
-                        className={`size-10 rounded-2xl flex items-center justify-center ${
+                        className={`size-10 rounded-xl flex items-center justify-center ${
                           notif.type === "ORDER"
-                            ? "bg-brand-100 text-brand-600 dark:bg-brand-950 dark:text-sky-300"
+                            ? "bg-blue-100 text-[#0055a4] dark:bg-blue-950 dark:text-sky-300"
                             : notif.type === "DELIVERY"
                             ? "bg-emerald-100 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-300"
                             : notif.type === "REWARD"
@@ -495,7 +486,7 @@ export default function NotificationsPage() {
                         )}
                       </div>
                       {!notif.isRead && (
-                        <span className="absolute -top-0.5 -right-0.5 size-3 rounded-full bg-brand-500 ring-2 ring-white dark:ring-gray-900" />
+                        <span className="absolute -top-0.5 -right-0.5 size-3 rounded-full bg-[#0055a4] ring-2 ring-white dark:ring-gray-900" />
                       )}
                     </div>
 
@@ -507,7 +498,7 @@ export default function NotificationsPage() {
                             {notif.title}
                           </h4>
                           {!notif.isRead && (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-50 text-brand-700 dark:bg-brand-950/70 dark:text-sky-300">
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-[#003d7a] dark:bg-blue-950/70 dark:text-sky-300">
                               New
                             </span>
                           )}
@@ -532,7 +523,7 @@ export default function NotificationsPage() {
                           <Link
                             href={notif.linkUrl}
                             onClick={() => handleToggleRead(notif.id, notif.isRead)}
-                            className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-600 dark:text-sky-400 hover:text-brand-800 dark:hover:text-sky-300 transition"
+                            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0055a4] dark:text-sky-400 hover:text-blue-800 dark:hover:text-sky-300 transition"
                           >
                             <span>Open Record</span>
                             <svg className="size-3.5" viewBox="0 0 20 20" fill="currentColor">

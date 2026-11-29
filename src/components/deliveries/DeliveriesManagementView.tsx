@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { motion } from "framer-motion";
 import AppLayout from "@/components/layout/AppLayout";
+import StatCard from "@/components/common/StatCard";
 import Badge from "@/components/ui/Badge";
 import Modal from "@/components/ui/Modal";
 import { SkeletonMetrics, SkeletonTable } from "@/components/ui/skeleton";
@@ -184,14 +185,9 @@ export default function DeliveriesManagementView({
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-gray-100 dark:border-gray-800/80">
           <div>
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-gray-900 dark:text-white">
-                Delivery Dispatch &amp; Queue
-              </h1>
-              <Badge color="info" size="sm">
-                Operations
-              </Badge>
-            </div>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+              Delivery Dispatch &amp; Queue
+            </h1>
             <p className="mt-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
               Assign delivery orders to drivers, track bottle returns, and monitor delivery routes across Ghana.
             </p>
@@ -202,72 +198,60 @@ export default function DeliveriesManagementView({
         {loading ? (
           <SkeletonMetrics count={4} />
         ) : (
-          <motion.div
-            variants={staggerContainer}
-            initial="initial"
-            animate="animate"
-            className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
-          >
-            <motion.div
-              variants={fadeInUp}
-              whileHover={cardHoverMotion.whileHover}
-              transition={cardHoverMotion.transition}
-              className="p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs"
-            >
-              <span className="text-xs text-amber-600 dark:text-amber-400 font-medium block">
-                Unassigned Orders
-              </span>
-              <div className="mt-1 text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">
-                {pendingCount} Orders
-              </div>
-              <span className="text-[11px] text-gray-400 mt-1 block">Awaiting driver assignment</span>
-            </motion.div>
-
-            <motion.div
-              variants={fadeInUp}
-              whileHover={cardHoverMotion.whileHover}
-              transition={cardHoverMotion.transition}
-              className="p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs"
-            >
-              <span className="text-xs text-brand-600 dark:text-sky-400 font-medium block">
-                Assigned to Vans
-              </span>
-              <div className="mt-1 text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">
-                {assignedCount} Orders
-              </div>
-              <span className="text-[11px] text-gray-400 mt-1 block">Queued for run</span>
-            </motion.div>
-
-            <motion.div
-              variants={fadeInUp}
-              whileHover={cardHoverMotion.whileHover}
-              transition={cardHoverMotion.transition}
-              className="p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs"
-            >
-              <span className="text-xs text-sky-600 dark:text-sky-400 font-medium block">
-                En Route (Live)
-              </span>
-              <div className="mt-1 text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">
-                {enRouteCount} Vans
-              </div>
-              <span className="text-[11px] text-gray-400 mt-1 block">On doorstep delivery</span>
-            </motion.div>
-
-            <motion.div
-              variants={fadeInUp}
-              whileHover={cardHoverMotion.whileHover}
-              transition={cardHoverMotion.transition}
-              className="p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs"
-            >
-              <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium block">
-                Delivered Today
-              </span>
-              <div className="mt-1 text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400">
-                {deliveredCount} Stops
-              </div>
-              <span className="text-[11px] text-gray-400 mt-1 block">Bottles exchanged</span>
-            </motion.div>
-          </motion.div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <StatCard
+              title="Unassigned Orders"
+              value={`${pendingCount} Orders`}
+              subtitle="Awaiting driver assignment"
+              c1="#ed8936"
+              c2="#c05621"
+              valueClassName="text-amber-600 dark:text-amber-400"
+              icon={
+                <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
+                </svg>
+              }
+            />
+            <StatCard
+              title="Assigned to Vans"
+              value={`${assignedCount} Orders`}
+              subtitle="Queued for run"
+              c1="#4299e1"
+              c2="#2b6cb0"
+              icon={
+                <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                  <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
+                  <path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clipRule="evenodd" />
+                </svg>
+              }
+            />
+            <StatCard
+              title="En Route (Live)"
+              value={`${enRouteCount} Vans`}
+              subtitle="On doorstep delivery"
+              c1="#9f7aea"
+              c2="#6b46c1"
+              icon={
+                <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                  <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
+                  <path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7a1 1 0 00-1 1v6.05A2.5 2.5 0 0115.95 16H17a1 1 0 001-1v-5a1 1 0 00-.293-.707l-2-2A1 1 0 0015 7h-1z" />
+                </svg>
+              }
+            />
+            <StatCard
+              title="Delivered Today"
+              value={`${deliveredCount} Stops`}
+              subtitle="Bottles exchanged"
+              c1="#48bb78"
+              c2="#2f855a"
+              valueClassName="text-emerald-600 dark:text-emerald-400"
+              icon={
+                <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+              }
+            />
+          </div>
         )}
 
         {/* Filter & Search Bar */}
@@ -278,7 +262,7 @@ export default function DeliveriesManagementView({
               placeholder="Search by order number (FNW-...), customer, location, or driver..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full h-11 pl-10 pr-3.5 text-xs sm:text-sm rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-950 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 transition shadow-2xs"
+              className="w-full h-11 pl-10 pr-3.5 text-xs sm:text-sm rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-950 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition shadow-sm"
             />
             <svg
               className="size-4 text-gray-400 absolute left-3.5 top-3.5 pointer-events-none"
@@ -300,7 +284,7 @@ export default function DeliveriesManagementView({
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               aria-label="Filter by delivery status"
-              className="w-full h-11 px-3.5 text-xs sm:text-sm rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-950 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 transition cursor-pointer shadow-2xs"
+              className="w-full h-11 px-3.5 text-xs sm:text-sm rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-950 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition cursor-pointer shadow-sm"
             >
               <option value="ALL">All Statuses ({stops.length})</option>
               <option value="PENDING">Awaiting Driver ({pendingCount})</option>
@@ -319,7 +303,7 @@ export default function DeliveriesManagementView({
             variants={fadeInUp}
             initial="initial"
             animate="animate"
-            className="rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs overflow-hidden"
+            className="rounded-xl border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-sm overflow-hidden"
           >
             {filteredStops.length === 0 ? (
               <div className="p-8 text-center text-xs text-gray-400">
@@ -399,7 +383,7 @@ export default function DeliveriesManagementView({
                           <button
                             type="button"
                             onClick={() => openAssignModal(stop)}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-brand-500 hover:bg-brand-600 transition shadow-xs cursor-pointer"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-[#0055a4] hover:bg-[#003d7a] transition shadow-sm cursor-pointer"
                           >
                             <span>{stop.driverId ? "Reassign" : "Assign Driver"}</span>
                           </button>
@@ -444,7 +428,7 @@ export default function DeliveriesManagementView({
                       key={drv.id}
                       className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition ${
                         selectedDriverId === drv.id
-                          ? "border-brand-500 bg-brand-50/20 dark:bg-brand-950/20 ring-1 ring-brand-500/30"
+                          ? "border-[#0055a4] bg-blue-50/20 dark:bg-blue-950/20 ring-1 ring-[#0055a4]/30"
                           : "border-gray-200 dark:border-gray-800"
                       }`}
                     >
@@ -455,7 +439,7 @@ export default function DeliveriesManagementView({
                           value={drv.id}
                           checked={selectedDriverId === drv.id}
                           onChange={(e) => setSelectedDriverId(e.target.value)}
-                          className="text-brand-500"
+                          className="text-[#0055a4]"
                         />
                         <div>
                           <div className="text-xs font-bold text-gray-900 dark:text-white">
@@ -486,7 +470,7 @@ export default function DeliveriesManagementView({
                   placeholder="e.g. Call before arrival, gate code..."
                   value={dispatchNotes}
                   onChange={(e) => setDispatchNotes(e.target.value)}
-                  className="w-full h-9.5 px-3 text-xs rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500"
+                  className="w-full h-9.5 px-3 text-xs rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4]"
                 />
               </div>
 
@@ -501,7 +485,7 @@ export default function DeliveriesManagementView({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-4 py-2 text-xs font-semibold rounded-lg text-white bg-brand-500 hover:bg-brand-600 transition shadow-theme-xs disabled:opacity-50 cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold rounded-lg text-white bg-[#0055a4] hover:bg-[#003d7a] transition shadow-sm disabled:opacity-50 cursor-pointer"
                 >
                   {isSubmitting ? "Dispatching..." : "Confirm Assignment"}
                 </button>

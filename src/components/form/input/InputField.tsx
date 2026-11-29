@@ -25,7 +25,7 @@ const Input: FC<InputProps> = ({
   endIcon,
   ...props
 }) => {
-  let inputClasses = `h-10.5 w-full rounded-2xl border appearance-none text-xs sm:text-sm shadow-2xs placeholder:text-gray-400 focus:outline-hidden focus:ring-2 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-gray-500 transition-all ${
+  let inputClasses = `h-10.5 w-full rounded-xl border appearance-none text-xs sm:text-sm shadow-sm placeholder:text-gray-400 focus:outline-hidden focus:ring-2 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-gray-500 transition-all ${
     startIcon ? "pl-10" : "px-3.5"
   } ${endIcon ? "pr-10" : "px-3.5"} ${className}`;
 
@@ -36,7 +36,7 @@ const Input: FC<InputProps> = ({
   } else if (success) {
     inputClasses += ` border-success-500 focus:border-success-500 focus:ring-success-500/20 text-success-900 dark:text-success-400`;
   } else {
-    inputClasses += ` bg-white dark:bg-gray-900 text-gray-800 border-gray-300 dark:border-gray-700 focus:border-brand-500 focus:ring-brand-500/20 dark:focus:border-brand-400`;
+    inputClasses += ` bg-white dark:bg-gray-900 text-gray-800 border-gray-300 dark:border-gray-700 focus:border-[#0055a4] focus:ring-[#0055a4]/20 dark:focus:border-blue-500`;
   }
 
   return (

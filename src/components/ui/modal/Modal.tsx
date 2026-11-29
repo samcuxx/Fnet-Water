@@ -45,7 +45,7 @@ export const Modal: React.FC<ModalProps> = ({
 
   const contentClasses = isFullscreen
     ? "w-full h-full rounded-none"
-    : "relative w-full max-w-lg rounded-[28px] bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-2xl";
+    : "relative w-full max-w-lg rounded-xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-2xl";
 
   return (
     <AnimatePresence>

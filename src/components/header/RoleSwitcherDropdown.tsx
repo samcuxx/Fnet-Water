@@ -143,7 +143,7 @@ export default function RoleSwitcherDropdown() {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-64 rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-2 shadow-xl z-50">
+        <div className="absolute right-0 mt-2 w-64 rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-2 shadow-xl z-50">
           <div className="px-2.5 py-1.5 mb-1 border-b border-gray-100 dark:border-gray-800">
             <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
               Switch Test Role / Portal
@@ -163,7 +163,7 @@ export default function RoleSwitcherDropdown() {
                   disabled={switchingTo !== null}
                   className={`w-full flex items-center justify-between p-2 rounded-xl text-left transition cursor-pointer text-xs ${
                     isSelected
-                      ? "bg-brand-50/70 dark:bg-brand-950/40 text-brand-700 dark:text-sky-300 font-bold"
+                      ? "bg-blue-50/70 dark:bg-blue-950/40 text-[#003d7a] dark:text-sky-300 font-bold"
                       : "hover:bg-gray-50 dark:hover:bg-gray-800/60 text-gray-700 dark:text-gray-300 font-medium"
                   }`}
                 >
@@ -171,7 +171,7 @@ export default function RoleSwitcherDropdown() {
                     <div className="flex items-center gap-1.5">
                       <span>{r.title}</span>
                       {isSelected && (
-                        <span className="size-1.5 rounded-full bg-brand-500" />
+                        <span className="size-1.5 rounded-full bg-[#0055a4]" />
                       )}
                     </div>
                     <span className="text-[10px] text-gray-400 dark:text-gray-500">

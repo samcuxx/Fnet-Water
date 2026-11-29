@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import AppLayout from "@/components/layout/AppLayout";
+import StatCard from "@/components/common/StatCard";
 import Badge from "@/components/ui/Badge";
 import Modal from "@/components/ui/Modal";
 import { SkeletonFeed } from "@/components/ui/skeleton";
@@ -163,9 +164,9 @@ export default function DriverDashboardPage() {
         )}
 
         {/* Mobile Header: Driver Profile & Vehicle info with Van Visual */}
-        <div className="bg-white dark:bg-gray-900/70 p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 shadow-xs flex items-center justify-between gap-3">
+        <div className="bg-white dark:bg-gray-900/70 p-5 rounded-xl border border-gray-100 dark:border-gray-800/80 shadow-sm flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="relative size-12 rounded-2xl overflow-hidden bg-sky-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-800 shrink-0">
+            <div className="relative size-12 rounded-xl overflow-hidden bg-sky-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-800 shrink-0">
               <Image
                 src="/images/logistics/delivery-van.jpg"
                 alt="Assigned Delivery Van"
@@ -193,34 +194,54 @@ export default function DriverDashboardPage() {
         </div>
 
         {/* 4-Stat Metric Strip */}
-        <div className="grid grid-cols-4 gap-2.5">
-          <div className="p-3.5 rounded-2xl border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs text-center">
-            <span className="text-[10px] text-gray-400 block truncate font-medium">Pending</span>
-            <div className="text-base font-black text-amber-600 dark:text-amber-400">
-              {activeStops.length}
-            </div>
-          </div>
-
-          <div className="p-3.5 rounded-2xl border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs text-center">
-            <span className="text-[10px] text-gray-400 block truncate font-medium">Completed</span>
-            <div className="text-base font-black text-emerald-600 dark:text-emerald-400">
-              {completedStops.length}
-            </div>
-          </div>
-
-          <div className="p-3.5 rounded-2xl border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs text-center">
-            <span className="text-[10px] text-gray-400 block truncate font-medium">Exchanged</span>
-            <div className="text-base font-black text-brand-600 dark:text-sky-400">
-              {totalBottlesSwapped}
-            </div>
-          </div>
-
-          <div className="p-3.5 rounded-2xl border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs text-center">
-            <span className="text-[10px] text-gray-400 block truncate font-medium">Cash to Collect</span>
-            <div className="text-base font-black text-gray-900 dark:text-white truncate">
-              GH₵ {totalCashCollected.toFixed(0)}
-            </div>
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatCard
+            title="Pending Stops"
+            value={activeStops.length}
+            c1="#ed8936"
+            c2="#c05621"
+            valueClassName="text-amber-600 dark:text-amber-400"
+            icon={
+              <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
+              </svg>
+            }
+          />
+          <StatCard
+            title="Completed"
+            value={completedStops.length}
+            c1="#48bb78"
+            c2="#2f855a"
+            valueClassName="text-emerald-600 dark:text-emerald-400"
+            icon={
+              <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+              </svg>
+            }
+          />
+          <StatCard
+            title="Exchanged"
+            value={totalBottlesSwapped}
+            c1="#4299e1"
+            c2="#2b6cb0"
+            valueClassName="text-[#0055a4] dark:text-sky-400"
+            icon={
+              <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+              </svg>
+            }
+          />
+          <StatCard
+            title="Cash to Collect"
+            value={`GH₵ ${totalCashCollected.toFixed(0)}`}
+            c1="#9f7aea"
+            c2="#6b46c1"
+            icon={
+              <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M10.75 2.75a.75.75 0 00-1.5 0v1.087a4.5 4.5 0 00-2.42 1.343.75.75 0 101.06 1.06 3 3 0 012.86-.74v4.54a4.5 4.5 0 00-2.42 1.343.75.75 0 101.06 1.06 3 3 0 011.5-.477v1.134a.75.75 0 001.5 0v-1.087a4.5 4.5 0 002.42-1.343.75.75 0 10-1.06-1.06 3 3 0 01-2.86.74v-4.54a4.5 4.5 0 002.42-1.343.75.75 0 10-1.06-1.06 3 3 0 01-1.5.477V2.75z" />
+              </svg>
+            }
+          />
         </div>
 
         {/* Section Title */}
@@ -237,7 +258,7 @@ export default function DriverDashboardPage() {
         {loading ? (
           <SkeletonFeed count={3} />
         ) : stops.length === 0 ? (
-          <div className="p-8 text-center text-xs text-gray-400 bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800">
+          <div className="p-8 text-center text-xs text-gray-400 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800">
             No delivery stops assigned to your van today.
           </div>
         ) : (
@@ -257,7 +278,7 @@ export default function DriverDashboardPage() {
                   variants={fadeInUp}
                   whileHover={cardHoverMotion.whileHover}
                   transition={cardHoverMotion.transition}
-                  className={`p-5 rounded-[28px] border transition shadow-xs bg-white dark:bg-gray-900/70 space-y-3.5 ${
+                  className={`p-5 rounded-xl border transition shadow-sm bg-white dark:bg-gray-900/70 space-y-3.5 ${
                     isEnRoute
                       ? "border-sky-500 ring-2 ring-sky-500/20"
                       : isDelivered
@@ -298,7 +319,7 @@ export default function DriverDashboardPage() {
                       <span className="font-mono font-semibold px-2 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 text-[11px]">
                         {stop.digitalAddress}
                       </span>
-                      <span className="text-brand-600 dark:text-blue-light-400 font-medium">
+                      <span className="text-[#0055a4] dark:text-blue-light-400 font-medium">
                         {stop.bottlesDelivering} Bottles (19L)
                       </span>
                     </div>
@@ -343,7 +364,7 @@ export default function DriverDashboardPage() {
                         <button
                           type="button"
                           onClick={() => handleStartDelivery(stop)}
-                          className="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-brand-500 hover:bg-brand-600 active:bg-brand-700 transition shadow-theme-xs cursor-pointer"
+                          className="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-[#0055a4] hover:bg-[#003d7a] active:bg-[#003d7a] transition shadow-sm cursor-pointer"
                         >
                           Start Delivery
                         </button>
@@ -351,7 +372,7 @@ export default function DriverDashboardPage() {
                         <button
                           type="button"
                           onClick={() => openExchangeModal(stop)}
-                          className="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 transition shadow-theme-xs cursor-pointer flex items-center justify-center gap-1.5"
+                          className="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 transition shadow-sm cursor-pointer flex items-center justify-center gap-1.5"
                         >
                           Complete Delivery
                         </button>
@@ -381,7 +402,7 @@ export default function DriverDashboardPage() {
                 </div>
                 <div>
                   <strong>Order Total:</strong> GH₵ {activeStop.amount.toFixed(2)}{" "}
-                  <span className="font-semibold text-brand-600 dark:text-blue-light-400">
+                  <span className="font-semibold text-[#0055a4] dark:text-blue-light-400">
                     ({activeStop.paymentMethod === "CASH_ON_DELIVERY" ? "Cash to Collect" : "Pre-paid Mobile Money"})
                   </span>
                 </div>
@@ -405,14 +426,14 @@ export default function DriverDashboardPage() {
                         <path fillRule="evenodd" d="M4 10a.75.75 0 01.75-.75h10.5a.75.75 0 010 1.5H4.75A.75.75 0 014 10z" clipRule="evenodd" />
                       </svg>
                     </button>
-                    <span className="text-base font-bold text-brand-600 dark:text-blue-light-400">
+                    <span className="text-base font-bold text-[#0055a4] dark:text-blue-light-400">
                       {filledDelivered}
                     </span>
                     <button
                       type="button"
                       onClick={() => setFilledDelivered(filledDelivered + 1)}
                       aria-label="Increase bottles delivered"
-                      className="size-8 rounded-lg bg-brand-500 text-white font-bold flex items-center justify-center cursor-pointer hover:bg-brand-600"
+                      className="size-8 rounded-lg bg-[#0055a4] text-white font-bold flex items-center justify-center cursor-pointer hover:bg-[#004488]"
                     >
                       <svg className="size-3.5" viewBox="0 0 20 20" fill="currentColor">
                         <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
@@ -500,7 +521,7 @@ export default function DriverDashboardPage() {
                     step="0.01"
                     value={cashCollected}
                     onChange={(e) => setCashCollected(parseFloat(e.target.value) || 0)}
-                    className="w-full h-9.5 px-3 text-xs font-mono font-bold rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500"
+                    className="w-full h-9.5 px-3 text-xs font-mono font-bold rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4]"
                   />
                 </div>
               )}
@@ -515,7 +536,7 @@ export default function DriverDashboardPage() {
                   placeholder="e.g. Left with reception, handed to customer..."
                   value={customerNotes}
                   onChange={(e) => setCustomerNotes(e.target.value)}
-                  className="w-full h-9.5 px-3 text-xs rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500"
+                  className="w-full h-9.5 px-3 text-xs rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4]"
                 />
               </div>
 
@@ -530,7 +551,7 @@ export default function DriverDashboardPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-4 py-2 text-xs font-semibold rounded-lg text-white bg-emerald-600 hover:bg-emerald-700 transition shadow-theme-xs disabled:opacity-50 cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold rounded-lg text-white bg-emerald-600 hover:bg-emerald-700 transition shadow-sm disabled:opacity-50 cursor-pointer"
                 >
                   {isSubmitting ? "Saving..." : "Confirm Delivery"}
                 </button>

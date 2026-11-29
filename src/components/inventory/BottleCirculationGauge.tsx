@@ -77,7 +77,7 @@ export default function BottleCirculationGauge({
   };
 
   return (
-    <div className="rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 p-5 sm:p-6 shadow-xs flex flex-col justify-between h-full">
+    <div className="rounded-xl border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 p-5 sm:p-6 shadow-sm flex flex-col justify-between h-full">
       <div>
         <div className="flex items-center justify-between">
           <div>
@@ -113,7 +113,7 @@ export default function BottleCirculationGauge({
         </div>
         <div>
           <span className="text-gray-400 block text-[11px]">Total Fleet</span>
-          <span className="font-bold text-brand-600 dark:text-blue-light-400 text-sm">
+          <span className="font-bold text-[#0055a4] dark:text-blue-light-400 text-sm">
             {totalFleet}
           </span>
         </div>

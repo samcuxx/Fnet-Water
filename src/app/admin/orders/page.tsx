@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import AppLayout from "@/components/layout/AppLayout";
+import StatCard from "@/components/common/StatCard";
 import Badge from "@/components/ui/badge/Badge";
 import Input from "@/components/form/input/InputField";
 import Select from "@/components/form/Select";
@@ -76,14 +77,9 @@ export default function AdminOrdersPage() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-gray-100 dark:border-gray-800/80">
           <div>
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-gray-900 dark:text-white">
-                Customer Water Orders
-              </h1>
-              <Badge color="primary" size="sm">
-                Executive
-              </Badge>
-            </div>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+              Customer Water Orders
+            </h1>
             <p className="mt-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
               Overview of all customer refill and dispenser orders across Ghana.
             </p>
@@ -94,60 +90,65 @@ export default function AdminOrdersPage() {
         {isLoading ? (
           <SkeletonMetrics count={4} />
         ) : (
-          <motion.div
-            variants={staggerContainer}
-            initial="hidden"
-            animate="visible"
-            className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
-          >
-            <motion.div
-              variants={fadeInUp}
-              {...cardHoverMotion}
-              className="p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs cursor-pointer"
-            >
-              <span className="text-xs text-gray-500 font-medium block">Total Orders</span>
-              <div className="mt-1 text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">
-                {orders.length}
-              </div>
-              <span className="text-[11px] text-gray-400 mt-1 block">All customer submissions</span>
-            </motion.div>
-
-            <motion.div
-              variants={fadeInUp}
-              {...cardHoverMotion}
-              className="p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs cursor-pointer"
-            >
-              <span className="text-xs text-amber-600 font-medium block">Awaiting Dispatch</span>
-              <div className="mt-1 text-2xl sm:text-3xl font-black text-amber-600">
-                {pendingCount}
-              </div>
-              <span className="text-[11px] text-gray-400 mt-1 block">Ready for driver assignment</span>
-            </motion.div>
-
-            <motion.div
-              variants={fadeInUp}
-              {...cardHoverMotion}
-              className="p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs cursor-pointer"
-            >
-              <span className="text-xs text-brand-600 font-medium block">In Transit</span>
-              <div className="mt-1 text-2xl sm:text-3xl font-black text-brand-600 dark:text-sky-400">
-                {inTransitCount}
-              </div>
-              <span className="text-[11px] text-gray-400 mt-1 block">En route to customers</span>
-            </motion.div>
-
-            <motion.div
-              variants={fadeInUp}
-              {...cardHoverMotion}
-              className="p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs cursor-pointer"
-            >
-              <span className="text-xs text-emerald-600 font-medium block">Completed</span>
-              <div className="mt-1 text-2xl sm:text-3xl font-black text-emerald-600">
-                {deliveredCount}
-              </div>
-              <span className="text-[11px] text-gray-400 mt-1 block">Delivered and fulfilled</span>
-            </motion.div>
-          </motion.div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <StatCard
+              title="Total Orders"
+              value={orders.length}
+              subtitle="All customer submissions"
+              c1="#4299e1"
+              c2="#2b6cb0"
+              onClick={() => setStatusFilter("ALL")}
+              icon={
+                <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                  <path d="M4 3a2 2 0 100 4h12a2 2 0 100-4H4z" />
+                  <path fillRule="evenodd" d="M3 8h14v7a2 2 0 01-2 2H5a2 2 0 01-2-2V8zm5 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z" clipRule="evenodd" />
+                </svg>
+              }
+            />
+            <StatCard
+              title="Awaiting Dispatch"
+              value={pendingCount}
+              subtitle="Ready for driver assignment"
+              c1="#ed8936"
+              c2="#c05621"
+              valueClassName="text-amber-600 dark:text-amber-400"
+              onClick={() => setStatusFilter("PENDING")}
+              icon={
+                <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
+                </svg>
+              }
+            />
+            <StatCard
+              title="In Transit"
+              value={inTransitCount}
+              subtitle="En route to customers"
+              c1="#9f7aea"
+              c2="#6b46c1"
+              valueClassName="text-[#0055a4] dark:text-sky-400"
+              onClick={() => setStatusFilter("OUT_FOR_DELIVERY")}
+              icon={
+                <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                  <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
+                  <path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7a1 1 0 00-1 1v6.05A2.5 2.5 0 0115.95 16H17a1 1 0 001-1v-5a1 1 0 00-.293-.707l-2-2A1 1 0 0015 7h-1z" />
+                </svg>
+              }
+            />
+            <StatCard
+              title="Completed"
+              value={deliveredCount}
+              subtitle="Delivered and fulfilled"
+              c1="#48bb78"
+              c2="#2f855a"
+              valueClassName="text-emerald-600 dark:text-emerald-400"
+              onClick={() => setStatusFilter("DELIVERED")}
+              icon={
+                <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+              }
+            />
+          </div>
         )}
 
         {/* Search & Filter Bar */}
@@ -186,7 +187,7 @@ export default function AdminOrdersPage() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
-            className="overflow-hidden rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs"
+            className="overflow-hidden rounded-xl border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-sm"
           >
             <table className="w-full text-left text-xs">
               <thead>
@@ -231,7 +232,7 @@ export default function AdminOrdersPage() {
                       <button
                         type="button"
                         onClick={() => setSelectedOrder(ord)}
-                        className="px-3 py-1.5 text-xs font-semibold rounded-2xl text-brand-600 dark:text-sky-400 hover:bg-brand-50 dark:hover:bg-brand-950/40 transition cursor-pointer"
+                        className="px-3 py-1.5 text-xs font-semibold rounded-xl text-[#0055a4] dark:text-sky-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition cursor-pointer"
                       >
                         View Details
                       </button>
@@ -273,7 +274,7 @@ export default function AdminOrdersPage() {
                 {selectedOrder.assignedDriverName && (
                   <div className="flex justify-between">
                     <span className="text-gray-500">Assigned Driver:</span>
-                    <span className="font-bold text-brand-600 dark:text-blue-light-400">
+                    <span className="font-bold text-[#0055a4] dark:text-blue-light-400">
                       {selectedOrder.assignedDriverName}
                     </span>
                   </div>
@@ -349,7 +350,7 @@ export default function AdminOrdersPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedOrder(null)}
-                  className="px-4 py-1.5 text-xs font-semibold rounded-lg text-white bg-brand-500 hover:bg-brand-600 transition shadow-theme-xs cursor-pointer"
+                  className="px-4 py-1.5 text-xs font-semibold rounded-lg text-white bg-[#0055a4] hover:bg-[#003d7a] transition shadow-sm cursor-pointer"
                 >
                   Close
                 </button>

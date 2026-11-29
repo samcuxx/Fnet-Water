@@ -78,7 +78,7 @@ export default function DispenserPayoffGauge({
   };
 
   return (
-    <div className="rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 p-5 sm:p-6 shadow-xs flex flex-col justify-between h-full">
+    <div className="rounded-xl border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 p-5 sm:p-6 shadow-sm flex flex-col justify-between h-full">
       <div>
         <div className="flex items-center justify-between">
           <div>
@@ -96,7 +96,7 @@ export default function DispenserPayoffGauge({
               Customer Owned
             </span>
           ) : (
-            <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-sky-50 text-brand-700 dark:bg-brand-950/40 dark:text-sky-400 border border-sky-200 dark:border-brand-800">
+            <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-sky-50 text-[#003d7a] dark:bg-blue-950/40 dark:text-sky-400 border border-sky-200 dark:border-blue-800">
               Active Plan
             </span>
           )}

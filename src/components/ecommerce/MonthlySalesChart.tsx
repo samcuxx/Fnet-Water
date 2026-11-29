@@ -111,7 +111,7 @@ export default function MonthlySalesChart() {
   ];
 
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] sm:p-6 shadow-theme-xs">
+    <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] sm:p-6 shadow-sm">
       <div className="flex items-center justify-between gap-4 mb-4">
         <div>
           <h3 className="text-base sm:text-lg font-bold text-gray-800 dark:text-white">
@@ -125,7 +125,7 @@ export default function MonthlySalesChart() {
         <select
           value={timeframe}
           onChange={(e) => setTimeframe(e.target.value as "2026" | "2025")}
-          className="text-xs h-8 px-2.5 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 focus:outline-hidden focus:border-brand-500"
+          className="text-xs h-8 px-2.5 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 focus:outline-hidden focus:border-[#0055a4]"
         >
           <option value="2026">Year 2026</option>
           <option value="2025">Year 2025</option>

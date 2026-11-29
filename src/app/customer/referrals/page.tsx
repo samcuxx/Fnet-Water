@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import AppLayout from "@/components/layout/AppLayout";
+import StatCard from "@/components/common/StatCard";
 import Badge from "@/components/ui/Badge";
 import ReferralProgressGauge from "@/components/referral/ReferralProgressGauge";
 import type { CustomerReferralStats } from "@/lib/referral-store";
@@ -70,7 +71,7 @@ export default function CustomerReferralsPage() {
     return (
       <AppLayout role="CUSTOMER">
         <div className="flex items-center justify-center min-h-[50vh]">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand-500" />
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#0055a4]" />
         </div>
       </AppLayout>
     );
@@ -123,14 +124,14 @@ export default function CustomerReferralsPage() {
 
           <Link
             href="/customer/order?type=refill"
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-brand-500 hover:bg-brand-600 active:bg-brand-700 transition shadow-theme-xs self-start sm:self-auto cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-[#0055a4] hover:bg-[#003d7a] active:bg-[#003d7a] transition shadow-sm self-start sm:self-auto cursor-pointer"
           >
             <span>Order Refill</span>
           </Link>
         </div>
 
         {/* Hero Share Banner */}
-        <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-brand-600 to-sky-600 text-white shadow-theme-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="p-6 rounded-xl bg-gradient-to-r from-[#0055a4] to-[#003d7a] text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <span className="text-[11px] font-bold uppercase tracking-wider text-sky-200 block">
               Your Personal Referral Code
@@ -156,7 +157,7 @@ export default function CustomerReferralsPage() {
             <button
               type="button"
               onClick={handleCopy}
-              className="px-4 py-2.5 rounded-xl font-bold text-xs bg-white text-brand-700 hover:bg-sky-50 transition shadow-sm whitespace-nowrap cursor-pointer flex items-center justify-center gap-1.5"
+              className="px-4 py-2.5 rounded-xl font-bold text-xs bg-white text-[#003d7a] hover:bg-sky-50 transition shadow-sm whitespace-nowrap cursor-pointer flex items-center justify-center gap-1.5"
             >
               <svg className="size-4" viewBox="0 0 20 20" fill="currentColor">
                 <path d="M8 2a1 1 0 000 2h2a1 1 0 100-2H8z" />
@@ -179,56 +180,59 @@ export default function CustomerReferralsPage() {
         </div>
 
         {/* 4 Metric Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div className="p-4 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-theme-xs">
-            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium block">
-              Friends Invited
-            </span>
-            <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-white">
-              {s.totalInvited}
-            </div>
-            <span className="text-[11px] text-gray-400">Total sign-ups via link</span>
-          </div>
-
-          <div className="p-4 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-theme-xs">
-            <span className="text-xs text-brand-600 dark:text-blue-light-400 font-medium block">
-              Completed First Order
-            </span>
-            <div className="mt-1 text-2xl font-bold text-brand-600 dark:text-blue-light-400">
-              {s.qualifiedCount}
-            </div>
-            <span className="text-[11px] text-gray-400">{s.pendingCount} pending first order</span>
-          </div>
-
-          <div className="p-4 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-theme-xs">
-            <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium block">
-              Free Bottles Earned
-            </span>
-            <div className="mt-1 text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-              {s.freeBottlesEarned}
-            </div>
-            <span className="text-[11px] text-gray-400">From 5:1 reward rules</span>
-          </div>
-
-          <div className="p-4 rounded-2xl border border-emerald-200 dark:border-emerald-800/80 bg-emerald-50/40 dark:bg-emerald-950/20 shadow-theme-xs flex flex-col justify-between">
-            <div>
-              <span className="text-xs text-emerald-800 dark:text-emerald-300 font-bold block">
-                Available to Spend
-              </span>
-              <div className="mt-1 text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
-                {s.freeBottleBalance} {s.freeBottleBalance === 1 ? "Bottle" : "Bottles"}
-              </div>
-            </div>
-
-            {s.freeBottleBalance > 0 && (
-              <Link
-                href="/customer/order"
-                className="mt-2 text-center py-1.5 px-3 rounded-lg text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition"
-              >
-                Use Free Bottle
-              </Link>
-            )}
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <StatCard
+            title="Friends Invited"
+            value={s.totalInvited}
+            subtitle="Total sign-ups via link"
+            c1="#4299e1"
+            c2="#2b6cb0"
+            icon={
+              <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
+              </svg>
+            }
+          />
+          <StatCard
+            title="Completed First Order"
+            value={s.qualifiedCount}
+            subtitle={`${s.pendingCount} pending first order`}
+            c1="#9f7aea"
+            c2="#6b46c1"
+            valueClassName="text-[#0055a4] dark:text-sky-400"
+            icon={
+              <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+              </svg>
+            }
+          />
+          <StatCard
+            title="Free Bottles Earned"
+            value={s.freeBottlesEarned}
+            subtitle="From 5:1 reward rules"
+            c1="#ed8936"
+            c2="#c05621"
+            valueClassName="text-emerald-600 dark:text-emerald-400"
+            icon={
+              <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+              </svg>
+            }
+          />
+          <StatCard
+            title="Available to Spend"
+            value={`${s.freeBottleBalance} ${s.freeBottleBalance === 1 ? "Bottle" : "Bottles"}`}
+            subtitle={s.freeBottleBalance > 0 ? "Click to use free bottle" : "Invite 5 friends for 1"}
+            c1="#48bb78"
+            c2="#2f855a"
+            valueClassName="text-emerald-600 dark:text-emerald-400"
+            href={s.freeBottleBalance > 0 ? "/customer/order" : undefined}
+            icon={
+              <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20 6h-2.18c.11-.31.18-.65.18-1a2.5 2.5 0 0 0-5 0c0 .35.07.69.18 1H11a2.5 2.5 0 0 0-5 0c0 .35.07.69.18 1H4a2 2 0 0 0-2 2v3a1 1 0 0 0 1 1h1v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7h1a1 1 0 0 0 1-1V8a2 2 0 0 0-2-2z" />
+              </svg>
+            }
+          />
         </div>
 
         {/* 7 / 5 Grid Split: How It Works & History vs ApexCharts Gauge */}
@@ -236,14 +240,14 @@ export default function CustomerReferralsPage() {
           {/* Left Column (7 cols): How It Works + Referrals History Table */}
           <div className="col-span-12 lg:col-span-7 space-y-5">
             {/* 3 Step Visual Cards */}
-            <div className="p-5 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-theme-xs space-y-4">
+            <div className="p-5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm space-y-4">
               <h3 className="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider">
                 How to Earn Free Water in 3 Steps
               </h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <div className="p-3 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-800 space-y-1">
-                  <div className="size-6 rounded-lg bg-brand-500 text-white font-bold flex items-center justify-center text-xs">
+                  <div className="size-6 rounded-lg bg-[#0055a4] text-white font-bold flex items-center justify-center text-xs">
                     1
                   </div>
                   <strong className="block text-gray-900 dark:text-white pt-1">Share Your Link</strong>
@@ -251,7 +255,7 @@ export default function CustomerReferralsPage() {
                 </div>
 
                 <div className="p-3 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-800 space-y-1">
-                  <div className="size-6 rounded-lg bg-brand-500 text-white font-bold flex items-center justify-center text-xs">
+                  <div className="size-6 rounded-lg bg-[#0055a4] text-white font-bold flex items-center justify-center text-xs">
                     2
                   </div>
                   <strong className="block text-gray-900 dark:text-white pt-1">They Order Water</strong>
@@ -269,7 +273,7 @@ export default function CustomerReferralsPage() {
             </div>
 
             {/* Referrals History Table */}
-            <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 shadow-theme-xs space-y-4">
+            <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 shadow-sm space-y-4">
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-base font-bold text-gray-900 dark:text-white">

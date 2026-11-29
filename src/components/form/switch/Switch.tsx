@@ -38,7 +38,7 @@ const Switch: React.FC<SwitchProps> = ({
   const switchColors =
     color === "blue"
       ? {
-          background: isChecked ? "bg-brand-500" : "bg-gray-200 dark:bg-gray-700",
+          background: isChecked ? "bg-[#0055a4]" : "bg-gray-200 dark:bg-gray-700",
           knob: isChecked ? "translate-x-5 bg-white" : "translate-x-0 bg-white",
         }
       : {
@@ -61,7 +61,7 @@ const Switch: React.FC<SwitchProps> = ({
           }`}
         />
         <div
-          className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full shadow-theme-xs duration-200 ease-in-out transform ${switchColors.knob}`}
+          className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full shadow-sm duration-200 ease-in-out transform ${switchColors.knob}`}
         />
       </div>
       {label && <span>{label}</span>}

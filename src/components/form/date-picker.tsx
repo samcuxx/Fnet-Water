@@ -56,7 +56,7 @@ export default function DatePicker({
           ref={inputRef}
           id={id}
           placeholder={placeholder}
-          className="h-10 w-full rounded-lg border appearance-none px-3.5 pr-10 text-xs sm:text-sm shadow-theme-xs placeholder:text-gray-400 focus:outline-hidden focus:ring-2 bg-white dark:bg-gray-900 text-gray-800 dark:text-white border-gray-300 dark:border-gray-700 focus:border-brand-500 focus:ring-brand-500/20 transition-colors"
+          className="h-10 w-full rounded-lg border appearance-none px-3.5 pr-10 text-xs sm:text-sm shadow-sm placeholder:text-gray-400 focus:outline-hidden focus:ring-2 bg-white dark:bg-gray-900 text-gray-800 dark:text-white border-gray-300 dark:border-gray-700 focus:border-[#0055a4] focus:ring-[#0055a4]/20 transition-colors"
         />
 
         <span className="absolute text-gray-400 right-3 top-1/2 -translate-y-1/2 pointer-events-none size-4 inline-flex items-center">

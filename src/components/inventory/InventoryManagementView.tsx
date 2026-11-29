@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import AppLayout from "@/components/layout/AppLayout";
+import StatCard from "@/components/common/StatCard";
 import Badge from "@/components/ui/badge/Badge";
 import Alert from "@/components/ui/alert/Alert";
 import { Modal } from "@/components/ui/Modal";
@@ -234,14 +235,9 @@ export default function InventoryManagementView({
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-gray-100 dark:border-gray-800/80">
           <div>
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-gray-900 dark:text-white">
-                Inventory &amp; Stock Tracking
-              </h1>
-              <Badge color="info" size="sm">
-                Operations
-              </Badge>
-            </div>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+              Inventory &amp; Stock Tracking
+            </h1>
             <p className="mt-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
               Track warehouse bottles, dispenser assets, circulation rates, and stock audits across Ghana.
             </p>
@@ -254,7 +250,7 @@ export default function InventoryManagementView({
                 setFormError("");
                 setIsAdjustModalOpen(true);
               }}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-white bg-brand-500 hover:bg-brand-600 active:bg-brand-700 transition shadow-xs cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#0055a4] hover:bg-[#003d7a] active:bg-[#003d7a] transition shadow-sm cursor-pointer"
             >
               <svg className="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -268,98 +264,57 @@ export default function InventoryManagementView({
         {isLoading ? (
           <SkeletonMetrics count={4} />
         ) : (
-          <motion.div
-            variants={staggerContainer}
-            initial="initial"
-            animate="animate"
-            className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
-          >
-            {/* Card 1: Filled Warehouse Bottles */}
-            <motion.div
-              variants={fadeInUp}
-              whileHover={cardHoverMotion.whileHover}
-              transition={cardHoverMotion.transition}
-              className="p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-brand-600 dark:text-sky-400 font-medium block">
-                  Filled in Warehouse
-                </span>
-                {(bottles?.filledWarehouse || 0) < 150 ? (
-                  <Badge color="warning" size="sm">Low Stock</Badge>
-                ) : (
-                  <Badge color="success" size="sm">Ready</Badge>
-                )}
-              </div>
-              <div className="mt-2 text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">
-                {bottles?.filledWarehouse ?? 520}
-              </div>
-              <span className="text-[11px] text-gray-400 mt-1 block">18.9L bottles ready for delivery</span>
-            </motion.div>
-
-            {/* Card 2: Empty Warehouse Bottles */}
-            <motion.div
-              variants={fadeInUp}
-              whileHover={cardHoverMotion.whileHover}
-              transition={cardHoverMotion.transition}
-              className="p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-cyan-600 dark:text-cyan-400 font-medium block">
-                  Empties in Warehouse
-                </span>
-                <Badge color="info" size="sm">Awaiting Wash</Badge>
-              </div>
-              <div className="mt-2 text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">
-                {bottles?.emptyWarehouse ?? 280}
-              </div>
-              <span className="text-[11px] text-gray-400 mt-1 block">Awaiting sanitation &amp; refill</span>
-            </motion.div>
-
-            {/* Card 3: Bottles with Customers */}
-            <motion.div
-              variants={fadeInUp}
-              whileHover={cardHoverMotion.whileHover}
-              transition={cardHoverMotion.transition}
-              className="p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium block">
-                  With Customers
-                </span>
-                <Badge color="success" size="sm">In Field</Badge>
-              </div>
-              <div className="mt-2 text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">
-                {bottles?.withCustomers ?? 1200}
-              </div>
-              <span className="text-[11px] text-gray-400 mt-1 block">Circulating with customers</span>
-            </motion.div>
-
-            {/* Card 4: Available Dispensers */}
-            <motion.div
-              variants={fadeInUp}
-              whileHover={cardHoverMotion.whileHover}
-              transition={cardHoverMotion.transition}
-              className="p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-purple-600 dark:text-purple-400 font-medium block">
-                  Available Dispensers
-                </span>
-                {availableDispensersCount < 5 ? (
-                  <Badge color="warning" size="sm">Restock Soon</Badge>
-                ) : (
-                  <Badge color="info" size="sm">Warehouse</Badge>
-                )}
-              </div>
-              <div className="mt-2 text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">
-                {availableDispensersCount} Units
-              </div>
-              <span className="text-[11px] text-gray-400 mt-1 block">
-                {onPlanDispensersCount} installed on plans
-              </span>
-            </motion.div>
-          </motion.div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <StatCard
+              title="Filled in Warehouse"
+              value={bottles?.filledWarehouse ?? 520}
+              subtitle="18.9L bottles ready for delivery"
+              c1="#4299e1"
+              c2="#2b6cb0"
+              icon={
+                <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+                </svg>
+              }
+            />
+            <StatCard
+              title="Empties in Warehouse"
+              value={bottles?.emptyWarehouse ?? 280}
+              subtitle="Awaiting sanitation & refill"
+              c1="#38b2ac"
+              c2="#285e61"
+              icon={
+                <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clipRule="evenodd" />
+                </svg>
+              }
+            />
+            <StatCard
+              title="With Customers"
+              value={bottles?.withCustomers ?? 1200}
+              subtitle="Circulating with customers"
+              c1="#48bb78"
+              c2="#2f855a"
+              valueClassName="text-emerald-600 dark:text-emerald-400"
+              icon={
+                <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                  <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
+                </svg>
+              }
+            />
+            <StatCard
+              title="Available Dispensers"
+              value={`${availableDispensersCount} Units`}
+              subtitle={`${onPlanDispensersCount} installed on plans`}
+              c1="#9f7aea"
+              c2="#6b46c1"
+              icon={
+                <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                  <path d="M10 2a4 4 0 00-4 4v1H5a1 1 0 00-.993.883L4 8v8a2 2 0 001.85 1.995L6 18h8a2 2 0 001.995-1.85L16 16V8a1 1 0 00-.883-.993L15 7h-1V6a4 4 0 00-4-4zm0 2a2 2 0 012 2v1H8V6a2 2 0 012-2z" />
+                </svg>
+              }
+            />
+          </div>
         )}
 
         {/* Charts Grid: 7 / 5 Column Split */}
@@ -390,7 +345,7 @@ export default function InventoryManagementView({
             onClick={() => setActiveTab("bottles")}
             className={`pb-3 px-3 text-xs sm:text-sm font-semibold border-b-2 transition cursor-pointer ${
               activeTab === "bottles"
-                ? "border-brand-500 text-brand-600 dark:text-blue-light-400"
+                ? "border-[#0055a4] text-[#0055a4] dark:text-blue-light-400"
                 : "border-transparent text-gray-500 hover:text-gray-800 dark:hover:text-gray-200"
             }`}
           >
@@ -401,7 +356,7 @@ export default function InventoryManagementView({
             onClick={() => setActiveTab("dispensers")}
             className={`pb-3 px-3 text-xs sm:text-sm font-semibold border-b-2 transition cursor-pointer ${
               activeTab === "dispensers"
-                ? "border-brand-500 text-brand-600 dark:text-blue-light-400"
+                ? "border-[#0055a4] text-[#0055a4] dark:text-blue-light-400"
                 : "border-transparent text-gray-500 hover:text-gray-800 dark:hover:text-gray-200"
             }`}
           >
@@ -412,7 +367,7 @@ export default function InventoryManagementView({
             onClick={() => setActiveTab("ledger")}
             className={`pb-3 px-3 text-xs sm:text-sm font-semibold border-b-2 transition cursor-pointer ${
               activeTab === "ledger"
-                ? "border-brand-500 text-brand-600 dark:text-blue-light-400"
+                ? "border-[#0055a4] text-[#0055a4] dark:text-blue-light-400"
                 : "border-transparent text-gray-500 hover:text-gray-800 dark:hover:text-gray-200"
             }`}
           >
@@ -423,7 +378,7 @@ export default function InventoryManagementView({
         {/* TAB 1: BOTTLE INVENTORY DETAILS */}
         {activeTab === "bottles" && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-5 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-theme-xs space-y-3">
+            <div className="p-5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm space-y-3">
               <h4 className="text-sm font-bold text-gray-900 dark:text-white">
                 Warehouse Stock Breakdown
               </h4>
@@ -438,14 +393,14 @@ export default function InventoryManagementView({
                 </div>
                 <div className="flex justify-between py-1.5">
                   <span className="text-gray-500">Total in Warehouse:</span>
-                  <span className="font-bold text-brand-600 dark:text-blue-light-400">
+                  <span className="font-bold text-[#0055a4] dark:text-blue-light-400">
                     {(bottles?.filledWarehouse ?? 520) + (bottles?.emptyWarehouse ?? 280)}
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className="p-5 sm:p-6 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs space-y-3">
+            <div className="p-5 sm:p-6 rounded-xl border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-sm space-y-3">
               <h4 className="text-sm font-bold text-gray-900 dark:text-white">
                 Field Circulation &amp; Customers
               </h4>
@@ -465,7 +420,7 @@ export default function InventoryManagementView({
               </div>
             </div>
 
-            <div className="p-5 sm:p-6 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs space-y-3">
+            <div className="p-5 sm:p-6 rounded-xl border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-sm space-y-3">
               <h4 className="text-sm font-bold text-gray-900 dark:text-white">
                 Exceptions &amp; Loss Prevention
               </h4>
@@ -527,7 +482,7 @@ export default function InventoryManagementView({
                 variants={fadeInUp}
                 initial="initial"
                 animate="animate"
-                className="overflow-hidden rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs"
+                className="overflow-hidden rounded-xl border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-sm"
               >
                 <table className="w-full text-left text-xs">
                   <thead>
@@ -578,7 +533,7 @@ export default function InventoryManagementView({
                           <button
                             type="button"
                             onClick={() => openDispenserModal(disp)}
-                            className="px-2.5 py-1 text-xs font-semibold rounded-lg text-brand-600 dark:text-blue-light-400 hover:bg-brand-50 dark:hover:bg-brand-950/40 transition cursor-pointer"
+                            className="px-2.5 py-1 text-xs font-semibold rounded-lg text-[#0055a4] dark:text-blue-light-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition cursor-pointer"
                           >
                             Update Status
                           </button>
@@ -615,7 +570,7 @@ export default function InventoryManagementView({
                 variants={fadeInUp}
                 initial="initial"
                 animate="animate"
-                className="overflow-hidden rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs"
+                className="overflow-hidden rounded-xl border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-sm"
               >
                 <table className="w-full text-left text-xs">
                   <thead>
@@ -775,7 +730,7 @@ export default function InventoryManagementView({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-4 py-2 text-xs font-semibold rounded-lg text-white bg-brand-500 hover:bg-brand-600 transition shadow-theme-xs disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold rounded-lg text-white bg-[#0055a4] hover:bg-[#003d7a] transition shadow-sm disabled:opacity-50 cursor-pointer"
               >
                 {isSubmitting ? "Recording..." : "Save Stock Adjustment"}
               </button>
@@ -834,7 +789,7 @@ export default function InventoryManagementView({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-4 py-2 text-xs font-semibold rounded-lg text-white bg-brand-500 hover:bg-brand-600 transition shadow-theme-xs disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold rounded-lg text-white bg-[#0055a4] hover:bg-[#003d7a] transition shadow-sm disabled:opacity-50 cursor-pointer"
               >
                 {isSubmitting ? "Updating..." : "Save Status"}
               </button>

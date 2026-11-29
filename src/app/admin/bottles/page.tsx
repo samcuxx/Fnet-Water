@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import AppLayout from "@/components/layout/AppLayout";
+import StatCard from "@/components/common/StatCard";
 import Badge from "@/components/ui/badge/Badge";
 import Input from "@/components/form/input/InputField";
 import { SkeletonMetrics, SkeletonTable } from "@/components/ui/skeleton";
@@ -53,14 +54,9 @@ export default function AdminBottlesPage() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-gray-100 dark:border-gray-800/80">
           <div>
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-gray-900 dark:text-white">
-                Bottle Exchanges &amp; Returns Log
-              </h1>
-              <Badge color="primary" size="sm">
-                Executive
-              </Badge>
-            </div>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+              Bottle Exchanges &amp; Returns Log
+            </h1>
             <p className="mt-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
               Audit log of empty bottle returns, filled deliveries, and damaged units recorded by van drivers.
             </p>
@@ -71,60 +67,59 @@ export default function AdminBottlesPage() {
         {isLoading ? (
           <SkeletonMetrics count={4} />
         ) : (
-          <motion.div
-            variants={staggerContainer}
-            initial="hidden"
-            animate="visible"
-            className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
-          >
-            <motion.div
-              variants={fadeInUp}
-              {...cardHoverMotion}
-              className="p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs cursor-pointer"
-            >
-              <span className="text-xs text-brand-600 dark:text-sky-400 font-medium block">Bottles Delivered</span>
-              <div className="mt-1 text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">
-                {summary.totalFilledDelivered}
-              </div>
-              <span className="text-[11px] text-gray-400 mt-1 block">Filled 18.9L bottles</span>
-            </motion.div>
-
-            <motion.div
-              variants={fadeInUp}
-              {...cardHoverMotion}
-              className="p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs cursor-pointer"
-            >
-              <span className="text-xs text-cyan-600 font-medium block">Empty Bottles Collected</span>
-              <div className="mt-1 text-2xl sm:text-3xl font-black text-cyan-600">
-                {summary.totalEmptyCollected}
-              </div>
-              <span className="text-[11px] text-gray-400 mt-1 block">Returned from customers</span>
-            </motion.div>
-
-            <motion.div
-              variants={fadeInUp}
-              {...cardHoverMotion}
-              className="p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs cursor-pointer"
-            >
-              <span className="text-xs text-amber-600 font-medium block">Damaged Bottles</span>
-              <div className="mt-1 text-2xl sm:text-3xl font-black text-amber-600">
-                {summary.totalDamaged}
-              </div>
-              <span className="text-[11px] text-gray-400 mt-1 block">Cracked or decommissioned</span>
-            </motion.div>
-
-            <motion.div
-              variants={fadeInUp}
-              {...cardHoverMotion}
-              className="p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs cursor-pointer"
-            >
-              <span className="text-xs text-emerald-600 font-medium block">Cash Collected</span>
-              <div className="mt-1 text-2xl sm:text-3xl font-black text-emerald-600">
-                GH₵ {summary.totalCashCollected.toFixed(2)}
-              </div>
-              <span className="text-[11px] text-gray-400 mt-1 block">Point-of-delivery cash</span>
-            </motion.div>
-          </motion.div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <StatCard
+              title="Bottles Delivered"
+              value={summary.totalFilledDelivered}
+              subtitle="Filled 18.9L bottles"
+              c1="#4299e1"
+              c2="#2b6cb0"
+              icon={
+                <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+                </svg>
+              }
+            />
+            <StatCard
+              title="Empties Collected"
+              value={summary.totalEmptyCollected}
+              subtitle="Returned from customers"
+              c1="#38b2ac"
+              c2="#285e61"
+              valueClassName="text-cyan-600 dark:text-cyan-400"
+              icon={
+                <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clipRule="evenodd" />
+                </svg>
+              }
+            />
+            <StatCard
+              title="Damaged Bottles"
+              value={summary.totalDamaged}
+              subtitle="Cracked or decommissioned"
+              c1="#ed8936"
+              c2="#c05621"
+              valueClassName="text-amber-600 dark:text-amber-400"
+              icon={
+                <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                </svg>
+              }
+            />
+            <StatCard
+              title="Cash Collected"
+              value={`GH₵ ${summary.totalCashCollected.toFixed(2)}`}
+              subtitle="Point-of-delivery cash"
+              c1="#48bb78"
+              c2="#2f855a"
+              valueClassName="text-emerald-600 dark:text-emerald-400"
+              icon={
+                <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                  <path d="M10.75 2.75a.75.75 0 00-1.5 0v1.087a4.5 4.5 0 00-2.42 1.343.75.75 0 101.06 1.06 3 3 0 012.86-.74v4.54a4.5 4.5 0 00-2.42 1.343.75.75 0 101.06 1.06 3 3 0 011.5-.477v1.134a.75.75 0 001.5 0v-1.087a4.5 4.5 0 002.42-1.343.75.75 0 10-1.06-1.06 3 3 0 01-2.86.74v-4.54a4.5 4.5 0 002.42-1.343.75.75 0 10-1.06-1.06 3 3 0 01-1.5.477V2.75z" />
+                </svg>
+              }
+            />
+          </div>
         )}
 
         {/* Table Filter */}
@@ -149,7 +144,7 @@ export default function AdminBottlesPage() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
-            className="overflow-hidden rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs"
+            className="overflow-hidden rounded-xl border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-sm"
           >
             <table className="w-full text-left text-xs">
               <thead>

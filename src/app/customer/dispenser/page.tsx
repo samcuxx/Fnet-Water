@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import AppLayout from "@/components/layout/AppLayout";
+import StatCard from "@/components/common/StatCard";
 import Badge from "@/components/ui/badge/Badge";
 import Alert from "@/components/ui/alert/Alert";
 import { Modal } from "@/components/ui/Modal";
@@ -207,11 +208,11 @@ export default function CustomerDispenserPage() {
         )}
 
         {faultSuccess && (
-          <div className="p-3 bg-blue-50 dark:bg-brand-950/30 border border-blue-200 dark:border-brand-800 rounded-xl text-xs text-brand-800 dark:text-blue-light-400 flex items-center justify-between">
+          <div className="p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-xl text-xs text-blue-800 dark:text-blue-light-400 flex items-center justify-between">
             <span>{faultSuccess}</span>
             <button
               onClick={() => setFaultSuccess("")}
-              className="text-brand-600 hover:text-brand-800 font-bold ml-2 cursor-pointer"
+              className="text-[#0055a4] hover:text-blue-800 font-bold ml-2 cursor-pointer"
             >
               Dismiss
             </button>
@@ -240,7 +241,7 @@ export default function CustomerDispenserPage() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-gray-100 dark:border-gray-800/80">
           <div>
             <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-gray-900 dark:text-white">
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
                 Smart Water Dispenser
               </h1>
               <Badge color={plan?.isFullyPaid ? "success" : "info"} size="sm">
@@ -261,7 +262,7 @@ export default function CustomerDispenserPage() {
                   setPayAmount(plan.monthlyDue.toString());
                   setIsPayModalOpen(true);
                 }}
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-white bg-brand-500 hover:bg-brand-600 active:bg-brand-700 transition shadow-xs cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#0055a4] hover:bg-[#003d7a] active:bg-[#003d7a] transition shadow-sm cursor-pointer"
               >
                 <svg className="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -276,90 +277,73 @@ export default function CustomerDispenserPage() {
         {plan ? (
           <>
             {/* 4 Metric Cards */}
-            <motion.div
-              variants={staggerContainer}
-              initial="initial"
-              animate="animate"
-              className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
-            >
-              <motion.div
-                variants={fadeInUp}
-                whileHover={cardHoverMotion.whileHover}
-                transition={cardHoverMotion.transition}
-                className="p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs"
-              >
-                <span className="text-xs text-gray-500 dark:text-gray-400 font-medium block">
-                  Amount Paid
-                </span>
-                <div className="mt-1 text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400">
-                  GH₵ {plan.amountPaid.toFixed(2)}
-                </div>
-                <span className="text-[11px] text-gray-400 mt-1 block">
-                  {plan.installmentsPaidCount} payments completed
-                </span>
-              </motion.div>
-
-              <motion.div
-                variants={fadeInUp}
-                whileHover={cardHoverMotion.whileHover}
-                transition={cardHoverMotion.transition}
-                className="p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs"
-              >
-                <span className="text-xs text-gray-500 dark:text-gray-400 font-medium block">
-                  Remaining Balance
-                </span>
-                <div className="mt-1 text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">
-                  GH₵ {plan.outstandingBalance.toFixed(2)}
-                </div>
-                <span className="text-[11px] text-gray-400 mt-1 block">
-                  {plan.isFullyPaid ? "Fully paid off" : "To own outright"}
-                </span>
-              </motion.div>
-
-              <motion.div
-                variants={fadeInUp}
-                whileHover={cardHoverMotion.whileHover}
-                transition={cardHoverMotion.transition}
-                className="p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs"
-              >
-                <span className="text-xs text-gray-500 dark:text-gray-400 font-medium block">
-                  Monthly Payment
-                </span>
-                <div className="mt-1 text-2xl sm:text-3xl font-black text-brand-600 dark:text-sky-400">
-                  GH₵ {plan.monthlyDue.toFixed(2)}
-                </div>
-                <span className="text-[11px] text-gray-400 mt-1 block">Per month (10 months total)</span>
-              </motion.div>
-
-              <motion.div
-                variants={fadeInUp}
-                whileHover={cardHoverMotion.whileHover}
-                transition={cardHoverMotion.transition}
-                className="p-5 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs"
-              >
-                <span className="text-xs text-gray-500 dark:text-gray-400 font-medium block">
-                  Next Due Date
-                </span>
-                <div className="mt-1 text-lg sm:text-2xl font-black text-gray-900 dark:text-white">
-                  {plan.isFullyPaid
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <StatCard
+                title="Amount Paid"
+                value={`GH₵ ${plan.amountPaid.toFixed(2)}`}
+                subtitle={`${plan.installmentsPaidCount} payments completed`}
+                c1="#48bb78"
+                c2="#2f855a"
+                valueClassName="text-emerald-600 dark:text-emerald-400"
+                icon={
+                  <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                  </svg>
+                }
+              />
+              <StatCard
+                title="Remaining Balance"
+                value={`GH₵ ${plan.outstandingBalance.toFixed(2)}`}
+                subtitle={plan.isFullyPaid ? "Fully paid off" : "To own outright"}
+                c1="#9f7aea"
+                c2="#6b46c1"
+                icon={
+                  <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M10.75 2.75a.75.75 0 00-1.5 0v1.087a4.5 4.5 0 00-2.42 1.343.75.75 0 101.06 1.06 3 3 0 012.86-.74v4.54a4.5 4.5 0 00-2.42 1.343.75.75 0 101.06 1.06 3 3 0 011.5-.477v1.134a.75.75 0 001.5 0v-1.087a4.5 4.5 0 002.42-1.343.75.75 0 10-1.06-1.06 3 3 0 01-2.86.74v-4.54a4.5 4.5 0 002.42-1.343.75.75 0 10-1.06-1.06 3 3 0 01-1.5.477V2.75z" />
+                  </svg>
+                }
+              />
+              <StatCard
+                title="Monthly Payment"
+                value={`GH₵ ${plan.monthlyDue.toFixed(2)}`}
+                subtitle="Per month (10 months total)"
+                c1="#4299e1"
+                c2="#2b6cb0"
+                valueClassName="text-[#0055a4] dark:text-sky-400"
+                icon={
+                  <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z" />
+                    <path fillRule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clipRule="evenodd" />
+                  </svg>
+                }
+              />
+              <StatCard
+                title="Next Due Date"
+                value={
+                  plan.isFullyPaid
                     ? "Complete"
                     : new Date(plan.nextPaymentDate).toLocaleDateString("en-GB", {
                         day: "numeric",
                         month: "short",
                         year: "numeric",
-                      })}
-                </div>
-                <span className="text-[11px] text-gray-400 mt-1 block">
-                  {plan.isFullyPaid ? "No future dues" : "Automatic reminder sent"}
-                </span>
-              </motion.div>
-            </motion.div>
+                      })
+                }
+                subtitle={plan.isFullyPaid ? "No future dues" : "Automatic reminder sent"}
+                c1="#ed8936"
+                c2="#c05621"
+                icon={
+                  <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd" />
+                  </svg>
+                }
+              />
+            </div>
 
             {/* 7 / 5 Grid Split: Device & IoT Details vs Payoff Gauge */}
             <div className="grid grid-cols-12 gap-4 md:gap-6">
               {/* Left (7 cols): Device & Smart Telemetry */}
               <div className="col-span-12 lg:col-span-7 space-y-4">
-                <div className="p-5 sm:p-6 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs space-y-4">
+                <div className="p-5 sm:p-6 rounded-xl border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-sm space-y-4">
                   <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
                     <div>
                       <span className="text-[11px] font-mono text-gray-400 block">
@@ -379,10 +363,10 @@ export default function CustomerDispenserPage() {
 
                   {/* Telemetry Sensor Metrics */}
                   <div className="grid grid-cols-3 gap-3">
-                    <div className="p-3 rounded-xl bg-blue-50/50 dark:bg-brand-950/20 border border-blue-100 dark:border-brand-800/40">
+                    <div className="p-3 rounded-xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-800/40">
                       <span className="text-[11px] text-gray-500 block">Bottle Water Level</span>
                       <div className="mt-1 flex items-baseline gap-1">
-                        <span className={`text-xl font-bold ${plan.waterLevelPercent < 15 ? "text-amber-600" : "text-brand-600 dark:text-blue-light-400"}`}>
+                        <span className={`text-xl font-bold ${plan.waterLevelPercent < 15 ? "text-amber-600" : "text-[#0055a4] dark:text-blue-light-400"}`}>
                           {plan.waterLevelPercent}%
                         </span>
                         <span className="text-[10px] text-gray-400">
@@ -446,7 +430,7 @@ export default function CustomerDispenserPage() {
                         setFaultError("");
                         setIsFaultModalOpen(true);
                       }}
-                      className="text-xs font-semibold text-gray-600 dark:text-gray-300 hover:text-brand-600 dark:hover:text-blue-light-400 flex items-center gap-1.5 cursor-pointer"
+                      className="text-xs font-semibold text-gray-600 dark:text-gray-300 hover:text-[#0055a4] dark:hover:text-blue-light-400 flex items-center gap-1.5 cursor-pointer"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -469,7 +453,7 @@ export default function CustomerDispenserPage() {
             </div>
 
             {/* Payment History Table */}
-            <div className="rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 p-5 sm:p-6 shadow-xs space-y-4">
+            <div className="rounded-xl border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 p-5 sm:p-6 shadow-sm space-y-4">
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-base font-bold text-gray-900 dark:text-white">
@@ -529,7 +513,7 @@ export default function CustomerDispenserPage() {
         ) : (
           /* IF CUSTOMER DOES NOT HAVE AN ACTIVE DISPENSER: SHOWCASE CATALOG */
           <div className="space-y-6">
-            <div className="p-6 rounded-2xl bg-gradient-to-r from-brand-600 to-cyan-600 text-white shadow-theme-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="p-6 rounded-xl bg-gradient-to-r from-[#004488] to-cyan-600 text-white shadow-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
                 <span className="text-xs uppercase tracking-wider font-bold text-cyan-200">
                   Smart Home &amp; Office Solution
@@ -547,7 +531,7 @@ export default function CustomerDispenserPage() {
                   setApplyError("");
                   setIsApplyModalOpen(true);
                 }}
-                className="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-white text-brand-700 hover:bg-cyan-50 transition shadow-sm self-start sm:self-auto cursor-pointer"
+                className="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-white text-[#003d7a] hover:bg-cyan-50 transition shadow-sm self-start sm:self-auto cursor-pointer"
               >
                 Apply for Rent-to-Own
               </button>
@@ -558,7 +542,7 @@ export default function CustomerDispenserPage() {
               {catalog.map((mod) => (
                 <div
                   key={mod.id}
-                  className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 shadow-theme-xs flex flex-col justify-between group hover:shadow-lg transition-all"
+                  className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 shadow-sm flex flex-col justify-between group hover:shadow-lg transition-all"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
@@ -597,7 +581,7 @@ export default function CustomerDispenserPage() {
                       </div>
                       <div className="flex justify-between">
                         <span className="text-gray-500">Monthly Payment:</span>
-                        <span className="font-bold text-brand-600 dark:text-blue-light-400">
+                        <span className="font-bold text-[#0055a4] dark:text-blue-light-400">
                           GH₵ {mod.monthlyDue.toFixed(2)} × {mod.installmentsCount} mos
                         </span>
                       </div>
@@ -622,7 +606,7 @@ export default function CustomerDispenserPage() {
                       setApplyError("");
                       setIsApplyModalOpen(true);
                     }}
-                    className="mt-5 w-full py-2.5 rounded-xl text-xs font-semibold text-white bg-brand-500 hover:bg-brand-600 transition shadow-theme-xs cursor-pointer"
+                    className="mt-5 w-full py-2.5 rounded-xl text-xs font-semibold text-white bg-[#0055a4] hover:bg-[#003d7a] transition shadow-sm cursor-pointer"
                   >
                     Select this Model
                   </button>
@@ -652,7 +636,7 @@ export default function CustomerDispenserPage() {
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-500">Remaining Balance:</span>
-                <span className="font-bold text-brand-600 dark:text-blue-light-400">GH₵ {plan?.outstandingBalance.toFixed(2)}</span>
+                <span className="font-bold text-[#0055a4] dark:text-blue-light-400">GH₵ {plan?.outstandingBalance.toFixed(2)}</span>
               </div>
             </div>
 
@@ -672,9 +656,9 @@ export default function CustomerDispenserPage() {
               </span>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-blue-50/60 dark:bg-brand-950/30 border border-blue-200/60 dark:border-brand-800 text-xs space-y-2">
+            <div className="p-3.5 rounded-xl bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200/60 dark:border-blue-800 text-xs space-y-2">
               <div className="flex items-center gap-1.5 font-bold text-gray-900 dark:text-white">
-                <svg className="size-4 text-brand-600 dark:text-blue-light-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="size-4 text-[#0055a4] dark:text-blue-light-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                 </svg>
                 <span>Secure Online Payment</span>
@@ -709,7 +693,7 @@ export default function CustomerDispenserPage() {
               <button
                 type="submit"
                 disabled={isPaying}
-                className="px-4 py-2 text-xs font-semibold rounded-lg text-white bg-brand-500 hover:bg-brand-600 transition shadow-theme-xs disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold rounded-lg text-white bg-[#0055a4] hover:bg-[#003d7a] transition shadow-sm disabled:opacity-50 cursor-pointer"
               >
                 {isPaying ? "Connecting..." : `Proceed to Pay GH₵ ${parseFloat(payAmount || "0").toFixed(2)}`}
               </button>
@@ -784,7 +768,7 @@ export default function CustomerDispenserPage() {
               <button
                 type="submit"
                 disabled={isSubmittingFault}
-                className="px-4 py-2 text-xs font-semibold rounded-lg text-white bg-brand-500 hover:bg-brand-600 transition shadow-theme-xs disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold rounded-lg text-white bg-[#0055a4] hover:bg-[#003d7a] transition shadow-sm disabled:opacity-50 cursor-pointer"
               >
                 {isSubmittingFault ? "Submitting..." : "Submit Service Request"}
               </button>
@@ -830,9 +814,9 @@ export default function CustomerDispenserPage() {
               />
             </div>
 
-            <div className="p-3 rounded-xl bg-blue-50 dark:bg-brand-950/30 border border-blue-200 dark:border-brand-800 text-xs space-y-1">
-              <strong className="text-brand-900 dark:text-blue-light-400 block">How Rent-to-Own Works:</strong>
-              <p className="text-brand-800 dark:text-gray-300">
+            <div className="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 text-xs space-y-1">
+              <strong className="text-blue-900 dark:text-blue-light-400 block">How Rent-to-Own Works:</strong>
+              <p className="text-blue-800 dark:text-gray-300">
                 A technician delivers and installs your dispenser. After 10 monthly payments, ownership transfers to you automatically.
               </p>
             </div>
@@ -848,7 +832,7 @@ export default function CustomerDispenserPage() {
               <button
                 type="submit"
                 disabled={isApplying}
-                className="px-4 py-2 text-xs font-semibold rounded-lg text-white bg-brand-500 hover:bg-brand-600 transition shadow-theme-xs disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold rounded-lg text-white bg-[#0055a4] hover:bg-[#003d7a] transition shadow-sm disabled:opacity-50 cursor-pointer"
               >
                 {isApplying ? "Activating..." : "Confirm & Activate Plan"}
               </button>

@@ -1,40 +1,43 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { useSidebar } from "@/context/SidebarContext";
 import ThemeToggleButton from "@/components/common/ThemeToggleButton";
 import NotificationDropdown from "@/components/header/NotificationDropdown";
-import RoleSwitcherDropdown from "@/components/header/RoleSwitcherDropdown";
-import Logo from "@/components/brand/Logo";
 
 export const AppHeader: React.FC = () => {
   const pathname = usePathname();
+  const router = useRouter();
+  const { data: session } = useSession();
   const { isMobileOpen, toggleMobileSidebar } = useSidebar();
+  const [term, setTerm] = useState("");
 
-  const getPortalLabel = () => {
-    if (pathname.startsWith("/admin")) return "Executive Administration";
-    if (pathname.startsWith("/manager")) return "Operations Management";
-    if (pathname.startsWith("/driver")) return "Driver Dispatch Run";
-    if (pathname.startsWith("/agent")) return "Zone Supervisor & Agent Hub";
-    if (pathname.startsWith("/customer")) return "Customer Portal";
-    if (pathname.startsWith("/notifications")) return "Notification Center";
-    return "FNet Water Hub";
-  };
-
+  const displayName = session?.user?.name || session?.user?.email || "User";
+  const userRole = (session?.user as { role?: string })?.role || "USER";
   const isCustomerPortal = pathname.startsWith("/customer");
 
+  const submitSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = term.trim();
+    if (!q) return;
+    const target = isCustomerPortal
+      ? `/customer/orders?q=${encodeURIComponent(q)}`
+      : `/admin/orders?q=${encodeURIComponent(q)}`;
+    router.push(target);
+  };
+
   return (
-    <header className="sticky top-0 z-40 flex w-full border-b border-gray-100 dark:border-gray-800/80 bg-white/95 dark:bg-gray-950/95 backdrop-blur-md px-4 sm:px-6 lg:px-8 py-3 items-center justify-between transition-colors">
-      {/* Left: Mobile hamburger menu toggle + Logo | Desktop Section Title */}
-      <div className="flex items-center gap-3">
-        {/* Mobile menu toggle button */}
+    <header className="sticky top-0 z-40 bg-white dark:bg-gray-900 shadow-sm border-b border-gray-200 dark:border-gray-800 px-6 py-4 flex items-center justify-between gap-4 transition-colors">
+      {/* Left: Mobile menu toggle + Search bar */}
+      <div className="flex items-center gap-4 flex-1">
         <button
           type="button"
           onClick={toggleMobileSidebar}
           aria-label="Toggle navigation menu"
-          className="xl:hidden flex items-center justify-center size-9 rounded-2xl border border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition focus:outline-hidden cursor-pointer"
+          className="xl:hidden flex items-center justify-center size-9 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition cursor-pointer"
         >
           {isMobileOpen ? (
             <svg className="size-4" viewBox="0 0 20 20" fill="currentColor">
@@ -55,46 +58,50 @@ export const AppHeader: React.FC = () => {
           )}
         </button>
 
-        {/* Mobile Brand Logo */}
-        <div className="xl:hidden">
-          <Logo variant="default" size="md" />
-        </div>
-
-        {/* Desktop Breadcrumb / Section indicator */}
-        <div className="hidden xl:flex items-center gap-2.5">
-          <span className="size-2 rounded-full bg-brand-500" />
-          <span className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-            {getPortalLabel()}
-          </span>
-        </div>
+        <form onSubmit={submitSearch} className="relative max-w-md w-full hidden sm:block">
+          <svg
+            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+            />
+          </svg>
+          <input
+            type="search"
+            value={term}
+            onChange={(e) => setTerm(e.target.value)}
+            placeholder="Search orders, bottles, or customers..."
+            aria-label="Search orders, bottles, or customers"
+            className="w-full pl-10 pr-4 py-2 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0055a4]/20 focus:border-[#0055a4] text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400"
+          />
+        </form>
       </div>
 
-      {/* Right: Actions, Role Switcher, Notification Center & Theme Toggle */}
-      <div className="flex items-center gap-2 sm:gap-2.5">
-        {/* Fast Role Switcher */}
-        <RoleSwitcherDropdown />
-
-        {isCustomerPortal && (
-          <Link
-            href="/customer/order"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gray-900 hover:bg-black text-white text-xs font-bold transition shadow-xs dark:bg-white dark:text-gray-950"
-          >
-            <svg className="size-3" viewBox="0 0 20 20" fill="currentColor">
-              <path
-                fillRule="evenodd"
-                d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
-                clipRule="evenodd"
-              />
-            </svg>
-            <span>Order Water</span>
-          </Link>
-        )}
-
-        {/* The Notification Bell Dropdown */}
+      {/* Right: Notifications, Theme & User profile */}
+      <div className="flex items-center gap-3">
         <NotificationDropdown />
-
-        {/* Theme Toggle Button */}
         <ThemeToggleButton />
+
+        <Link
+          href="/profile"
+          className="hidden md:flex items-center gap-3 pl-4 border-l border-gray-200 dark:border-gray-700 hover:opacity-85 transition"
+        >
+          <div className="w-8 h-8 bg-[#0055a4]/10 dark:bg-[#0055a4]/30 rounded-full flex items-center justify-center text-[#0055a4] dark:text-blue-300 font-bold text-xs">
+            {displayName.charAt(0).toUpperCase()}
+          </div>
+          <div className="text-sm leading-tight">
+            <p className="font-medium text-gray-900 dark:text-white">{displayName}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 capitalize">
+              {userRole.toLowerCase()}
+            </p>
+          </div>
+        </Link>
       </div>
     </header>
   );

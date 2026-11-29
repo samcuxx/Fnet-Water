@@ -412,7 +412,7 @@ export default function UiShowcasePage() {
                   {sampleOrders.map((order) => (
                     <TableRow key={order.id}>
                       <TableCell nowrap>
-                        <div className="font-semibold text-brand-600 dark:text-blue-light-400">
+                        <div className="font-semibold text-[#0055a4] dark:text-blue-light-400">
                           {order.id}
                         </div>
                         <div className="text-[11px] text-gray-400 dark:text-gray-500">

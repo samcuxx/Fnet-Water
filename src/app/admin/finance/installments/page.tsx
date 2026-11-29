@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import AppLayout from "@/components/layout/AppLayout";
+import StatCard from "@/components/common/StatCard";
 import Badge from "@/components/ui/badge/Badge";
 import Input from "@/components/form/input/InputField";
 import { SkeletonMetrics, SkeletonTable } from "@/components/ui/skeleton";
@@ -50,7 +51,7 @@ export default function AdminInstallmentsPage() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-gray-100 dark:border-gray-800/80">
           <div>
             <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-gray-900 dark:text-white">
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
                 Dispenser Installment Contracts
               </h1>
               <Badge color="primary" size="sm">
@@ -67,60 +68,59 @@ export default function AdminInstallmentsPage() {
         {isLoading ? (
           <SkeletonMetrics count={4} />
         ) : (
-          <motion.div
-            variants={staggerContainer}
-            initial="hidden"
-            animate="visible"
-            className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
-          >
-            <motion.div
-              variants={fadeInUp}
-              {...cardHoverMotion}
-              className="p-5 sm:p-6 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs cursor-pointer"
-            >
-              <span className="text-xs text-brand-600 dark:text-sky-400 font-medium block">Active Financing Contracts</span>
-              <div className="mt-1 text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">
-                {activePlansCount}
-              </div>
-              <span className="text-[11px] text-gray-400 mt-1 block">Under repayment schedule</span>
-            </motion.div>
-
-            <motion.div
-              variants={fadeInUp}
-              {...cardHoverMotion}
-              className="p-5 sm:p-6 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs cursor-pointer"
-            >
-              <span className="text-xs text-emerald-600 font-medium block">Customer Owned</span>
-              <div className="mt-1 text-2xl sm:text-3xl font-black text-emerald-600">
-                {fullyPaidCount}
-              </div>
-              <span className="text-[11px] text-gray-400 mt-1 block">100% paid off contracts</span>
-            </motion.div>
-
-            <motion.div
-              variants={fadeInUp}
-              {...cardHoverMotion}
-              className="p-5 sm:p-6 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs cursor-pointer"
-            >
-              <span className="text-xs text-purple-600 font-medium block">Total Repaid to Date</span>
-              <div className="mt-1 text-2xl sm:text-3xl font-black text-purple-600">
-                GH₵ {totalRepaidAmount.toFixed(2)}
-              </div>
-              <span className="text-[11px] text-gray-400 mt-1 block">Collected installment capital</span>
-            </motion.div>
-
-            <motion.div
-              variants={fadeInUp}
-              {...cardHoverMotion}
-              className="p-5 sm:p-6 rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs cursor-pointer"
-            >
-              <span className="text-xs text-cyan-600 font-medium block">Default Rate</span>
-              <div className="mt-1 text-2xl sm:text-3xl font-black text-cyan-600">
-                0.0%
-              </div>
-              <span className="text-[11px] text-gray-400 mt-1 block">Zero contract defaults</span>
-            </motion.div>
-          </motion.div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <StatCard
+              title="Active Contracts"
+              value={activePlansCount}
+              subtitle="Under repayment schedule"
+              c1="#4299e1"
+              c2="#2b6cb0"
+              icon={
+                <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clipRule="evenodd" />
+                </svg>
+              }
+            />
+            <StatCard
+              title="Customer Owned"
+              value={fullyPaidCount}
+              subtitle="100% paid off contracts"
+              c1="#48bb78"
+              c2="#2f855a"
+              valueClassName="text-emerald-600 dark:text-emerald-400"
+              icon={
+                <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+              }
+            />
+            <StatCard
+              title="Total Repaid"
+              value={`GH₵ ${totalRepaidAmount.toFixed(2)}`}
+              subtitle="Collected installment capital"
+              c1="#9f7aea"
+              c2="#6b46c1"
+              valueClassName="text-purple-600 dark:text-purple-400"
+              icon={
+                <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                  <path d="M10.75 2.75a.75.75 0 00-1.5 0v1.087a4.5 4.5 0 00-2.42 1.343.75.75 0 101.06 1.06 3 3 0 012.86-.74v4.54a4.5 4.5 0 00-2.42 1.343.75.75 0 101.06 1.06 3 3 0 011.5-.477v1.134a.75.75 0 001.5 0v-1.087a4.5 4.5 0 002.42-1.343.75.75 0 10-1.06-1.06 3 3 0 01-2.86.74v-4.54a4.5 4.5 0 002.42-1.343.75.75 0 10-1.06-1.06 3 3 0 01-1.5.477V2.75z" />
+                </svg>
+              }
+            />
+            <StatCard
+              title="Default Rate"
+              value="0.0%"
+              subtitle="Zero contract defaults"
+              c1="#38b2ac"
+              c2="#285e61"
+              valueClassName="text-cyan-600 dark:text-cyan-400"
+              icon={
+                <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+              }
+            />
+          </div>
         )}
 
         {/* Search */}
@@ -145,7 +145,7 @@ export default function AdminInstallmentsPage() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
-            className="overflow-hidden rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-xs"
+            className="overflow-hidden rounded-xl border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 shadow-sm"
           >
             <table className="w-full text-left text-xs">
               <thead>
@@ -182,7 +182,7 @@ export default function AdminInstallmentsPage() {
                         </div>
                         <div className="w-28 bg-gray-100 dark:bg-gray-800 h-1.5 rounded-full overflow-hidden">
                           <div
-                            className={`h-full rounded-full ${p.isFullyPaid ? "bg-emerald-500" : "bg-brand-500"}`}
+                            className={`h-full rounded-full ${p.isFullyPaid ? "bg-emerald-500" : "bg-[#0055a4]"}`}
                             style={{ width: `${Math.min(100, (p.amountPaid / p.totalCost) * 100)}%` }}
                           />
                         </div>

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import AppLayout from "@/components/layout/AppLayout";
+import StatCard from "@/components/common/StatCard";
 import { useToast } from "@/context/ToastContext";
 import RevenueTrendChart from "@/components/analytics/RevenueTrendChart";
 import DeliveryPerformanceBarChart from "@/components/analytics/DeliveryPerformanceBarChart";
@@ -76,13 +77,13 @@ export default function ReportsAndAnalyticsPage() {
     <AppLayout role={["ADMIN", "MANAGER"]}>
       <div className="space-y-6">
         {/* Top Header & Actions */}
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-gray-100 dark:border-gray-800/80">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-gray-200 dark:border-gray-800">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-gray-900 dark:text-white">
-              Business Reports & Analytics
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+              Reports
             </h1>
-            <p className="mt-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-              Live financial revenue, delivery fulfillment volume, and bottle fleet circulation across Ghana.
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              Generate and download various reports for your water operations
             </p>
           </div>
 
@@ -94,7 +95,7 @@ export default function ReportsAndAnalyticsPage() {
                 onClick={() => setRange("TODAY")}
                 className={`px-3 py-1.5 rounded-lg font-bold transition cursor-pointer ${
                   range === "TODAY"
-                    ? "bg-white dark:bg-gray-800 text-gray-900 dark:text-white shadow-xs"
+                    ? "bg-white dark:bg-gray-800 text-gray-900 dark:text-white shadow-sm"
                     : "text-gray-500 hover:text-gray-900 dark:hover:text-white"
                 }`}
               >
@@ -105,7 +106,7 @@ export default function ReportsAndAnalyticsPage() {
                 onClick={() => setRange("7_DAYS")}
                 className={`px-3 py-1.5 rounded-lg font-bold transition cursor-pointer ${
                   range === "7_DAYS"
-                    ? "bg-white dark:bg-gray-800 text-gray-900 dark:text-white shadow-xs"
+                    ? "bg-white dark:bg-gray-800 text-gray-900 dark:text-white shadow-sm"
                     : "text-gray-500 hover:text-gray-900 dark:hover:text-white"
                 }`}
               >
@@ -116,7 +117,7 @@ export default function ReportsAndAnalyticsPage() {
                 onClick={() => setRange("30_DAYS")}
                 className={`px-3 py-1.5 rounded-lg font-bold transition cursor-pointer ${
                   range === "30_DAYS"
-                    ? "bg-white dark:bg-gray-800 text-gray-900 dark:text-white shadow-xs"
+                    ? "bg-white dark:bg-gray-800 text-gray-900 dark:text-white shadow-sm"
                     : "text-gray-500 hover:text-gray-900 dark:hover:text-white"
                 }`}
               >
@@ -127,7 +128,7 @@ export default function ReportsAndAnalyticsPage() {
                 onClick={() => setRange("THIS_MONTH")}
                 className={`px-3 py-1.5 rounded-lg font-bold transition cursor-pointer ${
                   range === "THIS_MONTH"
-                    ? "bg-white dark:bg-gray-800 text-gray-900 dark:text-white shadow-xs"
+                    ? "bg-white dark:bg-gray-800 text-gray-900 dark:text-white shadow-sm"
                     : "text-gray-500 hover:text-gray-900 dark:hover:text-white"
                 }`}
               >
@@ -138,101 +139,119 @@ export default function ReportsAndAnalyticsPage() {
                 onClick={() => setRange("ALL_TIME")}
                 className={`px-3 py-1.5 rounded-lg font-bold transition cursor-pointer ${
                   range === "ALL_TIME"
-                    ? "bg-white dark:bg-gray-800 text-gray-900 dark:text-white shadow-xs"
+                    ? "bg-white dark:bg-gray-800 text-gray-900 dark:text-white shadow-sm"
                     : "text-gray-500 hover:text-gray-900 dark:hover:text-white"
                 }`}
               >
                 All Time
               </button>
             </div>
-
-            {/* One-Click CSV Export Options */}
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                disabled={isExporting}
-                onClick={() => handleExportCsv("SALES")}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-500 hover:bg-brand-600 text-white transition shadow-xs cursor-pointer disabled:opacity-50"
-              >
-                <svg className="size-3.5" viewBox="0 0 20 20" fill="currentColor">
-                  <path
-                    fillRule="evenodd"
-                    d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-                <span>Export Sales CSV</span>
-              </button>
-
-              <button
-                type="button"
-                disabled={isExporting}
-                onClick={() => handleExportCsv("DELIVERIES")}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 transition shadow-xs cursor-pointer disabled:opacity-50"
-              >
-                <span>Deliveries CSV</span>
-              </button>
-            </div>
           </div>
         </div>
 
+        {/* Pastel Report Export Cards matching frontend/src/pages/ReportsPage.tsx */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {[
+            {
+              type: "SALES" as const,
+              title: "Sales & MoMo Reports",
+              description: "Detailed revenue, payment methods, and dispenser installment totals",
+              color: "bg-purple-50 dark:bg-purple-950/30",
+              iconColor: "text-purple-600 dark:text-purple-400",
+            },
+            {
+              type: "DELIVERIES" as const,
+              title: "Delivery & Fleet Reports",
+              description: "Full listing of completed routes, drivers, and delivery zones",
+              color: "bg-blue-50 dark:bg-blue-950/30",
+              iconColor: "text-blue-600 dark:text-blue-400",
+            },
+            {
+              type: "INVENTORY" as const,
+              title: "Bottle & Stock Reports",
+              description: "Bottle circulation, factory buffer, and damaged unit audit log",
+              color: "bg-green-50 dark:bg-green-950/30",
+              iconColor: "text-green-600 dark:text-green-400",
+            },
+          ].map((report) => (
+            <button
+              key={report.type}
+              type="button"
+              disabled={isExporting}
+              onClick={() => handleExportCsv(report.type)}
+              className={`${report.color} text-left rounded-xl p-6 shadow-sm border border-gray-100 dark:border-gray-800 hover:shadow-md transition-shadow cursor-pointer disabled:opacity-60`}
+            >
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 bg-white dark:bg-gray-900 rounded-lg flex items-center justify-center shadow-sm">
+                  <svg className={`w-5 h-5 ${report.iconColor}`} viewBox="0 0 20 20" fill="currentColor">
+                    <path
+                      fillRule="evenodd"
+                      d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                </div>
+                <h3 className="font-semibold text-gray-900 dark:text-white">{report.title}</h3>
+              </div>
+              <p className="text-sm text-gray-600 dark:text-gray-300">{report.description}</p>
+              <div className="mt-4 flex items-center text-sm text-blue-600 dark:text-blue-400 font-medium">
+                Download CSV Report <span className="ml-1">→</span>
+              </div>
+            </button>
+          ))}
+        </div>
+
         {/* 4 Hero KPI Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          {/* Card 1: Revenue */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-xs">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">Total Gross Revenue</span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-                +{analytics?.revenue.growthPercent || 12.5}%
-              </span>
-            </div>
-            <div className="mt-2 text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">
-              GH₵ {analytics ? (analytics.revenue.totalGrossGHS || 8450.0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "8,450.00"}
-            </div>
-            <p className="mt-1 text-[11px] text-gray-400">Total water sales & refills</p>
-          </div>
-
-          {/* Card 2: Deliveries */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-xs">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">Completed Deliveries</span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-brand-700 dark:bg-brand-950/60 dark:text-sky-300">
-                {analytics?.deliveries.successRatePercent || 96}% success
-              </span>
-            </div>
-            <div className="mt-2 text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">
-              {analytics?.deliveries.completedStops || 38}
-            </div>
-            <p className="mt-1 text-[11px] text-gray-400">Delivered stops in Accra</p>
-          </div>
-
-          {/* Card 3: Bottle Circulation */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-xs">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">Fleet Circulation</span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300">
-                {analytics?.inventory.circulationRatePercent || 68}% Active
-              </span>
-            </div>
-            <div className="mt-2 text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">
-              {analytics?.inventory.withCustomers || 850} <span className="text-xs text-gray-400 font-normal">/ {analytics?.inventory.totalFleet || 1250}</span>
-            </div>
-            <p className="mt-1 text-[11px] text-gray-400">18.9L bottles with clients</p>
-          </div>
-
-          {/* Card 4: Active Customers */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-xs">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">Ordering Customers</span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
-                5:1 loyalty
-              </span>
-            </div>
-            <div className="mt-2 text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">
-              {analytics?.customers.totalCustomers || 14}
-            </div>
-            <p className="mt-1 text-[11px] text-gray-400">{analytics?.customers.referralSignupsCount || 28} referee registrations</p>
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <StatCard
+            title="Total Gross Revenue"
+            value={`GH₵ ${analytics ? (analytics.revenue.totalGrossGHS || 8450.0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "8,450.00"}`}
+            subtitle={`+${analytics?.revenue.growthPercent || 12.5}% total water sales`}
+            c1="#48bb78"
+            c2="#2f855a"
+            icon={
+              <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M10.75 2.75a.75.75 0 00-1.5 0v1.087a4.5 4.5 0 00-2.42 1.343.75.75 0 101.06 1.06 3 3 0 012.86-.74v4.54a4.5 4.5 0 00-2.42 1.343.75.75 0 101.06 1.06 3 3 0 011.5-.477v1.134a.75.75 0 001.5 0v-1.087a4.5 4.5 0 002.42-1.343.75.75 0 10-1.06-1.06 3 3 0 01-2.86.74v-4.54a4.5 4.5 0 002.42-1.343.75.75 0 10-1.06-1.06 3 3 0 01-1.5.477V2.75z" />
+              </svg>
+            }
+          />
+          <StatCard
+            title="Completed Deliveries"
+            value={analytics?.deliveries.completedStops || 38}
+            subtitle={`${analytics?.deliveries.successRatePercent || 96}% success in Accra`}
+            c1="#4299e1"
+            c2="#2b6cb0"
+            icon={
+              <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
+                <path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7a1 1 0 00-1 1v6.05A2.5 2.5 0 0115.95 16H17a1 1 0 001-1v-5a1 1 0 00-.293-.707l-2-2A1 1 0 0015 7h-1z" />
+              </svg>
+            }
+          />
+          <StatCard
+            title="Fleet Circulation"
+            value={`${analytics?.inventory.withCustomers || 850} / ${analytics?.inventory.totalFleet || 1250}`}
+            subtitle={`${analytics?.inventory.circulationRatePercent || 68}% active 18.9L bottles`}
+            c1="#9f7aea"
+            c2="#6b46c1"
+            icon={
+              <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+              </svg>
+            }
+          />
+          <StatCard
+            title="Ordering Customers"
+            value={analytics?.customers.totalCustomers || 14}
+            subtitle={`${analytics?.customers.referralSignupsCount || 28} referee signups`}
+            c1="#ed8936"
+            c2="#c05621"
+            icon={
+              <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
+              </svg>
+            }
+          />
         </div>
 
         {/* 7 / 5 Column Visual Layout (Archetype Fidelity) */}
@@ -240,7 +259,7 @@ export default function ReportsAndAnalyticsPage() {
           {/* Left Column (7 cols): Revenue Trend & Delivery Performance */}
           <div className="lg:col-span-7 space-y-6">
             {/* Revenue Trend Chart */}
-            <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-xs">
+            <div className="p-5 sm:p-6 rounded-xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm">
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <h3 className="text-sm font-bold text-gray-900 dark:text-white">
@@ -251,7 +270,7 @@ export default function ReportsAndAnalyticsPage() {
                   </p>
                 </div>
                 <div className="text-right">
-                  <span className="text-xs font-bold text-brand-600 dark:text-sky-400">
+                  <span className="text-xs font-bold text-[#0055a4] dark:text-sky-400">
                     Gross Volume
                   </span>
                 </div>
@@ -260,7 +279,7 @@ export default function ReportsAndAnalyticsPage() {
             </div>
 
             {/* Delivery Performance Bar Chart */}
-            <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-xs">
+            <div className="p-5 sm:p-6 rounded-xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm">
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <h3 className="text-sm font-bold text-gray-900 dark:text-white">
@@ -285,7 +304,7 @@ export default function ReportsAndAnalyticsPage() {
           {/* Right Column (5 cols): Radial Circulation Gauge & Product Donut */}
           <div className="lg:col-span-5 space-y-6">
             {/* Bottle Circulation Gauge */}
-            <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-xs flex flex-col justify-between">
+            <div className="p-5 sm:p-6 rounded-xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col justify-between">
               <div className="flex items-center justify-between mb-2">
                 <div>
                   <h3 className="text-sm font-bold text-gray-900 dark:text-white">
@@ -295,7 +314,7 @@ export default function ReportsAndAnalyticsPage() {
                     Return-and-exchange fleet tracking rate.
                   </p>
                 </div>
-                <span className="text-xs font-bold text-brand-600 dark:text-sky-400">
+                <span className="text-xs font-bold text-[#0055a4] dark:text-sky-400">
                   Target: 75%
                 </span>
               </div>
@@ -321,7 +340,7 @@ export default function ReportsAndAnalyticsPage() {
             </div>
 
             {/* Product Sales Mix Donut Chart */}
-            <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-xs">
+            <div className="p-5 sm:p-6 rounded-xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm">
               <div className="flex items-center justify-between mb-2">
                 <div>
                   <h3 className="text-sm font-bold text-gray-900 dark:text-white">
@@ -346,7 +365,7 @@ export default function ReportsAndAnalyticsPage() {
         </div>
 
         {/* Full-Width Table: Driver Fleet Logistics Rankings */}
-        <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-xs">
+        <div className="p-5 sm:p-6 rounded-xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-gray-100 dark:border-gray-800">
             <div>
               <h3 className="text-sm font-bold text-gray-900 dark:text-white">
@@ -376,7 +395,7 @@ export default function ReportsAndAnalyticsPage() {
                 {analytics?.deliveries.driverRankings.map((driver, idx) => (
                   <tr key={driver.driverId} className="hover:bg-gray-50/50 dark:hover:bg-gray-800/30 transition">
                     <td className="py-3.5 pl-2 flex items-center gap-3">
-                      <div className="size-8 rounded-full bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-sky-400 flex items-center justify-center font-bold text-xs shrink-0">
+                      <div className="size-8 rounded-full bg-blue-50 dark:bg-blue-950 text-[#0055a4] dark:text-sky-400 flex items-center justify-center font-bold text-xs shrink-0">
                         {idx + 1}
                       </div>
                       <div>

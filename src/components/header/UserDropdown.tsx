@@ -68,7 +68,7 @@ export default function UserDropdown() {
         aria-label="User navigation menu"
         className="dropdown-toggle flex items-center gap-2.5 text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:white transition focus:outline-hidden cursor-pointer"
       >
-        <span className="flex items-center justify-center rounded-full size-9 bg-brand-500 text-white font-semibold text-xs shrink-0 ring-2 ring-brand-100 dark:ring-brand-900/40">
+        <span className="flex items-center justify-center rounded-full size-9 bg-[#0055a4] text-white font-semibold text-xs shrink-0 ring-2 ring-blue-100 dark:ring-blue-900/40">
           {displayName.charAt(0).toUpperCase()}
         </span>
 
@@ -101,7 +101,7 @@ export default function UserDropdown() {
       <Dropdown
         isOpen={isOpen}
         onClose={closeDropdown}
-        className="w-64 p-3 right-0 top-full mt-2 shadow-theme-lg"
+        className="w-64 p-3 right-0 top-full mt-2 shadow-lg"
       >
         <div className="pb-3 mb-2 border-b border-gray-100 dark:border-gray-800">
           <div className="flex items-center justify-between">

@@ -353,7 +353,7 @@ export default function CustomerAddressesPage() {
         {/* Header Section */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-gray-100 dark:border-gray-800/80">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-gray-900 dark:text-white">
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
               Delivery Addresses
             </h1>
             <p className="mt-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
@@ -374,7 +374,7 @@ export default function CustomerAddressesPage() {
               setFormError(null);
               setIsAddModalOpen(true);
             }}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-bold text-white bg-brand-500 hover:bg-brand-600 active:bg-brand-700 transition shadow-xs self-start sm:self-auto cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-[#0055a4] hover:bg-[#003d7a] active:bg-[#003d7a] transition shadow-sm self-start sm:self-auto cursor-pointer"
           >
             <svg className="size-4" viewBox="0 0 20 20" fill="currentColor">
               <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
@@ -391,7 +391,7 @@ export default function CustomerAddressesPage() {
               placeholder="Search addresses or digital codes..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full h-11 pl-10 pr-3.5 text-xs sm:text-sm rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-950 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 transition shadow-2xs"
+              className="w-full h-11 pl-10 pr-3.5 text-xs sm:text-sm rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-950 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition shadow-sm"
             />
             <svg
               className="size-4 text-gray-400 absolute left-3.5 top-3.5 pointer-events-none"
@@ -413,7 +413,7 @@ export default function CustomerAddressesPage() {
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
               aria-label="Filter by address category"
-              className="w-full h-11 px-3.5 text-xs sm:text-sm rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-950 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 transition cursor-pointer shadow-2xs"
+              className="w-full h-11 px-3.5 text-xs sm:text-sm rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-950 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition cursor-pointer shadow-sm"
             >
               <option value="ALL">All Categories</option>
               <option value="HOME">Home</option>
@@ -434,7 +434,7 @@ export default function CustomerAddressesPage() {
             <SkeletonCard lines={3} />
           </div>
         ) : filteredAddresses.length === 0 ? (
-          <div className="p-8 text-center bg-white dark:bg-gray-900/70 rounded-[28px] border border-gray-100 dark:border-gray-800/80 shadow-xs">
+          <div className="p-8 text-center bg-white dark:bg-gray-900/70 rounded-xl border border-gray-100 dark:border-gray-800/80 shadow-sm">
             <p className="text-sm text-gray-500 dark:text-gray-400">
               No delivery locations match your search criteria.
             </p>
@@ -452,9 +452,9 @@ export default function CustomerAddressesPage() {
                 variants={fadeInUp}
                 whileHover={cardHoverMotion.whileHover}
                 transition={cardHoverMotion.transition}
-                className={`p-5 sm:p-6 rounded-[28px] border transition shadow-xs flex flex-col justify-between ${
+                className={`p-5 sm:p-6 rounded-xl border transition shadow-sm flex flex-col justify-between ${
                   addr.isDefault
-                    ? "border-brand-500/80 bg-brand-50/20 dark:bg-brand-950/20 ring-1 ring-brand-500/20"
+                    ? "border-[#0055a4]/80 bg-blue-50/20 dark:bg-blue-950/20 ring-1 ring-[#0055a4]/20"
                     : "border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70"
                 }`}
               >
@@ -465,15 +465,15 @@ export default function CustomerAddressesPage() {
                     </Badge>
 
                     {addr.isDefault ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-600 dark:text-blue-light-400">
-                        <span className="w-1.5 h-1.5 rounded-full bg-brand-500" />
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0055a4] dark:text-blue-light-400">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#0055a4]" />
                         Default Location
                       </span>
                     ) : (
                       <button
                         type="button"
                         onClick={() => handleSetDefault(addr)}
-                        className="text-[11px] text-gray-500 hover:text-brand-600 dark:hover:text-blue-light-400 font-medium transition cursor-pointer"
+                        className="text-[11px] text-gray-500 hover:text-[#0055a4] dark:hover:text-blue-light-400 font-medium transition cursor-pointer"
                       >
                         Set as Default
                       </button>
@@ -508,7 +508,7 @@ export default function CustomerAddressesPage() {
                       type="button"
                       onClick={() => openEditModal(addr)}
                       title="Edit Address"
-                      className="p-1.5 rounded-lg text-gray-500 hover:text-brand-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition cursor-pointer"
+                      className="p-1.5 rounded-lg text-gray-500 hover:text-[#0055a4] hover:bg-gray-100 dark:hover:bg-gray-800 transition cursor-pointer"
                     >
                       <svg className="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path
@@ -560,7 +560,7 @@ export default function CustomerAddressesPage() {
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
                 How would you like to set your delivery location?
               </label>
-              <div className="p-1 rounded-2xl bg-gray-100 dark:bg-gray-800/80 flex items-center gap-1 border border-gray-200/80 dark:border-gray-700">
+              <div className="p-1 rounded-xl bg-gray-100 dark:bg-gray-800/80 flex items-center gap-1 border border-gray-200/80 dark:border-gray-700">
                 <button
                   type="button"
                   onClick={() => {
@@ -569,11 +569,11 @@ export default function CustomerAddressesPage() {
                   }}
                   className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
                     addressInputMode === "gps"
-                      ? "bg-white dark:bg-gray-900 text-brand-600 dark:text-sky-400 shadow-xs"
+                      ? "bg-white dark:bg-gray-900 text-[#0055a4] dark:text-sky-400 shadow-sm"
                       : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
                   }`}
                 >
-                  <svg className="size-3.5 text-brand-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  <svg className="size-3.5 text-[#0055a4] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                     <circle cx="12" cy="12" r="3" />
                     <path d="M12 2v3m0 14v3M2 12h3m14 0h3" />
                   </svg>
@@ -584,7 +584,7 @@ export default function CustomerAddressesPage() {
                   onClick={() => setAddressInputMode("digital")}
                   className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
                     addressInputMode === "digital"
-                      ? "bg-white dark:bg-gray-900 text-brand-600 dark:text-sky-400 shadow-xs"
+                      ? "bg-white dark:bg-gray-900 text-[#0055a4] dark:text-sky-400 shadow-sm"
                       : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
                   }`}
                 >
@@ -598,16 +598,16 @@ export default function CustomerAddressesPage() {
 
             {/* GPS Detection Box */}
             {addressInputMode === "gps" && (
-              <div className="p-3.5 rounded-2xl bg-brand-50/50 dark:bg-brand-950/20 border border-brand-200/80 dark:border-brand-900/60 space-y-2">
+              <div className="p-3.5 rounded-xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200/80 dark:border-blue-900/60 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-brand-800 dark:text-sky-300">
+                  <span className="text-xs font-bold text-blue-800 dark:text-sky-300">
                     Live GPS Geolocation
                   </span>
                   <button
                     type="button"
                     onClick={handleDetectCurrentLocation}
                     disabled={isDetectingLocation}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-brand-500 hover:bg-brand-600 px-3 py-1.5 rounded-xl transition shadow-xs disabled:opacity-50 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-[#0055a4] hover:bg-[#003d7a] px-3 py-1.5 rounded-xl transition shadow-sm disabled:opacity-50 cursor-pointer"
                   >
                     {isDetectingLocation ? (
                       <>
@@ -651,7 +651,7 @@ export default function CustomerAddressesPage() {
                   onChange={(e) =>
                     setFormData({ ...formData, category: e.target.value as AddressCategory })
                   }
-                  className="w-full h-10 px-3 text-xs sm:text-sm rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 transition"
+                  className="w-full h-10 px-3 text-xs sm:text-sm rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
                 >
                   <option value="HOME">Residential Home</option>
                   <option value="OFFICE">Corporate Office</option>
@@ -672,7 +672,7 @@ export default function CustomerAddressesPage() {
                   placeholder="e.g. GA-492-1029"
                   value={formData.digitalAddress}
                   onChange={(e) => setFormData({ ...formData, digitalAddress: e.target.value })}
-                  className="w-full h-10 px-3 text-xs sm:text-sm font-mono rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 transition uppercase"
+                  className="w-full h-10 px-3 text-xs sm:text-sm font-mono rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition uppercase"
                 />
               </div>
             </div>
@@ -687,7 +687,7 @@ export default function CustomerAddressesPage() {
                 placeholder="e.g. House 14, Boundary Road"
                 value={formData.areaName}
                 onChange={(e) => setFormData({ ...formData, areaName: e.target.value })}
-                className="w-full h-10 px-3 text-xs sm:text-sm rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 transition"
+                className="w-full h-10 px-3 text-xs sm:text-sm rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
               />
             </div>
 
@@ -700,7 +700,7 @@ export default function CustomerAddressesPage() {
                 placeholder="e.g. Call 0244950505 upon arrival, leave with security reception."
                 value={formData.deliveryInstructions}
                 onChange={(e) => setFormData({ ...formData, deliveryInstructions: e.target.value })}
-                className="w-full p-2.5 text-xs sm:text-sm rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 transition"
+                className="w-full p-2.5 text-xs sm:text-sm rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
               />
             </div>
 
@@ -710,7 +710,7 @@ export default function CustomerAddressesPage() {
                 id="isDefaultAdd"
                 checked={formData.isDefault}
                 onChange={(e) => setFormData({ ...formData, isDefault: e.target.checked })}
-                className="rounded border-gray-300 text-brand-600 focus:ring-brand-500"
+                className="rounded border-gray-300 text-[#0055a4] focus:ring-[#0055a4]"
               />
               <label htmlFor="isDefaultAdd" className="text-xs text-gray-700 dark:text-gray-300 cursor-pointer">
                 Set as my default delivery location for water orders
@@ -728,7 +728,7 @@ export default function CustomerAddressesPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-4 py-2 text-xs font-bold rounded-xl text-white bg-brand-500 hover:bg-brand-600 active:bg-brand-700 transition shadow-xs disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 text-xs font-bold rounded-xl text-white bg-[#0055a4] hover:bg-[#003d7a] active:bg-[#003d7a] transition shadow-sm disabled:opacity-50 cursor-pointer"
               >
                 {isSubmitting ? "Saving..." : "Save Location"}
               </button>
@@ -750,15 +750,15 @@ export default function CustomerAddressesPage() {
 
           <form onSubmit={handleSaveEdit} className="space-y-4">
             {/* Quick Detect / Update with Current Location */}
-            <div className="flex items-center justify-between p-2.5 rounded-xl bg-brand-50/50 dark:bg-brand-950/20 border border-brand-200/80 dark:border-brand-900/60 text-xs">
-              <span className="font-medium text-brand-800 dark:text-sky-300">
+            <div className="flex items-center justify-between p-2.5 rounded-xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200/80 dark:border-blue-900/60 text-xs">
+              <span className="font-medium text-blue-800 dark:text-sky-300">
                 Want to update with current location?
               </span>
               <button
                 type="button"
                 onClick={handleDetectCurrentLocation}
                 disabled={isDetectingLocation}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold text-white bg-brand-500 hover:bg-brand-600 transition shadow-xs disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold text-white bg-[#0055a4] hover:bg-[#003d7a] transition shadow-sm disabled:opacity-50 cursor-pointer"
               >
                 {isDetectingLocation ? "Locating..." : "Use Current GPS"}
               </button>
@@ -774,7 +774,7 @@ export default function CustomerAddressesPage() {
                   onChange={(e) =>
                     setFormData({ ...formData, category: e.target.value as AddressCategory })
                   }
-                  className="w-full h-10 px-3 text-xs sm:text-sm rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 transition"
+                  className="w-full h-10 px-3 text-xs sm:text-sm rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
                 >
                   <option value="HOME">Residential Home</option>
                   <option value="OFFICE">Corporate Office</option>
@@ -794,7 +794,7 @@ export default function CustomerAddressesPage() {
                   required
                   value={formData.digitalAddress}
                   onChange={(e) => setFormData({ ...formData, digitalAddress: e.target.value })}
-                  className="w-full h-10 px-3 text-xs sm:text-sm font-mono rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 transition uppercase"
+                  className="w-full h-10 px-3 text-xs sm:text-sm font-mono rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition uppercase"
                 />
               </div>
             </div>
@@ -808,7 +808,7 @@ export default function CustomerAddressesPage() {
                 required
                 value={formData.areaName}
                 onChange={(e) => setFormData({ ...formData, areaName: e.target.value })}
-                className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 transition"
+                className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
               />
             </div>
 
@@ -820,7 +820,7 @@ export default function CustomerAddressesPage() {
                 rows={2}
                 value={formData.deliveryInstructions}
                 onChange={(e) => setFormData({ ...formData, deliveryInstructions: e.target.value })}
-                className="w-full p-2.5 text-xs sm:text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-brand-500 transition"
+                className="w-full p-2.5 text-xs sm:text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
               />
             </div>
 
@@ -830,7 +830,7 @@ export default function CustomerAddressesPage() {
                 id="isDefaultEdit"
                 checked={formData.isDefault}
                 onChange={(e) => setFormData({ ...formData, isDefault: e.target.checked })}
-                className="rounded border-gray-300 text-brand-600 focus:ring-brand-500"
+                className="rounded border-gray-300 text-[#0055a4] focus:ring-[#0055a4]"
               />
               <label htmlFor="isDefaultEdit" className="text-xs text-gray-700 dark:text-gray-300">
                 Primary delivery location
@@ -848,7 +848,7 @@ export default function CustomerAddressesPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-4 py-2 text-xs font-medium rounded-lg text-white bg-brand-500 hover:bg-brand-600 active:bg-brand-700 transition shadow-theme-xs disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 text-xs font-medium rounded-lg text-white bg-[#0055a4] hover:bg-[#003d7a] active:bg-[#003d7a] transition shadow-sm disabled:opacity-50 cursor-pointer"
               >
                 {isSubmitting ? "Updating..." : "Save Changes"}
               </button>
@@ -881,7 +881,7 @@ export default function CustomerAddressesPage() {
                 type="button"
                 onClick={handleConfirmDelete}
                 disabled={isSubmitting}
-                className="px-4 py-2 text-xs font-medium rounded-lg text-white bg-red-600 hover:bg-red-700 active:bg-red-800 transition shadow-theme-xs disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 text-xs font-medium rounded-lg text-white bg-red-600 hover:bg-red-700 active:bg-red-800 transition shadow-sm disabled:opacity-50 cursor-pointer"
               >
                 {isSubmitting ? "Removing..." : "Remove Location"}
               </button>

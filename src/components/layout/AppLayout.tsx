@@ -2,12 +2,10 @@
 
 import React, { useEffect } from "react";
 import { useSession } from "next-auth/react";
-import { motion } from "framer-motion";
 import { SidebarProvider, useSidebar } from "@/context/SidebarContext";
 import AppHeader from "./AppHeader";
 import AppSidebar from "./AppSidebar";
 import Backdrop from "./Backdrop";
-import MobileDock from "./MobileDock";
 import { SkeletonAppShell } from "@/components/ui/skeleton";
 import type { RoleType } from "@/types/next-auth";
 
@@ -29,27 +27,22 @@ const LayoutContent: React.FC<{
   const activeRole: RoleType = sessionRole || (Array.isArray(role) ? role[0] : role);
 
   return (
-    <div className="min-h-screen bg-[#071E3D] text-gray-900 dark:text-gray-100 flex p-0 sm:p-2.5 lg:p-3 xl:p-3.5 antialiased selection:bg-brand-500 selection:text-white">
+    <div className="flex h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 antialiased selection:bg-[#0055a4] selection:text-white overflow-hidden">
       <AppSidebar role={activeRole} />
       <Backdrop />
 
-      {/* Floating Island: Elevated white canvas with ultra-smooth rounded corners */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.995 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.28, ease: "easeOut" }}
-        className={`flex-1 flex flex-col min-h-[calc(100vh-1rem)] sm:min-h-[calc(100vh-1.5rem)] bg-white dark:bg-gray-950 rounded-none sm:rounded-[28px] lg:rounded-[36px] shadow-2xl shadow-black/35 overflow-hidden transition-all duration-300 ease-in-out ${
-          isSidebarVisible ? "xl:ml-[270px]" : "xl:ml-[84px]"
+      <div
+        className={`flex-1 flex flex-col min-w-0 transition-all duration-300 ease-in-out ${
+          isSidebarVisible ? "xl:ml-64" : "xl:ml-[80px]"
         } ${isMobileOpen ? "ml-0" : ""}`}
       >
         <AppHeader />
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full max-w-[1600px] mx-auto pb-24 lg:pb-8 overflow-y-auto">
-          {children}
+        <main className="flex-1 p-6 overflow-auto">
+          <div className="max-w-[1600px] mx-auto w-full">
+            {children}
+          </div>
         </main>
-      </motion.div>
-
-      {/* Floating Mobile Dock for Task Navigation */}
-      <MobileDock role={activeRole} />
+      </div>
     </div>
   );
 };

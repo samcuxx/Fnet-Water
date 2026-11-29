@@ -263,46 +263,46 @@ function LoginContent() {
   };
 
   return (
-    <AuthPageLayout>
-      {/* Title & Description with Smooth Transition */}
+    <AuthPageLayout glass>
+      {/* Title & Description */}
       <motion.div
         key={smsStep === 2 && authMethod === "sms" ? "title-verify" : "title-signin"}
         initial={{ opacity: 0, y: -6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25 }}
-        className="mb-6 sm:mb-8 text-left"
+        className="mb-5 text-center"
       >
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-gray-900">
+        <h2 className="text-xl font-bold text-white">
           {smsStep === 2 && authMethod === "sms"
             ? "Enter Verification Code"
-            : "Sign In to your Account"}
-        </h1>
-        <p className="mt-2 text-xs sm:text-sm text-gray-500">
+            : "Sign In"}
+        </h2>
+        <p className="mt-1 text-xs text-white/75">
           {smsStep === 2 && authMethod === "sms"
             ? `Enter the 5-digit code sent to ${phone}`
-            : "Welcome back! Enter your details to access your account."}
+            : "Enter your credentials to access your dashboard."}
         </p>
       </motion.div>
 
-      {/* Segmented Method Switcher with Sliding Active Pill */}
+      {/* Segmented Method Switcher */}
       {smsStep === 1 && (
-        <div className="relative grid grid-cols-2 p-1 bg-[#F1F4FA] rounded-2xl mb-6 border border-gray-200/60 select-none">
+        <div className="relative grid grid-cols-2 p-1 bg-white/15 rounded-full mb-5 border border-white/20 select-none">
           <button
             type="button"
             onClick={() => {
               setAuthMethod("password");
               setErrorMsg(null);
             }}
-            className={`relative py-2.5 text-xs font-bold rounded-xl transition-colors cursor-pointer z-10 ${
+            className={`relative py-2 text-xs font-semibold rounded-full transition-colors cursor-pointer z-10 ${
               authMethod === "password"
                 ? "text-gray-900"
-                : "text-gray-500 hover:text-gray-900"
+                : "text-white/80 hover:text-white"
             }`}
           >
             {authMethod === "password" && (
               <motion.div
                 layoutId="authTabIndicator"
-                className="absolute inset-0 bg-white rounded-xl shadow-xs -z-10"
+                className="absolute inset-0 bg-white rounded-full shadow-sm -z-10"
                 transition={{ type: "spring", stiffness: 450, damping: 35 }}
               />
             )}
@@ -314,16 +314,16 @@ function LoginContent() {
               setAuthMethod("sms");
               setErrorMsg(null);
             }}
-            className={`relative py-2.5 text-xs font-bold rounded-xl transition-colors cursor-pointer z-10 ${
+            className={`relative py-2 text-xs font-semibold rounded-full transition-colors cursor-pointer z-10 ${
               authMethod === "sms"
                 ? "text-gray-900"
-                : "text-gray-500 hover:text-gray-900"
+                : "text-white/80 hover:text-white"
             }`}
           >
             {authMethod === "sms" && (
               <motion.div
                 layoutId="authTabIndicator"
-                className="absolute inset-0 bg-white rounded-xl shadow-xs -z-10"
+                className="absolute inset-0 bg-white rounded-full shadow-sm -z-10"
                 transition={{ type: "spring", stiffness: 450, damping: 35 }}
               />
             )}
@@ -332,7 +332,7 @@ function LoginContent() {
         </div>
       )}
 
-      {/* Feedback Alert with Animated Presence */}
+      {/* Feedback Alert */}
       <AnimatePresence>
         {errorMsg && (
           <motion.div
@@ -340,9 +340,9 @@ function LoginContent() {
             animate={{ opacity: 1, y: 0, height: "auto" }}
             exit={{ opacity: 0, y: -8, height: 0 }}
             transition={{ duration: 0.2 }}
-            className="overflow-hidden mb-5"
+            className="overflow-hidden mb-4"
           >
-            <div className="p-3.5 rounded-2xl text-xs bg-red-50 border border-red-200 text-red-600 font-medium">
+            <div className="p-3 rounded-xl text-xs bg-red-500/20 border border-red-400/40 text-red-100 font-medium">
               {errorMsg}
             </div>
           </motion.div>
@@ -359,73 +359,74 @@ function LoginContent() {
             exit={{ opacity: 0, x: 12 }}
             transition={{ duration: 0.22, ease: "easeOut" }}
           >
-            <form onSubmit={handlePasswordSubmit} className="space-y-4 sm:space-y-5">
+            <form onSubmit={handlePasswordSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs sm:text-sm font-bold text-gray-800 mb-2">
-                  Email or Phone Number
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Enter Email or Phone Number"
-                  value={identifier}
-                  onChange={(e) => setIdentifier(e.target.value)}
-                  className="w-full h-12 px-4 rounded-xl sm:rounded-2xl bg-[#F6F8FC] border border-gray-200/90 text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all outline-hidden"
-                />
+                <div className="relative">
+                  <svg className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/80" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
+                    <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
+                  </svg>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Email or Phone Number"
+                    value={identifier}
+                    onChange={(e) => setIdentifier(e.target.value)}
+                    className="w-full pl-11 pr-4 py-3 rounded-full bg-white/20 border border-white/30 text-sm text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50 focus:bg-white/30 transition-all"
+                  />
+                </div>
               </div>
 
               <div>
-                <div className="flex items-center justify-between mb-2">
-                  <label className="text-xs sm:text-sm font-bold text-gray-800">
-                    Password
-                  </label>
-                  <Link
-                    href="/reset-password"
-                    className="text-xs font-semibold text-brand-600 hover:underline"
-                  >
-                    Forgot password?
-                  </Link>
-                </div>
                 <div className="relative">
+                  <svg className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/80" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
+                  </svg>
                   <input
                     type={showPassword ? "text" : "password"}
                     required
-                    placeholder="Enter Password"
+                    placeholder="Password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full h-12 px-4 pr-11 rounded-xl sm:rounded-2xl bg-[#F6F8FC] border border-gray-200/90 text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all outline-hidden"
+                    className="w-full pl-11 pr-11 py-3 rounded-full bg-white/20 border border-white/30 text-sm text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50 focus:bg-white/30 transition-all"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1 cursor-pointer transition"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white p-1 cursor-pointer transition"
                   >
                     {showPassword ? (
-                      <svg className="size-4.5" viewBox="0 0 20 20" fill="currentColor">
+                      <svg className="size-4" viewBox="0 0 20 20" fill="currentColor">
                         <path fillRule="evenodd" d="M3.707 2.293a1 1 0 00-1.414 1.414l14 14a1 1 0 001.414-1.414l-1.473-1.473A10.014 10.014 0 0019.542 10C18.268 5.943 14.478 3 10 3a9.958 9.958 0 00-4.512 1.074l-1.78-1.781zm4.261 4.26l1.514 1.515a2.003 2.003 0 012.45 2.45l1.514 1.514a4 4 0 00-5.478-5.478z" clipRule="evenodd" />
                         <path d="M12.454 16.697L9.75 13.992a4 4 0 01-3.742-3.741L2.335 6.578A9.98 9.98 0 00.458 10c1.274 4.057 5.064 7 9.542 7 .847 0 1.669-.105 2.454-.303z" />
                       </svg>
                     ) : (
-                      <svg className="size-4.5" viewBox="0 0 20 20" fill="currentColor">
+                      <svg className="size-4" viewBox="0 0 20 20" fill="currentColor">
                         <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
                         <path fillRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clipRule="evenodd" />
                       </svg>
                     )}
                   </button>
                 </div>
-              </div>
-
-              <div className="flex items-center justify-between pt-1">
-                <label className="flex items-center gap-2.5 cursor-pointer text-xs sm:text-sm text-gray-600 select-none">
-                  <input
-                    type="checkbox"
-                    checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
-                    className="size-4.5 rounded-md border-gray-300 text-brand-600 focus:ring-brand-500 cursor-pointer"
-                  />
-                  <span>Remember me</span>
-                </label>
+                <div className="flex items-center justify-between mt-2.5 px-1">
+                  <label className="flex items-center gap-2 cursor-pointer text-xs text-white/80 select-none">
+                    <input
+                      type="checkbox"
+                      checked={rememberMe}
+                      onChange={(e) => setRememberMe(e.target.checked)}
+                      className="size-3.5 rounded border-white/40 bg-white/20 text-[#3182CE] cursor-pointer"
+                    />
+                    <span>Remember me</span>
+                  </label>
+                  <Link
+                    href="/reset-password"
+                    className="text-xs font-medium hover:underline"
+                    style={{ color: "#D4AF37" }}
+                  >
+                    Forgot Password?
+                  </Link>
+                </div>
               </div>
 
               <motion.button
@@ -433,9 +434,13 @@ function LoginContent() {
                 whileTap={{ scale: 0.99 }}
                 type="submit"
                 disabled={isLoading}
-                className="w-full h-12 sm:h-13 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold tracking-wider uppercase text-white bg-[#3B66FF] hover:bg-[#2753F0] active:scale-[0.99] shadow-lg shadow-blue-500/25 transition-all disabled:opacity-50 mt-2 cursor-pointer"
+                className="w-full py-3 rounded-full text-xs sm:text-sm font-semibold tracking-wider uppercase text-white shadow-lg transition-all hover:shadow-xl disabled:opacity-50 mt-2 cursor-pointer"
+                style={{
+                  background: "linear-gradient(to right, #2B6CB0, #3182CE)",
+                  boxShadow: "0 4px 14px 0 rgba(43, 108, 176, 0.39)",
+                }}
               >
-                {isLoading ? "Signing In..." : "SIGN IN"}
+                {isLoading ? "Signing In..." : "Login"}
               </motion.button>
             </form>
           </motion.div>
@@ -452,7 +457,7 @@ function LoginContent() {
           >
             <form onSubmit={handleSendCode} className="space-y-4 sm:space-y-5">
               <div>
-                <label className="block text-xs sm:text-sm font-bold text-gray-800 mb-2">
+                <label className="block text-xs font-semibold text-white/90 mb-2">
                   Phone Number
                 </label>
                 <input
@@ -461,9 +466,9 @@ function LoginContent() {
                   placeholder="024 123 4567"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full h-12 px-4 rounded-xl sm:rounded-2xl bg-[#F6F8FC] border border-gray-200/90 text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all outline-hidden font-mono"
+                  className="w-full px-4 py-3 rounded-full bg-white/20 border border-white/30 text-sm text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50 focus:bg-white/30 transition-all font-mono"
                 />
-                <span className="block mt-2 text-xs text-gray-500">
+                <span className="block mt-2 text-xs text-white/70">
                   We will send a 5-digit verification code to this number.
                 </span>
               </div>
@@ -473,7 +478,11 @@ function LoginContent() {
                 whileTap={{ scale: 0.99 }}
                 type="submit"
                 disabled={isLoading}
-                className="w-full h-12 sm:h-13 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold tracking-wider uppercase text-white bg-[#3B66FF] hover:bg-[#2753F0] active:scale-[0.99] shadow-lg shadow-blue-500/25 transition-all disabled:opacity-50 mt-2 cursor-pointer"
+                className="w-full py-3 rounded-full text-xs sm:text-sm font-semibold tracking-wider uppercase text-white shadow-lg transition-all hover:shadow-xl disabled:opacity-50 mt-2 cursor-pointer"
+                style={{
+                  background: "linear-gradient(to right, #2B6CB0, #3182CE)",
+                  boxShadow: "0 4px 14px 0 rgba(43, 108, 176, 0.39)",
+                }}
               >
                 {isLoading ? "Sending Code..." : "SEND CODE"}
               </motion.button>
@@ -492,14 +501,14 @@ function LoginContent() {
           >
             <form onSubmit={handleVerifyOtp} className="space-y-5 sm:space-y-6">
               {devOtp && (
-                <div className="p-3 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-between text-xs">
+                <div className="p-3 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between text-xs">
                   <span className="text-blue-700">
                     Test Code: <strong className="font-mono font-bold">{devOtp}</strong>
                   </span>
                   <button
                     type="button"
                     onClick={() => setOtpDigits(devOtp.split(""))}
-                    className="text-[11px] font-bold text-brand-600 underline cursor-pointer"
+                    className="text-[11px] font-bold text-[#0055a4] underline cursor-pointer"
                   >
                     Auto-Fill
                   </button>
@@ -524,7 +533,7 @@ function LoginContent() {
                       value={otpDigits[index]}
                       onChange={(e) => handleDigitChange(index, e.target.value)}
                       onKeyDown={(e) => handleKeyDown(index, e)}
-                      className="w-12 h-14 sm:w-14 sm:h-16 text-center text-xl sm:text-2xl font-bold font-mono rounded-2xl border border-gray-200/90 bg-[#F6F8FC] text-gray-900 focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all outline-hidden"
+                      className="w-12 h-14 sm:w-14 sm:h-16 text-center text-xl sm:text-2xl font-bold font-mono rounded-xl border border-gray-200/90 bg-gray-50 text-gray-900 focus:bg-white focus:border-[#0055a4] focus:ring-4 focus:ring-[#0055a4]/10 transition-all outline-hidden"
                     />
                   ))}
                 </div>
@@ -551,7 +560,7 @@ function LoginContent() {
                   <button
                     type="button"
                     onClick={handleSendCode}
-                    className="font-bold text-brand-600 hover:underline cursor-pointer"
+                    className="font-bold text-[#0055a4] hover:underline cursor-pointer"
                   >
                     Resend code
                   </button>
@@ -563,7 +572,11 @@ function LoginContent() {
                 whileTap={{ scale: 0.99 }}
                 type="submit"
                 disabled={isLoading || otpDigits.join("").length < 5}
-                className="w-full h-12 sm:h-13 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold tracking-wider uppercase text-white bg-[#3B66FF] hover:bg-[#2753F0] active:scale-[0.99] shadow-lg shadow-blue-500/25 transition-all disabled:opacity-50 cursor-pointer"
+                className="w-full py-3 rounded-full text-xs sm:text-sm font-semibold tracking-wider uppercase text-white shadow-lg transition-all hover:shadow-xl disabled:opacity-50 cursor-pointer"
+                style={{
+                  background: "linear-gradient(to right, #2B6CB0, #3182CE)",
+                  boxShadow: "0 4px 14px 0 rgba(43, 108, 176, 0.39)",
+                }}
               >
                 {isLoading ? "Verifying..." : "VERIFY & SIGN IN"}
               </motion.button>
@@ -573,22 +586,23 @@ function LoginContent() {
       </AnimatePresence>
 
       {/* Footer Registration Link */}
-      <div className="mt-6 sm:mt-8 text-center">
-        <span className="text-xs sm:text-sm text-gray-500">
+      <div className="mt-5 text-center">
+        <span className="text-xs text-white/80">
           Not registered yet?{" "}
           <Link
             href="/register"
-            className="font-bold text-brand-600 hover:underline ml-1"
+            className="font-semibold hover:underline ml-1"
+            style={{ color: "#D4AF37" }}
           >
             Create an account
           </Link>
         </span>
       </div>
 
-      {/* Quick Demo Switcher with Gentle Micro-Interaction */}
-      <div className="mt-6 pt-4 border-t border-gray-100">
+      {/* Quick Demo Switcher */}
+      <div className="mt-5 pt-4 border-t border-white/15">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-[11px] font-medium text-gray-400">
+          <span className="text-[11px] font-medium text-white/60">
             Quick Test Accounts:
           </span>
         </div>
@@ -600,7 +614,7 @@ function LoginContent() {
               whileTap={{ scale: 0.96 }}
               type="button"
               onClick={() => handleSelectDemo(acc)}
-              className="text-[11px] px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-600 font-semibold transition cursor-pointer"
+              className="text-[11px] px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white font-medium border border-white/20 transition cursor-pointer"
             >
               {acc.label}
             </motion.button>
@@ -615,7 +629,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#071E3D] flex items-center justify-center text-white text-sm">
+        <div className="min-h-screen bg-[#003d7a] flex items-center justify-center text-white text-sm">
           Loading sign in...
         </div>
       }

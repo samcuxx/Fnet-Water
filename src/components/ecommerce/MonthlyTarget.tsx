@@ -56,12 +56,12 @@ export default function MonthlyTarget() {
   };
 
   return (
-    <div className="rounded-[28px] border border-gray-100 dark:border-gray-800/80 bg-white dark:bg-gray-900/70 p-5 sm:p-6 shadow-xs flex flex-col justify-between h-full">
+    <div className="rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 shadow-sm flex flex-col justify-between h-full">
       <div>
-        <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">
-          Refill Quota &amp; Bottle Returns
-        </span>
-        <div className="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white tracking-tight mt-3">
+        <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+          Refill Quota &amp; Returns
+        </h3>
+        <div className="text-2xl font-bold text-gray-900 dark:text-white mt-2">
           72%
         </div>
       </div>

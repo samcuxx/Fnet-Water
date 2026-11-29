@@ -49,13 +49,16 @@ layer(base);
   --color-brand-100: #d0e3ff;
   --color-brand-200: #a7c8ff;
   --color-brand-300: #74a7ff;
-  --color-brand-400: #3c7eff;
-  --color-brand-500: #0057b8; /* Primary Brand Blue */
-  --color-brand-600: #004aa3;
-  --color-brand-700: #003c85;
+  --color-brand-400: #3b82f6;
+  --color-brand-500: #0055a4; /* Primary Brand Blue (Template) */
+  --color-brand-600: #004488;
+  --color-brand-700: #003d7a;
   --color-brand-800: #002e67;
   --color-brand-900: #00224d;
   --color-brand-950: #001533;
+  --color-kma: #0055a4;
+  --color-kma-light: #0077cc;
+  --color-kma-dark: #003d7a;
 
   /* Water Light Accent (Cyan/Blue) */
   --color-blue-light-25: #f5fbff;
@@ -326,6 +329,71 @@ body {
     rgba(255, 255, 255, 0.08) 50%,
     rgba(255, 255, 255, 0) 100%
   );
+}
+
+/* Signature 3D Skeuomorphic Icon Tiles (from frontend template) */
+.menu-icon-3d {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.6rem;
+  background: linear-gradient(145deg, var(--c1, #4299e1), var(--c2, #2b6cb0));
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3), inset 1px 1px 2px rgba(255, 255, 255, 0.45),
+    inset -2px -2px 3px rgba(0, 0, 0, 0.25);
+  color: #fff;
+  flex-shrink: 0;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.menu-icon-3d:hover {
+  transform: translateY(-1px);
+  box-shadow: 4px 4px 9px rgba(0, 0, 0, 0.4), inset 1px 1px 2px rgba(255, 255, 255, 0.45);
+}
+.menu-icon-3d:active {
+  transform: translateY(1px);
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.35), inset 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.stat-icon-3d {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.9rem;
+  background: linear-gradient(145deg, var(--c1, #4299e1), var(--c2, #2b6cb0));
+  box-shadow: 3px 3px 7px rgba(0, 0, 0, 0.25), inset 1px 1px 2px rgba(255, 255, 255, 0.45),
+    inset -2px -2px 3px rgba(0, 0, 0, 0.25);
+  color: #fff;
+  flex-shrink: 0;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.stat-icon-3d:hover {
+  transform: translateY(-1px);
+  box-shadow: 4px 4px 9px rgba(0, 0, 0, 0.3), inset 1px 1px 2px rgba(255, 255, 255, 0.45);
+}
+
+/* Custom thin scrollbar matching frontend template */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+.dark ::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }
 
 

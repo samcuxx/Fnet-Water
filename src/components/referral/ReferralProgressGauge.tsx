@@ -77,7 +77,7 @@ export default function ReferralProgressGauge({
   };
 
   return (
-    <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 sm:p-6 shadow-theme-xs flex flex-col justify-between h-full">
+    <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 sm:p-6 shadow-sm flex flex-col justify-between h-full">
       <div>
         <div className="flex items-center justify-between">
           <div>

@@ -104,12 +104,12 @@ export default function RegisterPage() {
   };
 
   return (
-    <AuthPageLayout>
-      <div className="mb-6 sm:mb-8 text-left">
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-gray-900">
+    <AuthPageLayout glass>
+      <div className="mb-5 text-center">
+        <h2 className="text-xl font-bold text-white">
           Create an Account
-        </h1>
-        <p className="mt-2 text-xs sm:text-sm text-gray-500">
+        </h2>
+        <p className="mt-1 text-xs text-white/75">
           Sign up to order pure 19L refills, track dispensers, and manage deliveries.
         </p>
       </div>
@@ -121,9 +121,9 @@ export default function RegisterPage() {
             animate={{ opacity: 1, y: 0, height: "auto" }}
             exit={{ opacity: 0, y: -8, height: 0 }}
             transition={{ duration: 0.2 }}
-            className="overflow-hidden mb-5"
+            className="overflow-hidden mb-4"
           >
-            <div className="p-3.5 rounded-2xl text-xs bg-red-50 border border-red-200 text-red-600 font-medium">
+            <div className="p-3 rounded-xl text-xs bg-red-500/20 border border-red-400/40 text-red-100 font-medium">
               {errorMsg}
             </div>
           </motion.div>
@@ -137,18 +137,18 @@ export default function RegisterPage() {
             animate={{ opacity: 1, y: 0, height: "auto" }}
             exit={{ opacity: 0, y: -8, height: 0 }}
             transition={{ duration: 0.2 }}
-            className="overflow-hidden mb-5"
+            className="overflow-hidden mb-4"
           >
-            <div className="p-3.5 rounded-2xl text-xs bg-green-50 border border-green-200 text-green-700 font-medium">
+            <div className="p-3 rounded-xl text-xs bg-emerald-500/20 border border-emerald-400/40 text-emerald-100 font-medium">
               {successMsg}
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-3.5">
         <div>
-          <label className="block text-xs sm:text-sm font-bold text-gray-800 mb-1.5">
+          <label className="block text-xs font-semibold text-white/90 mb-1.5">
             Full Name
           </label>
           <input
@@ -157,13 +157,13 @@ export default function RegisterPage() {
             placeholder="e.g. Kwabena Mensah"
             value={formData.name}
             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-            className="w-full h-11 sm:h-12 px-4 rounded-xl sm:rounded-2xl bg-[#F6F8FC] border border-gray-200/90 text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all outline-hidden"
+            className="w-full px-4 py-2.5 rounded-full bg-white/20 border border-white/30 text-sm text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50 focus:bg-white/30 transition-all"
           />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs sm:text-sm font-bold text-gray-800 mb-1.5">
+            <label className="block text-xs font-semibold text-white/90 mb-1.5">
               Phone Number
             </label>
             <input
@@ -172,12 +172,12 @@ export default function RegisterPage() {
               placeholder="024 123 4567"
               value={formData.phone}
               onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-              className="w-full h-11 sm:h-12 px-4 rounded-xl sm:rounded-2xl bg-[#F6F8FC] border border-gray-200/90 text-sm font-mono text-gray-900 placeholder:text-gray-400 focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all outline-hidden"
+              className="w-full px-4 py-2.5 rounded-full bg-white/20 border border-white/30 text-sm font-mono text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50 focus:bg-white/30 transition-all"
             />
           </div>
 
           <div>
-            <label className="block text-xs sm:text-sm font-bold text-gray-800 mb-1.5">
+            <label className="block text-xs font-semibold text-white/90 mb-1.5">
               Email
             </label>
             <input
@@ -186,14 +186,14 @@ export default function RegisterPage() {
               placeholder="name@example.com"
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              className="w-full h-11 sm:h-12 px-4 rounded-xl sm:rounded-2xl bg-[#F6F8FC] border border-gray-200/90 text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all outline-hidden"
+              className="w-full px-4 py-2.5 rounded-full bg-white/20 border border-white/30 text-sm text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50 focus:bg-white/30 transition-all"
             />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs sm:text-sm font-bold text-gray-800 mb-1.5">
+            <label className="block text-xs font-semibold text-white/90 mb-1.5">
               Password
             </label>
             <div className="relative">
@@ -203,13 +203,13 @@ export default function RegisterPage() {
                 placeholder="At least 6 chars"
                 value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                className="w-full h-11 sm:h-12 px-4 pr-10 rounded-xl sm:rounded-2xl bg-[#F6F8FC] border border-gray-200/90 text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all outline-hidden"
+                className="w-full px-4 pr-10 py-2.5 rounded-full bg-white/20 border border-white/30 text-sm text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50 focus:bg-white/30 transition-all"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1 cursor-pointer transition"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-white/70 hover:text-white p-1 cursor-pointer transition"
               >
                 {showPassword ? (
                   <svg className="size-4" viewBox="0 0 20 20" fill="currentColor">
@@ -227,7 +227,7 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label className="block text-xs sm:text-sm font-bold text-gray-800 mb-1.5">
+            <label className="block text-xs font-semibold text-white/90 mb-1.5">
               Confirm Password
             </label>
             <div className="relative">
@@ -239,13 +239,13 @@ export default function RegisterPage() {
                 onChange={(e) =>
                   setFormData({ ...formData, confirmPassword: e.target.value })
                 }
-                className="w-full h-11 sm:h-12 px-4 pr-10 rounded-xl sm:rounded-2xl bg-[#F6F8FC] border border-gray-200/90 text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all outline-hidden"
+                className="w-full px-4 pr-10 py-2.5 rounded-full bg-white/20 border border-white/30 text-sm text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50 focus:bg-white/30 transition-all"
               />
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                 aria-label={showConfirmPassword ? "Hide password" : "Show password"}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1 cursor-pointer transition"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-white/70 hover:text-white p-1 cursor-pointer transition"
               >
                 {showConfirmPassword ? (
                   <svg className="size-4" viewBox="0 0 20 20" fill="currentColor">
@@ -264,7 +264,7 @@ export default function RegisterPage() {
         </div>
 
         <div>
-          <label className="block text-xs sm:text-sm font-bold text-gray-800 mb-1.5">
+          <label className="block text-xs font-semibold text-white/90 mb-1.5">
             Referral Code (Optional)
           </label>
           <input
@@ -274,7 +274,7 @@ export default function RegisterPage() {
             onChange={(e) =>
               setFormData({ ...formData, referralCode: e.target.value.toUpperCase() })
             }
-            className="w-full h-11 sm:h-12 px-4 rounded-xl sm:rounded-2xl bg-[#F6F8FC] border border-gray-200/90 text-sm font-mono text-gray-900 placeholder:text-gray-400 focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all outline-hidden"
+            className="w-full px-4 py-2.5 rounded-full bg-white/20 border border-white/30 text-sm font-mono text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50 focus:bg-white/30 transition-all"
           />
         </div>
 
@@ -283,18 +283,23 @@ export default function RegisterPage() {
           whileTap={{ scale: 0.99 }}
           type="submit"
           disabled={isLoading}
-          className="w-full h-12 sm:h-13 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold tracking-wider uppercase text-white bg-[#3B66FF] hover:bg-[#2753F0] active:scale-[0.99] shadow-lg shadow-blue-500/25 transition-all disabled:opacity-50 mt-4 cursor-pointer"
+          className="w-full py-3 rounded-full text-xs sm:text-sm font-semibold tracking-wider uppercase text-white shadow-lg transition-all hover:shadow-xl disabled:opacity-50 mt-2 cursor-pointer"
+          style={{
+            background: "linear-gradient(to right, #2B6CB0, #3182CE)",
+            boxShadow: "0 4px 14px 0 rgba(43, 108, 176, 0.39)",
+          }}
         >
-          {isLoading ? "Creating Account..." : "CREATE ACCOUNT"}
+          {isLoading ? "Creating Account..." : "Create Account"}
         </motion.button>
       </form>
 
-      <div className="mt-6 sm:mt-8 text-center">
-        <span className="text-xs sm:text-sm text-gray-500">
+      <div className="mt-5 text-center">
+        <span className="text-xs text-white/80">
           Already have an account?{" "}
           <Link
             href="/login"
-            className="font-bold text-brand-600 hover:underline ml-1"
+            className="font-semibold hover:underline ml-1"
+            style={{ color: "#D4AF37" }}
           >
             Sign In
           </Link>

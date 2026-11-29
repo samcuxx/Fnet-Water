@@ -172,7 +172,7 @@ export default function NotificationDropdown() {
         type="button"
         onClick={toggleDropdown}
         aria-label="View notifications"
-        className="relative flex items-center justify-center size-9 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition shadow-xs focus:outline-hidden cursor-pointer"
+        className="relative flex items-center justify-center size-9 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition shadow-sm focus:outline-hidden cursor-pointer"
       >
         <svg
           className="size-4.5"
@@ -190,7 +190,7 @@ export default function NotificationDropdown() {
         </svg>
 
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-brand-500 text-[10px] font-bold text-white ring-2 ring-white dark:ring-gray-950 animate-pulse">
+          <span className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-[#0055a4] text-[10px] font-bold text-white ring-2 ring-white dark:ring-gray-950 animate-pulse">
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
@@ -198,7 +198,7 @@ export default function NotificationDropdown() {
 
       {/* Dropdown Menu Panel */}
       {isOpen && (
-        <div className="absolute right-0 top-full mt-2 w-80 sm:w-96 rounded-2xl border border-gray-200/90 dark:border-gray-800/90 bg-white/95 dark:bg-gray-900/95 shadow-2xl backdrop-blur-xl z-50 overflow-hidden flex flex-col">
+        <div className="absolute right-0 top-full mt-2 w-80 sm:w-96 rounded-xl border border-gray-200/90 dark:border-gray-800/90 bg-white/95 dark:bg-gray-900/95 shadow-2xl backdrop-blur-xl z-50 overflow-hidden flex flex-col">
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-800/80 bg-gray-50/50 dark:bg-gray-950/40">
             <div className="flex items-center gap-2">
@@ -206,7 +206,7 @@ export default function NotificationDropdown() {
                 Notification Center
               </h4>
               {unreadCount > 0 && (
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-sky-300">
+                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-blue-100 text-[#003d7a] dark:bg-[#0055a4]/20 dark:text-sky-300">
                   {unreadCount} unread
                 </span>
               )}
@@ -215,7 +215,7 @@ export default function NotificationDropdown() {
               <button
                 type="button"
                 onClick={handleMarkAllRead}
-                className="text-[11px] font-semibold text-brand-600 dark:text-sky-400 hover:text-brand-800 dark:hover:text-sky-300 transition cursor-pointer"
+                className="text-[11px] font-semibold text-[#0055a4] dark:text-sky-400 hover:text-blue-800 dark:hover:text-sky-300 transition cursor-pointer"
               >
                 Mark all read
               </button>
@@ -301,7 +301,7 @@ export default function NotificationDropdown() {
                   onClick={() => handleNotificationClick(notif)}
                   className={`p-3.5 flex items-start gap-3 hover:bg-gray-50/80 dark:hover:bg-gray-800/40 transition cursor-pointer group ${
                     !notif.isRead
-                      ? "bg-brand-50/25 dark:bg-brand-950/20"
+                      ? "bg-blue-50/25 dark:bg-blue-950/20"
                       : "bg-transparent"
                   }`}
                 >
@@ -309,7 +309,7 @@ export default function NotificationDropdown() {
                   <div
                     className={`size-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
                       notif.type === "ORDER"
-                        ? "bg-brand-100 text-brand-600 dark:bg-brand-950 dark:text-sky-300"
+                        ? "bg-blue-100 text-[#0055a4] dark:bg-blue-950 dark:text-sky-300"
                         : notif.type === "DELIVERY"
                         ? "bg-emerald-100 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-300"
                         : notif.type === "REWARD"
@@ -408,7 +408,7 @@ export default function NotificationDropdown() {
             <Link
               href="/notifications"
               onClick={() => setIsOpen(false)}
-              className="text-xs font-bold text-brand-600 dark:text-sky-400 hover:text-brand-800 dark:hover:text-sky-300 transition"
+              className="text-xs font-bold text-[#0055a4] dark:text-sky-400 hover:text-blue-800 dark:hover:text-sky-300 transition"
             >
               View all notifications →
             </Link>

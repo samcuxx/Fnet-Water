@@ -39,7 +39,7 @@ export const Radio: React.FC<RadioProps> = ({
         defaultChecked={defaultChecked}
         disabled={disabled}
         onChange={(e) => onChange?.(e.target.value)}
-        className="size-4 border-gray-300 dark:border-gray-700 text-brand-600 focus:ring-brand-500/20 dark:bg-gray-800"
+        className="size-4 border-gray-300 dark:border-gray-700 text-[#0055a4] focus:ring-[#0055a4]/20 dark:bg-gray-800"
       />
       {label && <span>{label}</span>}
     </label>
