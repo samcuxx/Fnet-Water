@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useTheme } from "next-themes";
 import { motion } from "framer-motion";
+import { Sun, Moon, ArrowLeft } from "lucide-react";
 import Logo from "../brand/Logo";
 
 interface AuthPageLayoutProps {
@@ -12,67 +12,76 @@ interface AuthPageLayoutProps {
   glass?: boolean;
 }
 
-export default function AuthPageLayout({ children, glass = false }: AuthPageLayoutProps) {
-  const { setTheme } = useTheme();
+export default function AuthPageLayout({ children }: AuthPageLayoutProps) {
+  const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
 
-  // Enforce light mode on authentication pages
   useEffect(() => {
-    setTheme("light");
-  }, [setTheme]);
+    setMounted(true);
+  }, []);
+
+  const isDark = mounted && resolvedTheme === "dark";
 
   return (
-    <div className="min-h-screen w-full relative overflow-hidden bg-[#0B1F3A] selection:bg-[#0055a4] selection:text-white">
-      {/* Background image + dark blue atmospheric overlay + blurred orbs matching frontend template */}
-      <div className="absolute inset-0">
-        <Image
-          src="/images/auth/auth-illustration.jpg"
-          alt="FNet Water Hub Pure Water Delivery"
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover opacity-40"
-        />
-      </div>
-      <div className="absolute inset-0 bg-blue-900/50" />
-      <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-white/10 blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-white/10 blur-3xl pointer-events-none" />
+    <div className="min-h-screen w-full relative overflow-x-hidden bg-[#F2F2F7] dark:bg-[#000000] text-[#1C1C1E] dark:text-white antialiased selection:bg-[#007AFF] selection:text-white">
+      {/* Subtle Apple Health Atmospheric Top Glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 h-[380px] bg-gradient-to-b from-[#007AFF]/14 via-[#30B0C7]/[0.04] to-transparent dark:from-[#0A84FF]/18 dark:via-[#64D2FF]/[0.05] to-transparent z-0"
+      />
 
-      <div className="relative z-10 flex items-center justify-center min-h-screen p-4 sm:p-6">
+      {/* Top Bar */}
+      <div className="relative z-10 max-w-md mx-auto px-4 pt-5 flex items-center justify-between">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/80 dark:bg-[#1C1C1E]/85 backdrop-blur-md text-[13px] font-semibold text-[#1C1C1E] dark:text-white shadow-[0_2px_10px_rgba(0,0,0,0.04)] dark:shadow-none hover:scale-[1.02] transition"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          Home
+        </Link>
+
+        <button
+          type="button"
+          onClick={() => setTheme(isDark ? "light" : "dark")}
+          aria-label="Toggle appearance"
+          className="size-9 rounded-full bg-white/80 dark:bg-[#1C1C1E]/85 backdrop-blur-md flex items-center justify-center text-[#1C1C1E] dark:text-white shadow-[0_2px_10px_rgba(0,0,0,0.04)] dark:shadow-none hover:scale-105 transition cursor-pointer"
+        >
+          {isDark ? (
+            <Sun className="size-4 text-[#FF9F0A]" />
+          ) : (
+            <Moon className="size-4 text-[#007AFF]" />
+          )}
+        </button>
+      </div>
+
+      <div className="relative z-10 flex items-center justify-center px-4 py-6 sm:py-10">
         <div className="w-full max-w-md">
-          {/* Top Centered Brand Header matching frontend LoginPage */}
+          {/* Clean Brand Header */}
           <div className="flex flex-col items-center mb-6">
-            <div className="w-16 h-16 bg-white/20 backdrop-blur-md rounded-xl flex items-center justify-center mb-4 overflow-hidden border border-white/30 shadow-lg">
-              <Logo size="md" variant="dark" iconOnly />
+            <div className="w-16 h-16 rounded-2xl bg-white dark:bg-[#1C1C1E] flex items-center justify-center mb-3.5 shadow-[0_4px_20px_rgba(0,0,0,0.06)] dark:shadow-none">
+              <Logo size="md" iconOnly />
             </div>
-            <h1 className="text-2xl font-bold text-center" style={{ color: "#D4AF37" }}>
+            <h1 className="text-[24px] font-extrabold tracking-tight text-[#1C1C1E] dark:text-white text-center">
               FNet Water Hub
             </h1>
-            <p className="text-white/80 text-sm mt-1 text-center">
-              Water Supply &amp; Smart Dispenser System
+            <p className="text-[13px] font-medium text-[#8E8E93] mt-0.5 text-center">
+              Pure Water Supply &amp; Smart Dispensers
             </p>
           </div>
 
-          {/* Glassmorphic Card */}
+          {/* Borderless Apple-style Surface Card */}
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, ease: "easeOut" }}
-            className={`rounded-2xl backdrop-blur-xl shadow-2xl p-6 sm:p-8 ${
-              glass
-                ? "bg-white/10 border border-white/20 text-white"
-                : "bg-white/95 border border-white/30 text-gray-900"
-            }`}
+            transition={{ duration: 0.35, ease: "easeOut" }}
+            className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-6 sm:p-8 shadow-[0_4px_24px_rgba(0,0,0,0.04)] dark:shadow-none"
           >
             {children}
           </motion.div>
 
-          {/* Footer Bar */}
-          <div className="mt-5 flex items-center justify-between text-xs text-white/70 px-1">
-            <Link href="/" className="hover:text-white transition font-medium">
-              ← Back to Home
-            </Link>
-            <span>&copy; {new Date().getFullYear()} FNet Water Hub · Ghana</span>
-          </div>
+          <p className="mt-6 text-center text-[12px] font-medium text-[#8E8E93]">
+            &copy; {new Date().getFullYear()} FNet Water Hub
+          </p>
         </div>
       </div>
     </div>

@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { Cpu, AlertTriangle, CheckCircle2, Droplets } from "lucide-react";
+import { Cpu, AlertTriangle, CheckCircle2, Droplets, X } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
@@ -35,6 +35,9 @@ export default function AdminDispensersPage() {
   const [faults, setFaults] = useState<DispenserFault[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<DispenserFilter>("ALL");
+  const [editingUnit, setEditingUnit] = useState<DispenserUnit | null>(null);
+  const [nextStatus, setNextStatus] = useState("AVAILABLE");
+  const [saving, setSaving] = useState(false);
 
   const loadDispensers = useCallback(async () => {
     try {
@@ -251,15 +254,20 @@ export default function AdminDispensersPage() {
                         </p>
                       </div>
                     </div>
-                    <span
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 ${
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingUnit(unit);
+                        setNextStatus(unit.status || "AVAILABLE");
+                      }}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 cursor-pointer hover:opacity-85 transition ${
                         isFaulty
                           ? "bg-[#FF9500]/12 text-[#FF9500]"
                           : "bg-[#34C759]/12 text-[#34C759]"
                       }`}
                     >
                       {(unit.status || "ACTIVE").replaceAll("_", " ")}
-                    </span>
+                    </button>
                   </div>
 
                   {typeof level === "number" && (
@@ -284,6 +292,86 @@ export default function AdminDispensersPage() {
                 </div>
               );
             })}
+          </div>
+        )}
+
+        {editingUnit && (
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+            <div className="w-full max-w-md rounded-3xl bg-white dark:bg-[#1C1C1E] p-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-[18px] font-bold text-[#1C1C1E] dark:text-white">
+                    Update Dispenser Status
+                  </h3>
+                  <p className="text-[13px] text-[#8E8E93] mt-0.5">
+                    {editingUnit.serialNumber || editingUnit.id}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setEditingUnit(null)}
+                  className="w-8 h-8 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] flex items-center justify-center text-[#8E8E93]"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="space-y-2">
+                {[
+                  "AVAILABLE",
+                  "INSTALLED_ON_PLAN",
+                  "INSTALLED_OWNED",
+                  "MAINTENANCE",
+                  "FAULTY",
+                ].map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setNextStatus(st)}
+                    className={`w-full rounded-2xl p-3.5 text-left text-[14px] font-semibold transition ${
+                      nextStatus === st
+                        ? "bg-[#34C759]/12 text-[#34C759] ring-2 ring-[#34C759]"
+                        : "bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#1C1C1E] dark:text-white"
+                    }`}
+                  >
+                    {st.replaceAll("_", " ")}
+                  </button>
+                ))}
+              </div>
+              <div className="flex gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingUnit(null)}
+                  className="flex-1 h-11 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] font-semibold text-[#1C1C1E] dark:text-white"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={async () => {
+                    setSaving(true);
+                    try {
+                      const res = await fetch(
+                        `/api/inventory/dispensers/${encodeURIComponent(editingUnit.id)}`,
+                        {
+                          method: "PATCH",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ status: nextStatus }),
+                        }
+                      );
+                      if (res.ok) {
+                        setEditingUnit(null);
+                        await loadDispensers();
+                      }
+                    } finally {
+                      setSaving(false);
+                    }
+                  }}
+                  className="flex-1 h-11 rounded-full bg-[#34C759] text-white text-[14px] font-semibold disabled:opacity-50"
+                >
+                  {saving ? "Saving..." : "Save Status"}
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </div>

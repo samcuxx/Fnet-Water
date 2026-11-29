@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Search, Users, Plus, X, ShieldCheck } from "lucide-react";
+import { Search, Users, Plus, X, ShieldCheck, Pencil, Trash2 } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import type { RoleType, StatusType } from "@/types/next-auth";
@@ -31,7 +31,8 @@ export default function AdminUsersPage() {
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<RoleFilter>(initialRole);
 
-  const [addOpen, setAddOpen] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingUser, setEditingUser] = useState<StaffMember | null>(null);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -70,9 +71,28 @@ export default function AdminUsersPage() {
     });
   }, [staff, search, roleFilter]);
 
+  const openCreate = () => {
+    setEditingUser(null);
+    setName("");
+    setEmail("");
+    setPhone("");
+    setPassword("");
+    setRole(roleFilter !== "ALL" ? roleFilter : "DRIVER");
+    setModalOpen(true);
+  };
+
+  const openEdit = (user: StaffMember) => {
+    setEditingUser(user);
+    setName(user.name);
+    setEmail(user.email);
+    setPhone(user.phone);
+    setPassword("");
+    setRole(user.role);
+    setModalOpen(true);
+  };
+
   const handleToggleStatus = async (user: StaffMember) => {
-    const nextStatus: StatusType =
-      user.status === "ACTIVE" ? "INACTIVE" : "ACTIVE";
+    const nextStatus: StatusType = user.status === "ACTIVE" ? "INACTIVE" : "ACTIVE";
     try {
       const res = await fetch("/api/admin/users", {
         method: "PATCH",
@@ -90,30 +110,77 @@ export default function AdminUsersPage() {
     }
   };
 
-  const handleCreate = async (e: React.FormEvent) => {
+  const handleDelete = async (user: StaffMember) => {
+    try {
+      const res = await fetch(`/api/admin/users?userId=${encodeURIComponent(user.id)}`, {
+        method: "DELETE",
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.success) {
+        setFeedback({ type: "ok", text: `${user.name} removed.` });
+        await loadStaff();
+      } else {
+        setFeedback({ type: "err", text: json.message || "Could not delete staff member." });
+      }
+    } catch {
+      setFeedback({ type: "err", text: "Network error deleting staff member." });
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     setFeedback(null);
     try {
-      const res = await fetch("/api/admin/users", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, phone, password, role }),
-      });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok || !json.success) {
-        setFeedback({ type: "err", text: json.message || "Failed to create staff member." });
+      if (editingUser) {
+        const res = await fetch("/api/admin/users", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userId: editingUser.id,
+            action: "edit",
+            name,
+            email,
+            phone,
+            role,
+          }),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.success) {
+          setFeedback({ type: "err", text: json.message || "Failed to update staff member." });
+        } else {
+          if (password.trim().length >= 6) {
+            await fetch("/api/admin/users", {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                userId: editingUser.id,
+                action: "password",
+                password: password.trim(),
+              }),
+            });
+          }
+          setFeedback({ type: "ok", text: "Staff member updated." });
+          setModalOpen(false);
+          await loadStaff();
+        }
       } else {
-        setFeedback({ type: "ok", text: json.message || "Staff member added." });
-        setAddOpen(false);
-        setName("");
-        setEmail("");
-        setPhone("");
-        setPassword("");
-        await loadStaff();
+        const res = await fetch("/api/admin/users", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, phone, password, role }),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.success) {
+          setFeedback({ type: "err", text: json.message || "Failed to create staff member." });
+        } else {
+          setFeedback({ type: "ok", text: json.message || "Staff member added." });
+          setModalOpen(false);
+          await loadStaff();
+        }
       }
     } catch {
-      setFeedback({ type: "err", text: "Network error creating staff member." });
+      setFeedback({ type: "err", text: "Network error saving staff member." });
     } finally {
       setSaving(false);
     }
@@ -129,8 +196,8 @@ export default function AdminUsersPage() {
           rightElement={
             <button
               type="button"
-              onClick={() => setAddOpen(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0A84FF] text-white text-[13px] font-semibold active:scale-95 transition-transform"
+              onClick={openCreate}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0A84FF] text-white text-[13px] font-semibold active:scale-95 transition-transform cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               Add Staff
@@ -231,39 +298,59 @@ export default function AdminUsersPage() {
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => handleToggleStatus(user)}
-                    className={`px-3 py-1.5 rounded-full text-[12px] font-semibold shrink-0 transition-colors ${
-                      active
-                        ? "bg-[#34C759]/12 text-[#34C759]"
-                        : "bg-[#FF3B30]/12 text-[#FF3B30]"
-                    }`}
-                  >
-                    {active ? "Active" : "Inactive"}
-                  </button>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleStatus(user)}
+                      className={`px-3 py-1.5 rounded-full text-[12px] font-semibold transition-colors ${
+                        active
+                          ? "bg-[#34C759]/12 text-[#34C759]"
+                          : "bg-[#FF3B30]/12 text-[#FF3B30]"
+                      }`}
+                    >
+                      {active ? "Active" : "Inactive"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openEdit(user)}
+                      aria-label={`Edit ${user.name}`}
+                      className="w-8 h-8 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] flex items-center justify-center text-[#1C1C1E] dark:text-white"
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                    </button>
+                    {user.id !== "usr_admin_001" && (
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(user)}
+                        aria-label={`Delete ${user.name}`}
+                        className="w-8 h-8 rounded-full bg-[#FF3B30]/12 flex items-center justify-center text-[#FF3B30]"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
                 </div>
               );
             })}
           </div>
         )}
 
-        {addOpen && (
+        {modalOpen && (
           <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm p-4">
             <form
-              onSubmit={handleCreate}
+              onSubmit={handleSubmit}
               className="w-full max-w-md rounded-3xl bg-white dark:bg-[#1C1C1E] p-6 space-y-4"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-5 h-5 text-[#0A84FF]" />
                   <h3 className="text-[18px] font-bold text-[#1C1C1E] dark:text-white">
-                    Add Staff Member
+                    {editingUser ? "Edit Staff Member" : "Add Staff Member"}
                   </h3>
                 </div>
                 <button
                   type="button"
-                  onClick={() => setAddOpen(false)}
+                  onClick={() => setModalOpen(false)}
                   className="w-8 h-8 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] flex items-center justify-center text-[#8E8E93]"
                 >
                   <X className="w-4 h-4" />
@@ -306,18 +393,22 @@ export default function AdminUsersPage() {
                 </select>
                 <input
                   type="password"
-                  required
-                  minLength={6}
+                  required={!editingUser}
+                  minLength={editingUser ? 0 : 6}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Initial Password (min 6 chars)"
+                  placeholder={
+                    editingUser
+                      ? "New Password (optional, min 6 chars)"
+                      : "Initial Password (min 6 chars)"
+                  }
                   className="w-full h-11 px-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] text-[#1C1C1E] dark:text-white focus:outline-none"
                 />
               </div>
               <div className="flex gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => setAddOpen(false)}
+                  onClick={() => setModalOpen(false)}
                   className="flex-1 h-11 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] font-semibold text-[#1C1C1E] dark:text-white"
                 >
                   Cancel
@@ -327,7 +418,7 @@ export default function AdminUsersPage() {
                   disabled={saving}
                   className="flex-1 h-11 rounded-full bg-[#0A84FF] text-white text-[14px] font-semibold disabled:opacity-50"
                 >
-                  {saving ? "Creating..." : "Create"}
+                  {saving ? "Saving..." : editingUser ? "Save Changes" : "Create"}
                 </button>
               </div>
             </form>

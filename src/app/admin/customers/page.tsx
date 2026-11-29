@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Search, UserCheck } from "lucide-react";
+import { Search, UserCheck, Plus, Pencil, Trash2, X } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
@@ -18,6 +18,14 @@ export default function AdminCustomersPage() {
   const [customers, setCustomers] = useState<CustomerRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingCustomer, setEditingCustomer] = useState<CustomerRecord | null>(null);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
   const loadCustomers = useCallback(async () => {
     try {
@@ -47,6 +55,86 @@ export default function AdminCustomersPage() {
     );
   }, [customers, search]);
 
+  const openCreate = () => {
+    setEditingCustomer(null);
+    setName("");
+    setEmail("");
+    setPhone("");
+    setModalOpen(true);
+  };
+
+  const openEdit = (c: CustomerRecord) => {
+    setEditingCustomer(c);
+    setName(c.name);
+    setEmail(c.email);
+    setPhone(c.phone);
+    setModalOpen(true);
+  };
+
+  const handleToggleStatus = async (c: CustomerRecord) => {
+    const nextStatus = c.status === "INACTIVE" ? "ACTIVE" : "INACTIVE";
+    try {
+      const res = await fetch("/api/admin/customers", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ customerId: c.id, status: nextStatus }),
+      });
+      if (res.ok) await loadCustomers();
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleDelete = async (c: CustomerRecord) => {
+    try {
+      const res = await fetch(
+        `/api/admin/customers?customerId=${encodeURIComponent(c.id)}`,
+        { method: "DELETE" }
+      );
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.success) {
+        setFeedback({ type: "ok", text: `${c.name} removed.` });
+        await loadCustomers();
+      } else {
+        setFeedback({ type: "err", text: json.message || "Could not delete customer." });
+      }
+    } catch {
+      setFeedback({ type: "err", text: "Network error deleting customer." });
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    setFeedback(null);
+    try {
+      const res = await fetch("/api/admin/customers", {
+        method: editingCustomer ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(
+          editingCustomer
+            ? { customerId: editingCustomer.id, name, email, phone }
+            : { name, email, phone }
+        ),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        setFeedback({ type: "err", text: json.message || "Could not save customer." });
+      } else {
+        setFeedback({
+          type: "ok",
+          text: editingCustomer ? "Customer updated." : "Customer added.",
+        });
+        setModalOpen(false);
+        await loadCustomers();
+      }
+    } catch {
+      setFeedback({ type: "err", text: "Network error saving customer." });
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <AppLayout role="ADMIN">
       <div className="space-y-5 pb-8">
@@ -54,7 +142,32 @@ export default function AdminCustomersPage() {
           title="Customers"
           subtitle={`${customers.length} registered accounts`}
           backHref="/admin"
+          rightElement={
+            <button
+              type="button"
+              onClick={openCreate}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0A84FF] text-white text-[13px] font-semibold active:scale-95 transition-transform cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              Add Customer
+            </button>
+          }
         />
+
+        {feedback && (
+          <div
+            className={`rounded-2xl px-4 py-3 text-[13px] font-medium flex items-center justify-between ${
+              feedback.type === "ok"
+                ? "bg-[#34C759]/12 text-[#34C759]"
+                : "bg-[#FF3B30]/12 text-[#FF3B30]"
+            }`}
+          >
+            <span>{feedback.text}</span>
+            <button onClick={() => setFeedback(null)} className="p-1">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
 
         <div className="relative">
           <Search className="w-4 h-4 text-[#8E8E93] absolute left-4 top-1/2 -translate-y-1/2" />
@@ -92,7 +205,7 @@ export default function AdminCustomersPage() {
         ) : (
           <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] divide-y divide-[#F2F2F7] dark:divide-[#2C2C2E] overflow-hidden">
             {filtered.map((c) => {
-              const active = c.status !== "SUSPENDED";
+              const active = c.status !== "INACTIVE";
               return (
                 <div
                   key={c.id}
@@ -118,18 +231,102 @@ export default function AdminCustomersPage() {
                       </p>
                     </div>
                   </div>
-                  <span
-                    className={`px-3 py-1 rounded-full text-[11.5px] font-semibold shrink-0 ${
-                      active
-                        ? "bg-[#34C759]/12 text-[#34C759]"
-                        : "bg-[#FF3B30]/12 text-[#FF3B30]"
-                    }`}
-                  >
-                    {active ? "Active" : "Suspended"}
-                  </span>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleStatus(c)}
+                      className={`px-3 py-1 rounded-full text-[11.5px] font-semibold ${
+                        active
+                          ? "bg-[#34C759]/12 text-[#34C759]"
+                          : "bg-[#FF3B30]/12 text-[#FF3B30]"
+                      }`}
+                    >
+                      {active ? "Active" : "Inactive"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openEdit(c)}
+                      aria-label={`Edit ${c.name}`}
+                      className="w-8 h-8 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] flex items-center justify-center text-[#1C1C1E] dark:text-white"
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(c)}
+                      aria-label={`Delete ${c.name}`}
+                      className="w-8 h-8 rounded-full bg-[#FF3B30]/12 flex items-center justify-center text-[#FF3B30]"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
               );
             })}
+          </div>
+        )}
+
+        {modalOpen && (
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+            <form
+              onSubmit={handleSubmit}
+              className="w-full max-w-md rounded-3xl bg-white dark:bg-[#1C1C1E] p-6 space-y-4"
+            >
+              <div className="flex items-center justify-between">
+                <h3 className="text-[18px] font-bold text-[#1C1C1E] dark:text-white">
+                  {editingCustomer ? "Edit Customer" : "Add Customer"}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="w-8 h-8 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] flex items-center justify-center text-[#8E8E93]"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="space-y-3">
+                <input
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Full Name"
+                  className="w-full h-11 px-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] text-[#1C1C1E] dark:text-white focus:outline-none"
+                />
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Email Address"
+                  className="w-full h-11 px-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] text-[#1C1C1E] dark:text-white focus:outline-none"
+                />
+                <input
+                  type="tel"
+                  required
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="Phone Number"
+                  className="w-full h-11 px-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] text-[#1C1C1E] dark:text-white focus:outline-none"
+                />
+              </div>
+              <div className="flex gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="flex-1 h-11 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] font-semibold text-[#1C1C1E] dark:text-white"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="flex-1 h-11 rounded-full bg-[#0A84FF] text-white text-[14px] font-semibold disabled:opacity-50"
+                >
+                  {saving ? "Saving..." : editingCustomer ? "Save Changes" : "Create"}
+                </button>
+              </div>
+            </form>
           </div>
         )}
       </div>

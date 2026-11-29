@@ -22,6 +22,7 @@ import {
   Sun,
   Moon,
   Droplets,
+  SlidersHorizontal,
 } from "lucide-react";
 import Logo from "@/components/brand/Logo";
 
@@ -84,6 +85,7 @@ const ADMIN_SECONDARY: Array<{
   { name: "Transactions", href: "/admin/finance/transactions", icon: Wallet, color: "text-[#34C759]" },
   { name: "Installments", href: "/admin/finance/installments", icon: CreditCard, color: "text-[#FF9500]" },
   { name: "Reports", href: "/admin/reports", icon: BarChart3, color: "text-[#AF52DE]" },
+  { name: "Rules & Rewards", href: "/admin/settings", icon: SlidersHorizontal, color: "text-[#0A84FF]" },
   { name: "Alerts", href: "/notifications", icon: Bell, color: "text-[#FF3B30]" },
 ];
 

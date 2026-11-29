@@ -4,6 +4,7 @@ import { getCustomerProfile, updateCustomerProfileData } from "@/lib/customer-st
 import { findUserByIdentifier, registerNewUser, getUserById } from "@/lib/auth-store";
 import { createNotification } from "@/lib/notification-store";
 import { sendRewardEarnedSms } from "@/lib/mnotify";
+import { getSystemSettings } from "@/lib/settings-store";
 
 export interface StoredReferral {
   id: string;
@@ -389,29 +390,29 @@ export async function qualifyReferralOnOrderPayment(
     (r) => r.referrerId === referrerId && r.isQualified && !r.rewardCredited
   );
 
+  const { referralsPerReward, freeBottlesPerReward, rewardProductLabel } =
+    getSystemSettings();
+
   let freeBottleAwarded = false;
   let newBalance = 0;
 
-  // 5:1 Rule: Every 5 qualified referrals awards +1 Free Bottle
-  if (uncredited.length >= 5) {
-    // Consume the 5 referrals
-    const batchToCredit = uncredited.slice(0, 5);
+  // Dynamic Rule: Every `referralsPerReward` qualified referrals awards `freeBottlesPerReward`
+  if (uncredited.length >= referralsPerReward) {
+    const batchToCredit = uncredited.slice(0, referralsPerReward);
     for (const r of batchToCredit) {
       r.rewardCredited = true;
     }
 
-    // Award +1 Free Bottle Credit to referrer's profile
     const profile = await getCustomerProfile(referrerId);
-    newBalance = (profile.freeBottleBalance || 0) + 1;
+    newBalance = (profile.freeBottleBalance || 0) + freeBottlesPerReward;
     await updateCustomerProfileData(referrerId, { freeBottleBalance: newBalance });
     freeBottleAwarded = true;
 
-    // Trigger in-app notification & congratulatory SMS
     createNotification({
       userId: referrerId,
       role: "CUSTOMER",
-      title: "1 Free Bottle Reward Unlocked!",
-      message: "5 of your invited friends have joined and completed orders. You earned 1 free refill bottle credit!",
+      title: `${freeBottlesPerReward} Free ${rewardProductLabel} Unlocked!`,
+      message: `${referralsPerReward} of your invited friends have joined and completed orders. You earned ${freeBottlesPerReward} free ${rewardProductLabel} credit!`,
       type: "REWARD",
       linkUrl: "/customer/referrals",
       metadata: { newBalance, referrerId },
@@ -496,13 +497,18 @@ export async function getCustomerReferralStats(
   const qualifiedCount = userReferrals.filter((r) => r.isQualified).length;
   const pendingCount = totalInvited - qualifiedCount;
 
-  // 5:1 Rule: Total free bottles earned all-time
-  const freeBottlesEarned = Math.floor(qualifiedCount / 5);
+  const { referralsPerReward, freeBottlesPerReward } = getSystemSettings();
+
+  // Dynamic Rule: Total free bottles earned all-time
+  const freeBottlesEarned =
+    Math.floor(qualifiedCount / referralsPerReward) * freeBottlesPerReward;
   const freeBottleBalance = profile.freeBottleBalance ?? 1;
 
-  // Progress towards next free bottle (0 to 4)
-  const progressTowardsNext = qualifiedCount % 5;
-  const progressPercent = Math.round((progressTowardsNext / 5) * 100);
+  // Progress towards next free bottle
+  const progressTowardsNext = qualifiedCount % referralsPerReward;
+  const progressPercent = Math.round(
+    (progressTowardsNext / referralsPerReward) * 100
+  );
 
   const referees = userReferrals.map((r) => ({
     id: r.id,
@@ -544,14 +550,19 @@ export async function getAgentStats(
   const totalOnboarded = agentReferrals.length;
   const activeCustomers = agentReferrals.filter((r) => r.isQualified).length;
 
-  // Agent receives GH₵ 5.00 commission per refill order, plus 5:1 free bottles
+  const {
+    referralsPerReward,
+    freeBottlesPerReward,
+    agentCommissionPerRefillGHS,
+  } = getSystemSettings();
+
   const mockRefillsPerReferee = [12, 20, 5, 8, 14, 6];
   let totalRefillsOrdered = 0;
   let totalCommissionGHS = 0;
 
   const referees = agentReferrals.map((r, idx) => {
     const refills = r.isQualified ? mockRefillsPerReferee[idx % mockRefillsPerReferee.length] || 5 : 0;
-    const commission = refills * 5.0; // GH₵ 5.00 commission per refill
+    const commission = refills * agentCommissionPerRefillGHS;
     totalRefillsOrdered += refills;
     totalCommissionGHS += commission;
 
@@ -566,7 +577,8 @@ export async function getAgentStats(
     };
   });
 
-  const freeBottlesEarned = Math.floor(activeCustomers / 5);
+  const freeBottlesEarned =
+    Math.floor(activeCustomers / referralsPerReward) * freeBottlesPerReward;
   const commissionBalanceGHS = totalCommissionGHS;
 
   return {

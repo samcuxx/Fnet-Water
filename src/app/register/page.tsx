@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Eye, EyeOff, ArrowRight } from "lucide-react";
 import AuthPageLayout from "@/components/layout/AuthPageLayout";
 
 export default function RegisterPage() {
@@ -26,18 +27,19 @@ export default function RegisterPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
-  // Check for referral code query parameter (?ref=FNW-AMA01)
   useEffect(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       const ref = params.get("ref");
       if (ref) {
-        setFormData((prev) => ({ ...prev, referralCode: ref.trim().toUpperCase() }));
+        setFormData((prev) => ({
+          ...prev,
+          referralCode: ref.trim().toUpperCase(),
+        }));
       }
     }
   }, []);
 
-  // If already logged in, redirect to assigned portal
   useEffect(() => {
     if (status === "authenticated" && session?.user) {
       const userRole = (session.user as { role?: string }).role;
@@ -64,14 +66,12 @@ export default function RegisterPage() {
       setErrorMsg("Passwords do not match.");
       return;
     }
-
     if (formData.password.length < 6) {
       setErrorMsg("Password must be at least 6 characters.");
       return;
     }
 
     setIsLoading(true);
-
     try {
       const res = await fetch("/api/auth/register", {
         method: "POST",
@@ -84,226 +84,191 @@ export default function RegisterPage() {
           referralCode: formData.referralCode || undefined,
         }),
       });
-
       const data = await res.json();
-
       if (!res.ok || !data.success) {
-        setErrorMsg(data.message || "Failed to create account.");
+        setErrorMsg(data.message || "Could not create account.");
         setIsLoading(false);
         return;
       }
-
-      setSuccessMsg("Account registered successfully! Redirecting to sign in...");
+      setSuccessMsg("Account created. Redirecting to sign in...");
       setTimeout(() => {
         router.push("/login");
-      }, 1500);
+      }, 1200);
     } catch {
-      setErrorMsg("Network error during registration. Please try again.");
+      setErrorMsg("Network error occurred. Please try again.");
       setIsLoading(false);
     }
   };
 
   return (
-    <AuthPageLayout glass>
-      <div className="mb-5 text-center">
-        <h2 className="text-xl font-bold text-white">
-          Create an Account
-        </h2>
-        <p className="mt-1 text-xs text-white/75">
-          Sign up to order pure 19L refills, track dispensers, and manage deliveries.
-        </p>
-      </div>
+    <AuthPageLayout>
+      <div className="space-y-5">
+        <div className="text-center">
+          <h2 className="text-[22px] font-bold tracking-tight text-[#1C1C1E] dark:text-white">
+            Create Account
+          </h2>
+          <p className="text-[13px] text-[#8E8E93] mt-0.5">
+            Order pure water &amp; track deliveries
+          </p>
+        </div>
 
-      <AnimatePresence>
-        {errorMsg && (
-          <motion.div
-            initial={{ opacity: 0, y: -8, height: 0 }}
-            animate={{ opacity: 1, y: 0, height: "auto" }}
-            exit={{ opacity: 0, y: -8, height: 0 }}
-            transition={{ duration: 0.2 }}
-            className="overflow-hidden mb-4"
-          >
-            <div className="p-3 rounded-xl text-xs bg-red-500/20 border border-red-400/40 text-red-100 font-medium">
+        <AnimatePresence>
+          {errorMsg && (
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              className="rounded-2xl bg-[#FF3B30]/12 text-[#FF3B30] px-4 py-3 text-[13px] font-medium"
+            >
               {errorMsg}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {successMsg && (
-          <motion.div
-            initial={{ opacity: 0, y: -8, height: 0 }}
-            animate={{ opacity: 1, y: 0, height: "auto" }}
-            exit={{ opacity: 0, y: -8, height: 0 }}
-            transition={{ duration: 0.2 }}
-            className="overflow-hidden mb-4"
-          >
-            <div className="p-3 rounded-xl text-xs bg-emerald-500/20 border border-emerald-400/40 text-emerald-100 font-medium">
+            </motion.div>
+          )}
+          {successMsg && (
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              className="rounded-2xl bg-[#34C759]/12 text-[#34C759] px-4 py-3 text-[13px] font-medium"
+            >
               {successMsg}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <div>
+            <label className="block text-[12px] font-semibold text-[#8E8E93] mb-1 px-1">
+              Full Name
+            </label>
+            <input
+              type="text"
+              required
+              value={formData.name}
+              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              placeholder="Kwame Mensah"
+              className="w-full h-11 px-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] text-[#1C1C1E] dark:text-white placeholder:text-[#8E8E93] focus:outline-none focus:ring-2 focus:ring-[#0A84FF]/40"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[12px] font-semibold text-[#8E8E93] mb-1 px-1">
+                Phone Number
+              </label>
+              <input
+                type="tel"
+                required
+                value={formData.phone}
+                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                placeholder="024 123 4567"
+                className="w-full h-11 px-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] text-[#1C1C1E] dark:text-white placeholder:text-[#8E8E93] focus:outline-none focus:ring-2 focus:ring-[#0A84FF]/40"
+              />
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <form onSubmit={handleSubmit} className="space-y-3.5">
-        <div>
-          <label className="block text-xs font-semibold text-white/90 mb-1.5">
-            Full Name
-          </label>
-          <input
-            type="text"
-            required
-            placeholder="e.g. Kwabena Mensah"
-            value={formData.name}
-            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-            className="w-full px-4 py-2.5 rounded-full bg-white/20 border border-white/30 text-sm text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50 focus:bg-white/30 transition-all"
-          />
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-semibold text-white/90 mb-1.5">
-              Phone Number
-            </label>
-            <input
-              type="tel"
-              required
-              placeholder="024 123 4567"
-              value={formData.phone}
-              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-full bg-white/20 border border-white/30 text-sm font-mono text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50 focus:bg-white/30 transition-all"
-            />
+            <div>
+              <label className="block text-[12px] font-semibold text-[#8E8E93] mb-1 px-1">
+                Email Address
+              </label>
+              <input
+                type="email"
+                required
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                placeholder="you@example.com"
+                className="w-full h-11 px-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] text-[#1C1C1E] dark:text-white placeholder:text-[#8E8E93] focus:outline-none focus:ring-2 focus:ring-[#0A84FF]/40"
+              />
+            </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-white/90 mb-1.5">
-              Email
-            </label>
-            <input
-              type="email"
-              required
-              placeholder="name@example.com"
-              value={formData.email}
-              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-full bg-white/20 border border-white/30 text-sm text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50 focus:bg-white/30 transition-all"
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-semibold text-white/90 mb-1.5">
+            <label className="block text-[12px] font-semibold text-[#8E8E93] mb-1 px-1">
               Password
             </label>
             <div className="relative">
               <input
                 type={showPassword ? "text" : "password"}
                 required
-                placeholder="At least 6 chars"
+                minLength={6}
                 value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                className="w-full px-4 pr-10 py-2.5 rounded-full bg-white/20 border border-white/30 text-sm text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50 focus:bg-white/30 transition-all"
+                placeholder="Minimum 6 characters"
+                className="w-full h-11 pl-4 pr-11 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] text-[#1C1C1E] dark:text-white placeholder:text-[#8E8E93] focus:outline-none focus:ring-2 focus:ring-[#0A84FF]/40"
               />
               <button
                 type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-white/70 hover:text-white p-1 cursor-pointer transition"
+                onClick={() => setShowPassword((p) => !p)}
+                aria-label="Toggle password visibility"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8E8E93] p-1"
               >
-                {showPassword ? (
-                  <svg className="size-4" viewBox="0 0 20 20" fill="currentColor">
-                    <path fillRule="evenodd" d="M3.707 2.293a1 1 0 00-1.414 1.414l14 14a1 1 0 001.414-1.414l-1.473-1.473A10.014 10.014 0 0019.542 10C18.268 5.943 14.478 3 10 3a9.958 9.958 0 00-4.512 1.074l-1.78-1.781zm4.261 4.26l1.514 1.515a2.003 2.003 0 012.45 2.45l1.514 1.514a4 4 0 00-5.478-5.478z" clipRule="evenodd" />
-                    <path d="M12.454 16.697L9.75 13.992a4 4 0 01-3.742-3.741L2.335 6.578A9.98 9.98 0 00.458 10c1.274 4.057 5.064 7 9.542 7 .847 0 1.669-.105 2.454-.303z" />
-                  </svg>
-                ) : (
-                  <svg className="size-4" viewBox="0 0 20 20" fill="currentColor">
-                    <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
-                    <path fillRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clipRule="evenodd" />
-                  </svg>
-                )}
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-white/90 mb-1.5">
+            <label className="block text-[12px] font-semibold text-[#8E8E93] mb-1 px-1">
               Confirm Password
             </label>
             <div className="relative">
               <input
                 type={showConfirmPassword ? "text" : "password"}
                 required
-                placeholder="Repeat password"
+                minLength={6}
                 value={formData.confirmPassword}
                 onChange={(e) =>
                   setFormData({ ...formData, confirmPassword: e.target.value })
                 }
-                className="w-full px-4 pr-10 py-2.5 rounded-full bg-white/20 border border-white/30 text-sm text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50 focus:bg-white/30 transition-all"
+                placeholder="Repeat password"
+                className="w-full h-11 pl-4 pr-11 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] text-[#1C1C1E] dark:text-white placeholder:text-[#8E8E93] focus:outline-none focus:ring-2 focus:ring-[#0A84FF]/40"
               />
               <button
                 type="button"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                aria-label={showConfirmPassword ? "Hide password" : "Show password"}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-white/70 hover:text-white p-1 cursor-pointer transition"
+                onClick={() => setShowConfirmPassword((p) => !p)}
+                aria-label="Toggle confirm password visibility"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8E8E93] p-1"
               >
                 {showConfirmPassword ? (
-                  <svg className="size-4" viewBox="0 0 20 20" fill="currentColor">
-                    <path fillRule="evenodd" d="M3.707 2.293a1 1 0 00-1.414 1.414l14 14a1 1 0 001.414-1.414l-1.473-1.473A10.014 10.014 0 0019.542 10C18.268 5.943 14.478 3 10 3a9.958 9.958 0 00-4.512 1.074l-1.78-1.781zm4.261 4.26l1.514 1.515a2.003 2.003 0 012.45 2.45l1.514 1.514a4 4 0 00-5.478-5.478z" clipRule="evenodd" />
-                    <path d="M12.454 16.697L9.75 13.992a4 4 0 01-3.742-3.741L2.335 6.578A9.98 9.98 0 00.458 10c1.274 4.057 5.064 7 9.542 7 .847 0 1.669-.105 2.454-.303z" />
-                  </svg>
+                  <EyeOff className="w-4 h-4" />
                 ) : (
-                  <svg className="size-4" viewBox="0 0 20 20" fill="currentColor">
-                    <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
-                    <path fillRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clipRule="evenodd" />
-                  </svg>
+                  <Eye className="w-4 h-4" />
                 )}
               </button>
             </div>
           </div>
-        </div>
 
-        <div>
-          <label className="block text-xs font-semibold text-white/90 mb-1.5">
-            Referral Code (Optional)
-          </label>
-          <input
-            type="text"
-            placeholder="e.g. FNW-REF-101"
-            value={formData.referralCode}
-            onChange={(e) =>
-              setFormData({ ...formData, referralCode: e.target.value.toUpperCase() })
-            }
-            className="w-full px-4 py-2.5 rounded-full bg-white/20 border border-white/30 text-sm font-mono text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50 focus:bg-white/30 transition-all"
-          />
-        </div>
+          <div>
+            <label className="block text-[12px] font-semibold text-[#8E8E93] mb-1 px-1">
+              Referral Code (Optional)
+            </label>
+            <input
+              type="text"
+              value={formData.referralCode}
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  referralCode: e.target.value.toUpperCase(),
+                })
+              }
+              placeholder="FNW-CODE"
+              className="w-full h-11 px-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] text-[#1C1C1E] dark:text-white placeholder:text-[#8E8E93] focus:outline-none focus:ring-2 focus:ring-[#0A84FF]/40"
+            />
+          </div>
 
-        <motion.button
-          whileHover={{ scale: 1.01 }}
-          whileTap={{ scale: 0.99 }}
-          type="submit"
-          disabled={isLoading}
-          className="w-full py-3 rounded-full text-xs sm:text-sm font-semibold tracking-wider uppercase text-white shadow-lg transition-all hover:shadow-xl disabled:opacity-50 mt-2 cursor-pointer"
-          style={{
-            background: "linear-gradient(to right, #2B6CB0, #3182CE)",
-            boxShadow: "0 4px 14px 0 rgba(43, 108, 176, 0.39)",
-          }}
-        >
-          {isLoading ? "Creating Account..." : "Create Account"}
-        </motion.button>
-      </form>
-
-      <div className="mt-5 text-center">
-        <span className="text-xs text-white/80">
-          Already have an account?{" "}
-          <Link
-            href="/login"
-            className="font-semibold hover:underline ml-1"
-            style={{ color: "#D4AF37" }}
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="w-full h-11 mt-2 rounded-full bg-[#0A84FF] text-white text-[14px] font-semibold flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.99] transition disabled:opacity-50 cursor-pointer"
           >
-            Sign In
+            {isLoading ? "Creating account..." : "Create Account"}
+            {!isLoading && <ArrowRight className="w-4 h-4" />}
+          </button>
+        </form>
+
+        <p className="text-center text-[13px] text-[#8E8E93]">
+          Already have an account?{" "}
+          <Link href="/login" className="font-semibold text-[#0A84FF] hover:underline">
+            Sign in
           </Link>
-        </span>
+        </p>
       </div>
     </AuthPageLayout>
   );

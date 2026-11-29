@@ -17,6 +17,7 @@ import {
   Sun,
   Moon,
   X,
+  SlidersHorizontal,
 } from "lucide-react";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import Modal from "@/components/ui/Modal";
@@ -212,6 +213,7 @@ export default function AdminProfileView({
               { label: "Staff & Roles", href: "/admin/users", icon: Users, color: "text-[#30B0C7]" },
               { label: "Transactions", href: "/admin/finance/transactions", icon: Wallet, color: "text-[#34C759]" },
               { label: "Reports", href: "/admin/reports", icon: BarChart3, color: "text-[#AF52DE]" },
+              { label: "Rules & Rewards", href: "/admin/settings", icon: SlidersHorizontal, color: "text-[#0A84FF]" },
               { label: "Alerts", href: "/notifications", icon: Bell, color: "text-[#FF9500]" },
             ].map((item) => {
               const Icon = item.icon;

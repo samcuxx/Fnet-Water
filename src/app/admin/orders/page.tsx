@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { Search, ShoppingBag, Clock, CheckCircle2, Truck } from "lucide-react";
+import { Search, ShoppingBag, Clock, CheckCircle2, Truck, X } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
@@ -13,17 +13,29 @@ interface OrderRecord {
   status: string;
   totalGHS?: number;
   totalAmount?: number;
-  items?: Array<{ productName?: string; quantity?: number }>;
   createdAt?: string;
 }
 
 type OrderTab = "ALL" | "PENDING" | "EN_ROUTE" | "DELIVERED";
+
+const ORDER_STATUSES = [
+  "PENDING",
+  "CONFIRMED",
+  "IN_TRANSIT",
+  "DELIVERED",
+  "CANCELLED",
+];
 
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState<OrderTab>("ALL");
+
+  const [editingOrder, setEditingOrder] = useState<OrderRecord | null>(null);
+  const [nextStatus, setNextStatus] = useState("CONFIRMED");
+  const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
   const loadOrders = useCallback(async () => {
     try {
@@ -82,6 +94,31 @@ export default function AdminOrdersPage() {
     });
   }, [orders, search, tab]);
 
+  const handleUpdateStatus = async () => {
+    if (!editingOrder) return;
+    setSaving(true);
+    setFeedback(null);
+    try {
+      const res = await fetch(`/api/orders/${encodeURIComponent(editingOrder.id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        setFeedback({ type: "err", text: json.message || "Failed to update order." });
+      } else {
+        setFeedback({ type: "ok", text: `Order updated to ${nextStatus}.` });
+        setEditingOrder(null);
+        await loadOrders();
+      }
+    } catch {
+      setFeedback({ type: "err", text: "Network error updating order." });
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const donePct = counts.all > 0 ? Math.round((counts.delivered / counts.all) * 100) : 0;
 
   return (
@@ -89,9 +126,24 @@ export default function AdminOrdersPage() {
       <div className="space-y-5 pb-8">
         <AdminPageHeader
           title="Orders"
-          subtitle="All customer water orders"
+          subtitle="Manage & update customer orders"
           backHref="/admin"
         />
+
+        {feedback && (
+          <div
+            className={`rounded-2xl px-4 py-3 text-[13px] font-medium flex items-center justify-between ${
+              feedback.type === "ok"
+                ? "bg-[#34C759]/12 text-[#34C759]"
+                : "bg-[#FF3B30]/12 text-[#FF3B30]"
+            }`}
+          >
+            <span>{feedback.text}</span>
+            <button onClick={() => setFeedback(null)} className="p-1">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
 
         {loading ? (
           <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-5 h-[108px] animate-pulse flex flex-col justify-between">
@@ -247,8 +299,13 @@ export default function AdminOrdersPage() {
                       </p>
                     </div>
                   </div>
-                  <span
-                    className={`px-3 py-1 rounded-full text-[11.5px] font-semibold shrink-0 ${
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingOrder(order);
+                      setNextStatus(order.status);
+                    }}
+                    className={`px-3 py-1.5 rounded-full text-[11.5px] font-semibold shrink-0 cursor-pointer hover:opacity-85 transition ${
                       isDone
                         ? "bg-[#34C759]/12 text-[#34C759]"
                         : isEnRoute
@@ -257,10 +314,66 @@ export default function AdminOrdersPage() {
                     }`}
                   >
                     {order.status.replaceAll("_", " ")}
-                  </span>
+                  </button>
                 </div>
               );
             })}
+          </div>
+        )}
+
+        {editingOrder && (
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+            <div className="w-full max-w-md rounded-3xl bg-white dark:bg-[#1C1C1E] p-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-[18px] font-bold text-[#1C1C1E] dark:text-white">
+                    Update Order Status
+                  </h3>
+                  <p className="text-[13px] text-[#8E8E93] mt-0.5">
+                    {editingOrder.customerName || `#${editingOrder.id.slice(-6)}`}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setEditingOrder(null)}
+                  className="w-8 h-8 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] flex items-center justify-center text-[#8E8E93]"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="space-y-2">
+                {ORDER_STATUSES.map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setNextStatus(st)}
+                    className={`w-full rounded-2xl p-3.5 text-left text-[14px] font-semibold transition ${
+                      nextStatus === st
+                        ? "bg-[#0A84FF]/12 text-[#0A84FF] ring-2 ring-[#0A84FF]"
+                        : "bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#1C1C1E] dark:text-white"
+                    }`}
+                  >
+                    {st.replaceAll("_", " ")}
+                  </button>
+                ))}
+              </div>
+              <div className="flex gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingOrder(null)}
+                  className="flex-1 h-11 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] font-semibold text-[#1C1C1E] dark:text-white"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={handleUpdateStatus}
+                  className="flex-1 h-11 rounded-full bg-[#0A84FF] text-white text-[14px] font-semibold disabled:opacity-50"
+                >
+                  {saving ? "Updating..." : "Save Status"}
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </div>

@@ -15,6 +15,7 @@ import {
   Clock,
   CheckCircle2,
   Droplets,
+  SlidersHorizontal,
 } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
@@ -156,6 +157,13 @@ export default function AdminHubPage() {
           >
             <BarChart3 className="w-4 h-4 text-[#AF52DE]" />
             Reports
+          </Link>
+          <Link
+            href="/admin/settings"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white dark:bg-[#1C1C1E] text-[#1C1C1E] dark:text-white text-[13px] font-semibold active:scale-[0.98] transition-transform"
+          >
+            <SlidersHorizontal className="w-4 h-4 text-[#FF9500]" />
+            Rules &amp; Rewards
           </Link>
         </div>
 
