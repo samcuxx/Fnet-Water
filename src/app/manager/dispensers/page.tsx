@@ -10,10 +10,13 @@ interface DispenserUnit {
   id: string;
   serialNumber?: string;
   model?: string;
+  modelName?: string;
   status?: string;
   customerName?: string;
   location?: string;
+  deliveryAddressText?: string;
   waterLevelPct?: number;
+  waterLevelPercent?: number;
   isOnline?: boolean;
 }
 
@@ -235,6 +238,7 @@ export default function ManagerDispensersPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {filtered.map((unit) => {
               const isFaulty = unit.status === "FAULTY" || unit.status === "MAINTENANCE";
+              const level = unit.waterLevelPercent ?? unit.waterLevelPct;
               return (
                 <div
                   key={unit.id}
@@ -253,10 +257,10 @@ export default function ManagerDispensersPage() {
                       </div>
                       <div className="min-w-0">
                         <p className="text-[15px] font-bold text-[#1C1C1E] dark:text-white truncate">
-                          {unit.serialNumber || unit.model || `Unit ${unit.id.slice(-6)}`}
+                          {unit.serialNumber || unit.modelName || unit.model || `Unit ${unit.id.slice(-6)}`}
                         </p>
                         <p className="text-[12px] text-[#8E8E93] truncate">
-                          {unit.customerName || unit.location || "Depot Ready"}
+                          {unit.customerName || unit.deliveryAddressText || unit.location || "Depot Ready"}
                         </p>
                       </div>
                     </div>
@@ -271,7 +275,7 @@ export default function ManagerDispensersPage() {
                     </span>
                   </div>
 
-                  {typeof unit.waterLevelPct === "number" && (
+                  {typeof level === "number" && (
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between text-[12px] text-[#8E8E93]">
                         <span className="flex items-center gap-1">
@@ -279,13 +283,13 @@ export default function ManagerDispensersPage() {
                           Tank Level
                         </span>
                         <span className="font-semibold text-[#1C1C1E] dark:text-white tabular-nums">
-                          {unit.waterLevelPct}%
+                          {level}%
                         </span>
                       </div>
                       <div className="h-1.5 w-full rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] overflow-hidden">
                         <div
                           className="h-full bg-[#0A84FF] rounded-full"
-                          style={{ width: `${Math.min(100, Math.max(0, unit.waterLevelPct))}%` }}
+                          style={{ width: `${Math.min(100, Math.max(0, level))}%` }}
                         />
                       </div>
                     </div>

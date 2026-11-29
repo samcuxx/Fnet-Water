@@ -111,23 +111,38 @@ export default function ManagerReportsPage() {
         {/* Live Visuals */}
         {loading ? (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 animate-pulse">
-            <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-5 h-[220px] flex flex-col justify-between">
-              <div className="h-4 w-36 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
-              <div className="grid grid-cols-7 gap-2 items-end h-[112px]">
+            <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-5 min-h-[220px] flex flex-col justify-between">
+              <div className="flex items-start justify-between">
+                <div className="space-y-2">
+                  <div className="h-3 w-24 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                  <div className="h-7 w-36 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                </div>
+                <div className="h-6 w-14 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+              </div>
+              <div className="grid grid-cols-7 gap-2 items-end h-[104px] mt-4">
                 {[0.4, 0.7, 0.5, 0.85, 0.6, 0.9, 0.75].map((h, i) => (
-                  <div
-                    key={i}
-                    className="w-full rounded-t-xl bg-[#F2F2F7] dark:bg-[#2C2C2E]"
-                    style={{ height: `${h * 100}%` }}
-                  />
+                  <div key={i} className="flex flex-col items-center gap-1.5 h-full justify-end">
+                    <div
+                      className="w-full rounded-t-xl bg-[#F2F2F7] dark:bg-[#2C2C2E]"
+                      style={{ height: `${h * 100}%` }}
+                    />
+                    <div className="h-2.5 w-8 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                  </div>
                 ))}
               </div>
             </div>
-            <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-5 h-[220px] flex flex-col justify-between">
-              <div className="h-4 w-36 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
-              <div className="space-y-4">
-                <div className="h-3 w-full rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
-                <div className="h-3 w-full rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+            <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-5 min-h-[220px] flex flex-col justify-between">
+              <div className="h-3 w-36 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+              <div className="space-y-4 my-auto">
+                {[0, 1].map((idx) => (
+                  <div key={idx} className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <div className="h-3.5 w-32 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                      <div className="h-3.5 w-20 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                    </div>
+                    <div className="h-2.5 w-full rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                  </div>
+                ))}
               </div>
             </div>
           </div>

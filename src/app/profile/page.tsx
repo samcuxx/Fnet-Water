@@ -8,6 +8,7 @@ import CustomerProfileView from "@/components/customer/CustomerProfileView";
 import DriverProfileView from "@/components/driver/DriverProfileView";
 import AgentProfileView from "@/components/agent/AgentProfileView";
 import ManagerProfileView from "@/components/manager/ManagerProfileView";
+import AdminProfileView from "@/components/admin/AdminProfileView";
 import Modal from "@/components/ui/Modal";
 import Badge from "@/components/ui/Badge";
 import Skeleton from "@/components/ui/skeleton";
@@ -235,6 +236,18 @@ export default function ProfilePage() {
     return (
       <AppLayout role="MANAGER">
         <ManagerProfileView
+          profile={profile}
+          loading={loading}
+          onRefresh={fetchProfile}
+        />
+      </AppLayout>
+    );
+  }
+
+  if (userRole === "ADMIN") {
+    return (
+      <AppLayout role="ADMIN">
+        <AdminProfileView
           profile={profile}
           loading={loading}
           onRefresh={fetchProfile}

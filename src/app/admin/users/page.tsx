@@ -1,79 +1,56 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useCallback } from "react";
-import { motion } from "framer-motion";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
+import { Search, Users, Plus, X, ShieldCheck } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
-import StatCard from "@/components/common/StatCard";
-import Modal from "@/components/ui/Modal";
-import Badge from "@/components/ui/Badge";
-import { SkeletonMetrics, SkeletonTable } from "@/components/ui/skeleton";
-import { staggerContainer, fadeInUp, cardHoverMotion } from "@/lib/animations";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import type { RoleType, StatusType } from "@/types/next-auth";
 
-interface StaffItem {
+interface StaffMember {
   id: string;
   name: string;
   email: string;
   phone: string;
   role: RoleType;
   status: StatusType;
-  createdAt: string;
 }
 
-export default function AdminStaffPage() {
-  const [staffList, setStaffList] = useState<StaffItem[]>([]);
-  const [initialLoading, setInitialLoading] = useState(true);
-  const [feedbackMessage, setFeedbackMessage] = useState<{
-    type: "success" | "error";
-    text: string;
-  } | null>(null);
+type RoleFilter = "ALL" | "MANAGER" | "DRIVER" | "AGENT" | "ADMIN";
 
-  // Instant client-side filters (Zero loading spinners or lag when typing)
+export default function AdminUsersPage() {
+  const pathname = usePathname();
+  const initialRole: RoleFilter = pathname.endsWith("/drivers")
+    ? "DRIVER"
+    : pathname.endsWith("/agents")
+    ? "AGENT"
+    : "ALL";
+
+  const [staff, setStaff] = useState<StaffMember[]>([]);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [roleFilter, setRoleFilter] = useState("ALL");
-  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [roleFilter, setRoleFilter] = useState<RoleFilter>(initialRole);
 
-  // Modal States
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [role, setRole] = useState<RoleType>("DRIVER");
+  const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
-  const [activeStaff, setActiveStaff] = useState<StaffItem | null>(null);
-
-  // Form States
-  const [newStaffData, setNewStaffData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    password: "",
-    role: "DRIVER" as RoleType,
-  });
-
-  const [editStaffData, setEditStaffData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    role: "DRIVER" as RoleType,
-  });
-
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [formError, setFormError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  // Initial load
   const loadStaff = useCallback(async () => {
     try {
-      const res = await fetch("/api/admin/users");
-      const data = await res.json();
-      if (data.success) {
-        setStaffList(data.users);
+      const res = await fetch("/api/admin/users", { cache: "no-store" });
+      const json = await res.json().catch(() => ({}));
+      if (json?.success && Array.isArray(json.users)) {
+        setStaff(json.users);
       }
-    } catch (err) {
-      console.error("Failed to load staff:", err);
+    } catch {
+      // keep existing
     } finally {
-      setInitialLoading(false);
+      setLoading(false);
     }
   }, []);
 
@@ -81,887 +58,281 @@ export default function AdminStaffPage() {
     loadStaff();
   }, [loadStaff]);
 
-  // Auto-dismiss notification after 4s
-  useEffect(() => {
-    if (feedbackMessage) {
-      const timer = setTimeout(() => setFeedbackMessage(null), 4000);
-      return () => clearTimeout(timer);
-    }
-  }, [feedbackMessage]);
-
-  // Instant memoized filter (0ms delay, no network refetch)
-  const filteredStaff = useMemo(() => {
-    const q = search.toLowerCase().trim();
-    return staffList.filter((staff) => {
-      const matchesSearch =
-        !q ||
-        staff.name.toLowerCase().includes(q) ||
-        staff.email.toLowerCase().includes(q) ||
-        staff.phone.includes(q);
-
-      const matchesRole = roleFilter === "ALL" || staff.role === roleFilter;
-      const matchesStatus = statusFilter === "ALL" || staff.status === statusFilter;
-
-      return matchesSearch && matchesRole && matchesStatus;
+  const filtered = useMemo(() => {
+    return staff.filter((u) => {
+      if (roleFilter !== "ALL" && u.role !== roleFilter) return false;
+      const q = search.trim().toLowerCase();
+      if (q) {
+        const hay = `${u.name} ${u.email} ${u.phone}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
     });
-  }, [staffList, search, roleFilter, statusFilter]);
+  }, [staff, search, roleFilter]);
 
-  // Operational metrics
-  const metrics = useMemo(() => {
-    const total = staffList.length;
-    const drivers = staffList.filter((s) => s.role === "DRIVER").length;
-    const agents = staffList.filter((s) => s.role === "AGENT").length;
-    const managers = staffList.filter((s) => s.role === "MANAGER" || s.role === "ADMIN").length;
-    return { total, drivers, agents, managers };
-  }, [staffList]);
+  const handleToggleStatus = async (user: StaffMember) => {
+    const nextStatus: StatusType =
+      user.status === "ACTIVE" ? "INACTIVE" : "ACTIVE";
+    try {
+      const res = await fetch("/api/admin/users", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: user.id, action: "status", status: nextStatus }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.success) {
+        await loadStaff();
+      } else {
+        setFeedback({ type: "err", text: json.message || "Could not update status." });
+      }
+    } catch {
+      setFeedback({ type: "err", text: "Network error updating status." });
+    }
+  };
 
-  // Action: Add Staff
-  const handleCreateStaff = async (e: React.FormEvent) => {
+  const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
-    setFormError(null);
-    setIsSubmitting(true);
-
+    setSaving(true);
+    setFeedback(null);
     try {
       const res = await fetch("/api/admin/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newStaffData),
+        body: JSON.stringify({ name, email, phone, password, role }),
       });
-
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        setFormError(data.message || "Failed to create staff.");
-        setIsSubmitting(false);
-        return;
-      }
-
-      setStaffList((prev) => [data.user, ...prev]);
-      setIsAddModalOpen(false);
-      setNewStaffData({
-        name: "",
-        email: "",
-        phone: "",
-        password: "",
-        role: "DRIVER",
-      });
-      setFeedbackMessage({ type: "success", text: "New staff member added successfully." });
-    } catch {
-      setFormError("Network error occurred.");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  // Action: Open Edit Modal
-  const openEditModal = (staff: StaffItem) => {
-    setActiveStaff(staff);
-    setEditStaffData({
-      name: staff.name,
-      email: staff.email,
-      phone: staff.phone,
-      role: staff.role,
-    });
-    setFormError(null);
-    setIsEditModalOpen(true);
-  };
-
-  // Action: Save Edited Staff
-  const handleSaveEdit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!activeStaff) return;
-    setFormError(null);
-    setIsSubmitting(true);
-
-    try {
-      const res = await fetch("/api/admin/users", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "edit",
-          userId: activeStaff.id,
-          ...editStaffData,
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        setFormError(data.message || "Failed to update staff.");
-        setIsSubmitting(false);
-        return;
-      }
-
-      setStaffList((prev) =>
-        prev.map((s) => (s.id === activeStaff.id ? { ...s, ...editStaffData } : s))
-      );
-      setIsEditModalOpen(false);
-      setFeedbackMessage({ type: "success", text: "Staff details updated successfully." });
-    } catch {
-      setFormError("Network error occurred.");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  // Action: Open Password Modal
-  const openPasswordModal = (staff: StaffItem) => {
-    setActiveStaff(staff);
-    setNewPassword("");
-    setConfirmPassword("");
-    setFormError(null);
-    setIsPasswordModalOpen(true);
-  };
-
-  // Action: Save Password
-  const handleSavePassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!activeStaff) return;
-    if (newPassword.length < 6) {
-      setFormError("Password must be at least 6 characters.");
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      setFormError("Passwords do not match.");
-      return;
-    }
-
-    setFormError(null);
-    setIsSubmitting(true);
-
-    try {
-      const res = await fetch("/api/admin/users", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "password",
-          userId: activeStaff.id,
-          password: newPassword,
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        setFormError(data.message || "Failed to update password.");
-        setIsSubmitting(false);
-        return;
-      }
-
-      setIsPasswordModalOpen(false);
-      setFeedbackMessage({ type: "success", text: `Password updated for ${activeStaff.name}.` });
-    } catch {
-      setFormError("Network error occurred.");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  // Action: Toggle Status
-  const handleToggleStatus = async (staff: StaffItem) => {
-    const newStatus: StatusType = staff.status === "ACTIVE" ? "INACTIVE" : "ACTIVE";
-    // Optimistic instant local update
-    setStaffList((prev) =>
-      prev.map((s) => (s.id === staff.id ? { ...s, status: newStatus } : s))
-    );
-
-    try {
-      const res = await fetch("/api/admin/users", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "status", userId: staff.id, status: newStatus }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setFeedbackMessage({
-          type: "success",
-          text: `${staff.name} marked as ${newStatus.toLowerCase()}.`,
-        });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        setFeedback({ type: "err", text: json.message || "Failed to create staff member." });
       } else {
-        // Rollback on error
-        setStaffList((prev) =>
-          prev.map((s) => (s.id === staff.id ? { ...s, status: staff.status } : s))
-        );
-        setFeedbackMessage({
-          type: "error",
-          text: data.message || "Failed to update staff status.",
-        });
+        setFeedback({ type: "ok", text: json.message || "Staff member added." });
+        setAddOpen(false);
+        setName("");
+        setEmail("");
+        setPhone("");
+        setPassword("");
+        await loadStaff();
       }
     } catch {
-      setStaffList((prev) =>
-        prev.map((s) => (s.id === staff.id ? { ...s, status: staff.status } : s))
-      );
-      setFeedbackMessage({
-        type: "error",
-        text: "Network error updating staff status.",
-      });
-    }
-  };
-
-  // Action: Open Delete Modal
-  const openDeleteModal = (staff: StaffItem) => {
-    setActiveStaff(staff);
-    setIsDeleteModalOpen(true);
-  };
-
-  // Action: Confirm Delete
-  const handleConfirmDelete = async () => {
-    if (!activeStaff) return;
-    setIsSubmitting(true);
-
-    try {
-      const res = await fetch(`/api/admin/users?userId=${activeStaff.id}`, {
-        method: "DELETE",
-      });
-      const data = await res.json();
-
-      if (data.success) {
-        setStaffList((prev) => prev.filter((s) => s.id !== activeStaff.id));
-        setIsDeleteModalOpen(false);
-        setFeedbackMessage({ type: "success", text: `${activeStaff.name} removed from staff.` });
-      } else {
-        setFeedbackMessage({ type: "error", text: data.message || "Failed to delete staff." });
-      }
-    } catch {
-      setFeedbackMessage({ type: "error", text: "Network error occurred." });
+      setFeedback({ type: "err", text: "Network error creating staff member." });
     } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const getRoleBadgeColor = (role: RoleType): "primary" | "info" | "success" | "warning" | "dark" => {
-    switch (role) {
-      case "ADMIN":
-        return "primary";
-      case "MANAGER":
-        return "info";
-      case "DRIVER":
-        return "success";
-      case "AGENT":
-        return "warning";
-      default:
-        return "dark";
+      setSaving(false);
     }
   };
 
   return (
     <AppLayout role="ADMIN">
-      <div className="space-y-6">
-        {/* Toast / Notification Banner */}
-        {feedbackMessage && (
+      <div className="space-y-5 pb-8">
+        <AdminPageHeader
+          title="Staff & Roles"
+          subtitle="Managers, drivers, agents & admins"
+          backHref="/admin"
+          rightElement={
+            <button
+              type="button"
+              onClick={() => setAddOpen(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0A84FF] text-white text-[13px] font-semibold active:scale-95 transition-transform"
+            >
+              <Plus className="w-4 h-4" />
+              Add Staff
+            </button>
+          }
+        />
+
+        {feedback && (
           <div
-            className={`p-3.5 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-between transition-all ${
-              feedbackMessage.type === "success"
-                ? "bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-900/60 text-green-700 dark:text-green-300"
-                : "bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-300"
+            className={`rounded-2xl px-4 py-3 text-[13px] font-medium flex items-center justify-between ${
+              feedback.type === "ok"
+                ? "bg-[#34C759]/12 text-[#34C759]"
+                : "bg-[#FF3B30]/12 text-[#FF3B30]"
             }`}
           >
-            <span>{feedbackMessage.text}</span>
-            <button
-              onClick={() => setFeedbackMessage(null)}
-              className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
-            >
-              <svg className="size-4" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-              </svg>
+            <span>{feedback.text}</span>
+            <button onClick={() => setFeedback(null)} className="p-1">
+              <X className="w-4 h-4" />
             </button>
           </div>
         )}
 
-        {/* Header Section */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-gray-100 dark:border-gray-800/80">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
-              Staff Directory
-            </h1>
-            <p className="mt-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-              Manage operations personnel, driver assignments, and portal access credentials across Ghana.
-            </p>
+        <div className="flex flex-col sm:flex-row gap-3">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-[#8E8E93] absolute left-4 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search name, email, phone..."
+              className="w-full h-11 pl-10 pr-4 rounded-2xl bg-white dark:bg-[#1C1C1E] text-[14px] text-[#1C1C1E] dark:text-white placeholder:text-[#8E8E93] focus:outline-none"
+            />
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              setFormError(null);
-              setIsAddModalOpen(true);
-            }}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#0055a4] hover:bg-[#003d7a] active:bg-[#003d7a] transition shadow-sm self-start sm:self-auto cursor-pointer"
-          >
-            <svg className="size-4" viewBox="0 0 20 20" fill="currentColor">
-              <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
-            </svg>
-            <span>+ Add Staff Member</span>
-          </button>
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+            {(["ALL", "MANAGER", "DRIVER", "AGENT", "ADMIN"] as const).map((r) => (
+              <button
+                key={r}
+                onClick={() => setRoleFilter(r)}
+                className={`px-3.5 py-2 rounded-full text-[13px] font-semibold whitespace-nowrap transition-colors ${
+                  roleFilter === r
+                    ? "bg-[#0A84FF] text-white"
+                    : "bg-white dark:bg-[#1C1C1E] text-[#8E8E93]"
+                }`}
+              >
+                {r === "ALL" ? "All" : r.charAt(0) + r.slice(1).toLowerCase()}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {/* Operational KPI Cards */}
-        {initialLoading ? (
-          <SkeletonMetrics count={4} />
+        {loading ? (
+          <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] divide-y divide-[#F2F2F7] dark:divide-[#2C2C2E] animate-pulse">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="p-4 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3.5">
+                  <div className="w-10 h-10 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                  <div className="space-y-2">
+                    <div className="h-4 w-32 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                    <div className="h-3 w-44 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                  </div>
+                </div>
+                <div className="h-7 w-20 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+              </div>
+            ))}
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-10 text-center">
+            <Users className="w-8 h-8 text-[#8E8E93] mx-auto mb-2" />
+            <p className="text-[15px] font-semibold text-[#1C1C1E] dark:text-white">
+              No matching staff members
+            </p>
+          </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <StatCard
-              title="Total Staff"
-              value={metrics.total}
-              subtitle="Active personnel"
-              c1="#4299e1"
-              c2="#2b6cb0"
-              icon={
-                <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
-                  <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
-                </svg>
-              }
-            />
-            <StatCard
-              title="Delivery Drivers"
-              value={metrics.drivers}
-              subtitle="Fleet operators"
-              c1="#48bb78"
-              c2="#2f855a"
-              valueClassName="text-[#0055a4] dark:text-sky-400"
-              icon={
-                <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
-                  <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
-                  <path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7a1 1 0 00-1 1v6.05A2.5 2.5 0 0115.95 16H17a1 1 0 001-1v-5a1 1 0 00-.293-.707l-2-2A1 1 0 0015 7h-1z" />
-                </svg>
-              }
-            />
-            <StatCard
-              title="Field Agents"
-              value={metrics.agents}
-              subtitle="Community sales"
-              c1="#ed8936"
-              c2="#c05621"
-              valueClassName="text-amber-600 dark:text-amber-400"
-              icon={
-                <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
-                </svg>
-              }
-            />
-            <StatCard
-              title="Managers & Admin"
-              value={metrics.managers}
-              subtitle="Hub dispatch control"
-              c1="#9f7aea"
-              c2="#6b46c1"
-              valueClassName="text-blue-600 dark:text-blue-400"
-              icon={
-                <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                </svg>
-              }
-            />
+          <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] divide-y divide-[#F2F2F7] dark:divide-[#2C2C2E] overflow-hidden">
+            {filtered.map((user) => {
+              const active = user.status === "ACTIVE";
+              return (
+                <div
+                  key={user.id}
+                  className="p-4 flex items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="w-10 h-10 rounded-full bg-[#0A84FF]/12 text-[#0A84FF] font-bold text-[15px] flex items-center justify-center shrink-0">
+                      {user.name.charAt(0).toUpperCase()}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <p className="text-[15px] font-semibold text-[#1C1C1E] dark:text-white truncate">
+                          {user.name}
+                        </p>
+                        <span className="px-2 py-0.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[11px] font-semibold text-[#8E8E93]">
+                          {user.role}
+                        </span>
+                      </div>
+                      <p className="text-[12.5px] text-[#8E8E93] truncate">
+                        {user.phone} · {user.email}
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleToggleStatus(user)}
+                    className={`px-3 py-1.5 rounded-full text-[12px] font-semibold shrink-0 transition-colors ${
+                      active
+                        ? "bg-[#34C759]/12 text-[#34C759]"
+                        : "bg-[#FF3B30]/12 text-[#FF3B30]"
+                    }`}
+                  >
+                    {active ? "Active" : "Inactive"}
+                  </button>
+                </div>
+              );
+            })}
           </div>
         )}
 
-        {/* Instant Filter Controls (No lag, client-side) */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="relative">
-            <input
-              type="text"
-              placeholder="Search staff by name, email, or phone..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full h-11 pl-10 pr-3.5 text-xs sm:text-sm rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-950 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition shadow-sm"
-            />
-            <svg
-              className="size-4 text-gray-400 absolute left-3.5 top-3.5 pointer-events-none"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
+        {addOpen && (
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+            <form
+              onSubmit={handleCreate}
+              className="w-full max-w-md rounded-3xl bg-white dark:bg-[#1C1C1E] p-6 space-y-4"
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-              />
-            </svg>
-          </div>
-
-          <div>
-            <select
-              value={roleFilter}
-              onChange={(e) => setRoleFilter(e.target.value)}
-              className="w-full h-11 px-3.5 text-xs sm:text-sm rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-950 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition cursor-pointer shadow-sm"
-            >
-              <option value="ALL">All Staff Roles</option>
-              <option value="ADMIN">Administrator</option>
-              <option value="MANAGER">Operations Manager</option>
-              <option value="DRIVER">Delivery Driver</option>
-              <option value="AGENT">Field Agent</option>
-            </select>
-          </div>
-
-          <div>
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full h-11 px-3.5 text-xs sm:text-sm rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-950 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition cursor-pointer shadow-sm"
-            >
-              <option value="ALL">All Statuses</option>
-              <option value="ACTIVE">Active Staff</option>
-              <option value="INACTIVE">Inactive Staff</option>
-            </select>
-          </div>
-        </div>
-
-        {/* Staff Table */}
-        {initialLoading ? (
-          <SkeletonTable rows={6} columns={6} />
-        ) : (
-          <motion.div
-            variants={fadeInUp}
-            initial="initial"
-            animate="animate"
-            className="bg-white dark:bg-gray-900/70 border border-gray-100 dark:border-gray-800/80 rounded-xl overflow-hidden shadow-sm"
-          >
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs sm:text-sm border-collapse">
-                <thead>
-                  <tr className="border-b border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-800/40 text-gray-600 dark:text-gray-400 font-semibold">
-                    <th className="py-3 px-4">Staff Member</th>
-                    <th className="py-3 px-4">Contact Phone</th>
-                    <th className="py-3 px-4">Role</th>
-                    <th className="py-3 px-4">Status</th>
-                    <th className="py-3 px-4">Added</th>
-                    <th className="py-3 px-4 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100 dark:divide-gray-800/60">
-                  {filteredStaff.length === 0 ? (
-                    <tr>
-                      <td colSpan={6} className="py-8 text-center text-gray-500 dark:text-gray-400">
-                        No staff members match the selected criteria.
-                      </td>
-                    </tr>
-                  ) : (
-                  filteredStaff.map((staff) => (
-                    <tr
-                      key={staff.id}
-                      className="hover:bg-gray-50/60 dark:hover:bg-gray-800/30 transition-colors"
-                    >
-                      <td className="py-3.5 px-4">
-                        <div className="font-medium text-gray-900 dark:text-white">
-                          {staff.name}
-                        </div>
-                        <div className="text-xs text-gray-500 dark:text-gray-400">
-                          {staff.email}
-                        </div>
-                      </td>
-
-                      <td className="py-3.5 px-4 font-mono text-xs text-gray-700 dark:text-gray-300">
-                        {staff.phone}
-                      </td>
-
-                      <td className="py-3.5 px-4">
-                        <Badge color={getRoleBadgeColor(staff.role)} variant="light" size="sm">
-                          {staff.role}
-                        </Badge>
-                      </td>
-
-                      <td className="py-3.5 px-4">
-                        <Badge
-                          color={staff.status === "ACTIVE" ? "success" : "light"}
-                          variant="light"
-                          size="sm"
-                        >
-                          {staff.status}
-                        </Badge>
-                      </td>
-
-                      <td className="py-3.5 px-4 text-xs text-gray-500 dark:text-gray-400">
-                        {new Date(staff.createdAt).toLocaleDateString()}
-                      </td>
-
-                      {/* Icon Actions Column */}
-                      <td className="py-3.5 px-4 text-right">
-                        <div className="flex items-center justify-end gap-1">
-                          {/* Edit Details */}
-                          <button
-                            type="button"
-                            onClick={() => openEditModal(staff)}
-                            title="Edit Staff Details"
-                            className="p-1.5 rounded-lg text-gray-500 hover:text-[#0055a4] hover:bg-gray-100 dark:hover:bg-gray-800 transition"
-                          >
-                            <svg className="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth="2"
-                                d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
-                              />
-                            </svg>
-                          </button>
-
-                          {/* Change Password */}
-                          <button
-                            type="button"
-                            onClick={() => openPasswordModal(staff)}
-                            title="Reset Staff Password"
-                            className="p-1.5 rounded-lg text-gray-500 hover:text-amber-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
-                          >
-                            <svg className="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth="2"
-                                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                              />
-                            </svg>
-                          </button>
-
-                          {/* Toggle Active / Deactivate */}
-                          <button
-                            type="button"
-                            onClick={() => handleToggleStatus(staff)}
-                            title={staff.status === "ACTIVE" ? "Deactivate Staff" : "Activate Staff"}
-                            className={`p-1.5 rounded-lg transition ${
-                              staff.status === "ACTIVE"
-                                ? "text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30"
-                                : "text-green-600 hover:bg-green-50 dark:hover:bg-green-950/30"
-                            }`}
-                          >
-                            {staff.status === "ACTIVE" ? (
-                              <svg className="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth="2"
-                                  d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"
-                                />
-                              </svg>
-                            ) : (
-                              <svg className="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth="2"
-                                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                                />
-                              </svg>
-                            )}
-                          </button>
-
-                          {/* Delete Staff */}
-                          <button
-                            type="button"
-                            onClick={() => openDeleteModal(staff)}
-                            title="Delete Staff Member"
-                            className="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
-                          >
-                            <svg className="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth="2"
-                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                              />
-                            </svg>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </motion.div>
-      )}
-
-        {/* Modal 1: Add Staff */}
-        <Modal
-          isOpen={isAddModalOpen}
-          onClose={() => setIsAddModalOpen(false)}
-          title="Add Staff Member"
-        >
-          {formError && (
-            <div className="mb-4 p-3 rounded-lg text-xs bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-red-600 dark:text-red-400">
-              {formError}
-            </div>
-          )}
-
-          <form onSubmit={handleCreateStaff} className="space-y-4">
-            <div>
-              <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Full Name
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="e.g. Kwame Mensah"
-                value={newStaffData.name}
-                onChange={(e) => setNewStaffData({ ...newStaffData, name: e.target.value })}
-                className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Email Address
-                </label>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="w-5 h-5 text-[#0A84FF]" />
+                  <h3 className="text-[18px] font-bold text-[#1C1C1E] dark:text-white">
+                    Add Staff Member
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setAddOpen(false)}
+                  className="w-8 h-8 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] flex items-center justify-center text-[#8E8E93]"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="space-y-3">
+                <input
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Full Name"
+                  className="w-full h-11 px-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] text-[#1C1C1E] dark:text-white focus:outline-none"
+                />
                 <input
                   type="email"
                   required
-                  placeholder="kwame@fnetwater.com"
-                  value={newStaffData.email}
-                  onChange={(e) => setNewStaffData({ ...newStaffData, email: e.target.value })}
-                  className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Email Address"
+                  className="w-full h-11 px-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] text-[#1C1C1E] dark:text-white focus:outline-none"
                 />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Phone Number
-                </label>
                 <input
                   type="tel"
                   required
-                  placeholder="024 123 4567"
-                  value={newStaffData.phone}
-                  onChange={(e) => setNewStaffData({ ...newStaffData, phone: e.target.value })}
-                  className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="Phone Number"
+                  className="w-full h-11 px-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] text-[#1C1C1E] dark:text-white focus:outline-none"
                 />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Operational Role
-                </label>
                 <select
-                  value={newStaffData.role}
-                  onChange={(e) =>
-                    setNewStaffData({ ...newStaffData, role: e.target.value as RoleType })
-                  }
-                  className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
+                  value={role}
+                  onChange={(e) => setRole(e.target.value as RoleType)}
+                  className="w-full h-11 px-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] text-[#1C1C1E] dark:text-white focus:outline-none"
                 >
-                  <option value="DRIVER">Delivery Driver</option>
-                  <option value="AGENT">Field Agent</option>
-                  <option value="MANAGER">Operations Manager</option>
-                  <option value="ADMIN">Administrator</option>
+                  <option value="DRIVER">Driver</option>
+                  <option value="AGENT">Agent</option>
+                  <option value="MANAGER">Manager</option>
+                  <option value="ADMIN">Admin</option>
                 </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Initial Password
-                </label>
                 <input
                   type="password"
                   required
-                  placeholder="At least 6 characters"
-                  value={newStaffData.password}
-                  onChange={(e) =>
-                    setNewStaffData({ ...newStaffData, password: e.target.value })
-                  }
-                  className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Initial Password (min 6 chars)"
+                  className="w-full h-11 px-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] text-[#1C1C1E] dark:text-white focus:outline-none"
                 />
               </div>
-            </div>
-
-            <div className="flex justify-end gap-2 pt-3 border-t border-gray-100 dark:border-gray-800">
-              <button
-                type="button"
-                onClick={() => setIsAddModalOpen(false)}
-                className="px-4 py-2 text-xs font-medium rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="px-4 py-2 text-xs font-medium rounded-lg text-white bg-[#0055a4] hover:bg-[#003d7a] active:bg-[#003d7a] transition shadow-sm disabled:opacity-50 cursor-pointer"
-              >
-                {isSubmitting ? "Saving..." : "Create Staff"}
-              </button>
-            </div>
-          </form>
-        </Modal>
-
-        {/* Modal 2: Edit Staff Details */}
-        <Modal
-          isOpen={isEditModalOpen}
-          onClose={() => setIsEditModalOpen(false)}
-          title={`Edit Staff: ${activeStaff?.name || ""}`}
-        >
-          {formError && (
-            <div className="mb-4 p-3 rounded-lg text-xs bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-red-600 dark:text-red-400">
-              {formError}
-            </div>
-          )}
-
-          <form onSubmit={handleSaveEdit} className="space-y-4">
-            <div>
-              <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Full Name
-              </label>
-              <input
-                type="text"
-                required
-                value={editStaffData.name}
-                onChange={(e) => setEditStaffData({ ...editStaffData, name: e.target.value })}
-                className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Email Address
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={editStaffData.email}
-                  onChange={(e) => setEditStaffData({ ...editStaffData, email: e.target.value })}
-                  className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
-                />
+              <div className="flex gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setAddOpen(false)}
+                  className="flex-1 h-11 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] font-semibold text-[#1C1C1E] dark:text-white"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="flex-1 h-11 rounded-full bg-[#0A84FF] text-white text-[14px] font-semibold disabled:opacity-50"
+                >
+                  {saving ? "Creating..." : "Create"}
+                </button>
               </div>
-
-              <div>
-                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Phone Number
-                </label>
-                <input
-                  type="tel"
-                  required
-                  value={editStaffData.phone}
-                  onChange={(e) => setEditStaffData({ ...editStaffData, phone: e.target.value })}
-                  className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Role
-              </label>
-              <select
-                value={editStaffData.role}
-                onChange={(e) =>
-                  setEditStaffData({ ...editStaffData, role: e.target.value as RoleType })
-                }
-                className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
-              >
-                <option value="DRIVER">Delivery Driver</option>
-                <option value="AGENT">Field Agent</option>
-                <option value="MANAGER">Operations Manager</option>
-                <option value="ADMIN">Administrator</option>
-              </select>
-            </div>
-
-            <div className="flex justify-end gap-2 pt-3 border-t border-gray-100 dark:border-gray-800">
-              <button
-                type="button"
-                onClick={() => setIsEditModalOpen(false)}
-                className="px-4 py-2 text-xs font-medium rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="px-4 py-2 text-xs font-medium rounded-lg text-white bg-[#0055a4] hover:bg-[#003d7a] active:bg-[#003d7a] transition shadow-sm disabled:opacity-50 cursor-pointer"
-              >
-                {isSubmitting ? "Updating..." : "Save Changes"}
-              </button>
-            </div>
-          </form>
-        </Modal>
-
-        {/* Modal 3: Change Password */}
-        <Modal
-          isOpen={isPasswordModalOpen}
-          onClose={() => setIsPasswordModalOpen(false)}
-          title={`Reset Password: ${activeStaff?.name || ""}`}
-        >
-          {formError && (
-            <div className="mb-4 p-3 rounded-lg text-xs bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-red-600 dark:text-red-400">
-              {formError}
-            </div>
-          )}
-
-          <form onSubmit={handleSavePassword} className="space-y-4">
-            <div>
-              <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                New Password
-              </label>
-              <input
-                type="password"
-                required
-                placeholder="At least 6 characters"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Confirm Password
-              </label>
-              <input
-                type="password"
-                required
-                placeholder="Re-enter password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full h-9 px-3 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-hidden focus:border-[#0055a4] transition"
-              />
-            </div>
-
-            <div className="flex justify-end gap-2 pt-3 border-t border-gray-100 dark:border-gray-800">
-              <button
-                type="button"
-                onClick={() => setIsPasswordModalOpen(false)}
-                className="px-4 py-2 text-xs font-medium rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="px-4 py-2 text-xs font-medium rounded-lg text-white bg-amber-500 hover:bg-amber-600 active:bg-amber-700 transition shadow-sm disabled:opacity-50 cursor-pointer"
-              >
-                {isSubmitting ? "Updating..." : "Update Password"}
-              </button>
-            </div>
-          </form>
-        </Modal>
-
-        {/* Modal 4: Delete Confirmation */}
-        <Modal
-          isOpen={isDeleteModalOpen}
-          onClose={() => setIsDeleteModalOpen(false)}
-          title="Confirm Staff Removal"
-        >
-          <div className="space-y-4">
-            <p className="text-sm text-gray-600 dark:text-gray-400">
-              Are you sure you want to remove{" "}
-              <strong className="text-gray-900 dark:text-white">{activeStaff?.name}</strong>{" "}
-              ({activeStaff?.role}) from the staff directory? This will revoke all portal access
-              immediately.
-            </p>
-
-            <div className="flex justify-end gap-2 pt-3 border-t border-gray-100 dark:border-gray-800">
-              <button
-                type="button"
-                onClick={() => setIsDeleteModalOpen(false)}
-                className="px-4 py-2 text-xs font-medium rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmDelete}
-                disabled={isSubmitting}
-                className="px-4 py-2 text-xs font-medium rounded-lg text-white bg-red-600 hover:bg-red-700 active:bg-red-800 transition shadow-sm disabled:opacity-50 cursor-pointer"
-              >
-                {isSubmitting ? "Removing..." : "Remove Staff"}
-              </button>
-            </div>
+            </form>
           </div>
-        </Modal>
+        )}
       </div>
     </AppLayout>
   );

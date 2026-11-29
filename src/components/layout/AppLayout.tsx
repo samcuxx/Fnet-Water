@@ -10,6 +10,7 @@ import CustomerShell from "@/components/customer/CustomerShell";
 import DriverShell from "@/components/driver/DriverShell";
 import AgentShell from "@/components/agent/AgentShell";
 import ManagerShell from "@/components/manager/ManagerShell";
+import AdminShell from "@/components/admin/AdminShell";
 import { SkeletonAppShell } from "@/components/ui/skeleton";
 import type { RoleType } from "@/types/next-auth";
 
@@ -46,25 +47,7 @@ const LayoutContent: React.FC<{
     return <ManagerShell>{children}</ManagerShell>;
   }
 
-  return (
-    <div className="flex h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 antialiased selection:bg-[#0055a4] selection:text-white overflow-hidden">
-      <AppSidebar role={activeRole} />
-      <Backdrop />
-
-      <div
-        className={`flex-1 flex flex-col min-w-0 transition-all duration-300 ease-in-out ${
-          isSidebarVisible ? "xl:ml-64" : "xl:ml-[80px]"
-        } ${isMobileOpen ? "ml-0" : ""}`}
-      >
-        <AppHeader />
-        <main className="flex-1 p-6 overflow-auto">
-          <div className="max-w-[1600px] mx-auto w-full">
-            {children}
-          </div>
-        </main>
-      </div>
-    </div>
-  );
+  return <AdminShell>{children}</AdminShell>;
 };
 
 export const AppLayout: React.FC<AppLayoutProps> = ({ children, role = "ADMIN" }) => {

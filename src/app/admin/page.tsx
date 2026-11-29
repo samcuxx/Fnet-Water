@@ -1,236 +1,395 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import dynamic from "next/dynamic";
-import { useTheme } from "next-themes";
-import type { ApexOptions } from "apexcharts";
+import React, { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  ShoppingBag,
+  Truck,
+  Package,
+  Cpu,
+  Users,
+  UserCheck,
+  Wallet,
+  BarChart3,
+  ChevronRight,
+  Clock,
+  CheckCircle2,
+  Droplets,
+} from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
-import EcommerceMetrics from "@/components/ecommerce/EcommerceMetrics";
-import RecentOrders from "@/components/ecommerce/RecentOrders";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminVisualHub from "@/components/admin/AdminVisualHub";
 
-const Chart = dynamic(() => import("react-apexcharts"), { ssr: false });
+interface OrderRecord {
+  id: string;
+  customerName?: string;
+  address?: string;
+  status: string;
+  totalGHS?: number;
+  totalAmount?: number;
+  createdAt?: string;
+}
 
-const TEMPLATE_COLORS = ["#3182CE", "#38A169", "#D69E2E", "#E53E3E", "#805AD5", "#DD6B20", "#319795"];
+interface BottleInventoryItem {
+  type?: string;
+  itemType?: string;
+  quantity?: number;
+  count?: number;
+}
 
-export default function AdminDashboardPage() {
-  const { resolvedTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
+export default function AdminHubPage() {
+  const [orders, setOrders] = useState<OrderRecord[]>([]);
+  const [filledStock, setFilledStock] = useState(0);
+  const [dispensersOnline, setDispensersOnline] = useState(0);
+  const [customerCount, setCustomerCount] = useState(0);
+  const [revenueGHS, setRevenueGHS] = useState(0);
+  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    setMounted(true);
+  const loadHub = useCallback(async () => {
+    try {
+      const [ordersRes, bottlesRes, iotRes, custRes, txRes] = await Promise.all([
+        fetch("/api/orders", { cache: "no-store" }),
+        fetch("/api/inventory/bottles", { cache: "no-store" }),
+        fetch("/api/manager/dispensers/iot", { cache: "no-store" }),
+        fetch("/api/admin/customers", { cache: "no-store" }),
+        fetch("/api/admin/transactions", { cache: "no-store" }),
+      ]);
+
+      const [ordersJson, bottlesJson, iotJson, custJson, txJson] = await Promise.all([
+        ordersRes.json().catch(() => ({})),
+        bottlesRes.json().catch(() => ({})),
+        iotRes.json().catch(() => ({})),
+        custRes.json().catch(() => ({})),
+        txRes.json().catch(() => ({})),
+      ]);
+
+      if (ordersJson?.success && Array.isArray(ordersJson.orders)) {
+        setOrders(ordersJson.orders);
+      }
+
+      if (bottlesJson?.success && Array.isArray(bottlesJson.data)) {
+        const items: BottleInventoryItem[] = bottlesJson.data;
+        const filled = items.find((b) => (b.type || b.itemType) === "FILLED_BOTTLES");
+        setFilledStock(Number(filled?.quantity ?? filled?.count ?? 0));
+      }
+
+      if (iotJson?.success && Array.isArray(iotJson.data)) {
+        setDispensersOnline(iotJson.data.length);
+      }
+
+      if (custJson?.success) {
+        setCustomerCount(Number(custJson.total ?? custJson.customers?.length ?? 0));
+      }
+
+      if (txJson?.success && txJson.metrics) {
+        setRevenueGHS(
+          Number(
+            txJson.metrics.totalVolumeGHS ??
+              txJson.metrics.totalRevenueGHS ??
+              txJson.metrics.netRevenueGHS ??
+              0
+          )
+        );
+      }
+    } catch {
+      // Keep graceful defaults
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const isDark = mounted && resolvedTheme === "dark";
-  const labelColor = isDark ? "#9CA3AF" : "#4a5568";
-  const gridColor = isDark ? "#1F2937" : "#e2e8f0";
+  useEffect(() => {
+    loadHub();
+  }, [loadHub]);
 
-  // 1. Donut / Pie Chart: Revenue by Water Category (matches frontend PieChart)
-  const pieOptions: ApexOptions = {
-    chart: {
-      type: "donut",
-      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
-      toolbar: { show: false },
-    },
-    labels: ["19L Refill Bottles", "Smart Dispensers", "24-Pack Cases", "Commercial Bulk", "Accessories"],
-    colors: TEMPLATE_COLORS,
-    stroke: {
-      colors: [isDark ? "#111827" : "#ffffff"],
-      width: 2,
-    },
-    plotOptions: {
-      pie: {
-        donut: {
-          size: "48%",
-        },
-      },
-    },
-    dataLabels: {
-      enabled: true,
-      formatter: (val: number) => `${val.toFixed(0)}%`,
-    },
-    legend: {
-      position: "bottom",
-      labels: { colors: labelColor },
-    },
-    tooltip: {
-      y: {
-        formatter: (val: number) => `GH₵ ${val.toLocaleString()}.00`,
-      },
-    },
-  };
-  const pieSeries = [58400, 28900, 14200, 8100, 3700];
+  const totalOrders = orders.length;
+  const deliveredOrders = orders.filter(
+    (o) => o.status === "DELIVERED" || o.status === "COMPLETED"
+  ).length;
+  const enRouteOrders = orders.filter(
+    (o) => o.status === "IN_TRANSIT" || o.status === "EN_ROUTE" || o.status === "DISPATCHED"
+  ).length;
+  const pendingOrders = orders.filter(
+    (o) => o.status === "PENDING" || o.status === "CONFIRMED" || o.status === "ASSIGNED"
+  );
 
-  // 2. Bar Chart: Refill Revenue vs Dispenser Sales by Month (matches frontend BarChart)
-  const barOptions: ApexOptions = {
-    chart: {
-      type: "bar",
-      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
-      toolbar: { show: false },
-    },
-    colors: ["#3182CE", "#ED8936"],
-    plotOptions: {
-      bar: {
-        horizontal: false,
-        columnWidth: "48%",
-        borderRadius: 6,
-        borderRadiusApplication: "end",
-      },
-    },
-    dataLabels: { enabled: false },
-    grid: {
-      borderColor: gridColor,
-      strokeDashArray: 3,
-    },
-    xaxis: {
-      categories: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"],
-      labels: { style: { colors: labelColor } },
-      axisBorder: { show: false },
-      axisTicks: { show: false },
-    },
-    yaxis: {
-      labels: {
-        style: { colors: labelColor },
-        formatter: (val: number) => `GH₵${val}`,
-      },
-    },
-    legend: {
-      position: "bottom",
-      labels: { colors: labelColor },
-    },
-    tooltip: {
-      y: {
-        formatter: (val: number) => `GH₵ ${val.toLocaleString()}.00`,
-      },
-    },
-  };
-  const barSeries = [
-    {
-      name: "Refill Revenue",
-      data: [42000, 48000, 51000, 56000, 61000, 59000, 66000, 71000, 68000, 75000, 82400],
-    },
-    {
-      name: "Dispenser Sales",
-      data: [18000, 21000, 19500, 24000, 22500, 26000, 27500, 29000, 25500, 28000, 30900],
-    },
-  ];
-
-  // 3. Area + Glowing Line Chart: Net Revenue Trend (matches frontend AreaChart)
-  const areaOptions: ApexOptions = {
-    chart: {
-      type: "area",
-      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
-      toolbar: { show: false },
-      dropShadow: {
-        enabled: true,
-        top: 5,
-        left: 2,
-        blur: 4,
-        color: "#d69e2e",
-        opacity: 0.25,
-      },
-    },
-    colors: ["#d69e2e"],
-    stroke: {
-      curve: "smooth",
-      width: 3,
-    },
-    fill: {
-      type: "gradient",
-      gradient: {
-        shadeIntensity: 1,
-        opacityFrom: 0.55,
-        opacityTo: 0.05,
-        colorStops: [
-          { offset: 0, color: "#f6e05e", opacity: 0.65 },
-          { offset: 100, color: "#d69e2e", opacity: 0.05 },
-        ],
-      },
-    },
-    markers: {
-      size: 4,
-      colors: ["#d69e2e"],
-      strokeColors: "#ffffff",
-      strokeWidth: 2,
-      hover: { size: 6 },
-    },
-    dataLabels: { enabled: false },
-    grid: {
-      borderColor: gridColor,
-      strokeDashArray: 3,
-    },
-    xaxis: {
-      categories: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"],
-      labels: { style: { colors: labelColor } },
-      axisBorder: { show: false },
-      axisTicks: { show: false },
-    },
-    yaxis: {
-      labels: {
-        style: { colors: labelColor },
-        formatter: (val: number) => `GH₵${val}`,
-      },
-    },
-    legend: {
-      position: "bottom",
-      labels: { colors: labelColor },
-    },
-    tooltip: {
-      y: {
-        formatter: (val: number) => `GH₵ ${val.toLocaleString()}.00`,
-      },
-    },
-  };
-  const areaSeries = [
-    {
-      name: "Net Revenue",
-      data: [60000, 69000, 70500, 80000, 83500, 85000, 93500, 100000, 93500, 103000, 113300],
-    },
-  ];
+  const computedRevenue =
+    revenueGHS > 0
+      ? revenueGHS
+      : orders.reduce((acc, o) => acc + Number(o.totalGHS ?? o.totalAmount ?? 0), 0);
 
   return (
     <AppLayout role="ADMIN">
-      <div className="space-y-6">
-        {/* Centered Header matching frontend/src/pages/Dashboard.tsx */}
-        <div className="flex flex-col items-center text-center gap-2">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-              FNet Water Hub
-            </h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              Welcome back. Here&apos;s your water supply &amp; dispenser overview.
-            </p>
-          </div>
+      <div className="space-y-6 pb-8">
+        <AdminPageHeader
+          title="Admin Hub"
+          subtitle="Orders, fleet, users & revenue"
+          showBrand
+        />
+
+        {/* Quick Action Pills */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            href="/admin/orders"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#0A84FF] text-white text-[13px] font-semibold active:scale-[0.98] transition-transform"
+          >
+            <ShoppingBag className="w-4 h-4" />
+            Orders
+          </Link>
+          <Link
+            href="/admin/deliveries"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white dark:bg-[#1C1C1E] text-[#1C1C1E] dark:text-white text-[13px] font-semibold active:scale-[0.98] transition-transform"
+          >
+            <Truck className="w-4 h-4 text-[#34C759]" />
+            Deliveries
+          </Link>
+          <Link
+            href="/admin/users"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white dark:bg-[#1C1C1E] text-[#1C1C1E] dark:text-white text-[13px] font-semibold active:scale-[0.98] transition-transform"
+          >
+            <Users className="w-4 h-4 text-[#30B0C7]" />
+            Staff
+          </Link>
+          <Link
+            href="/admin/reports"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white dark:bg-[#1C1C1E] text-[#1C1C1E] dark:text-white text-[13px] font-semibold active:scale-[0.98] transition-transform"
+          >
+            <BarChart3 className="w-4 h-4 text-[#AF52DE]" />
+            Reports
+          </Link>
         </div>
 
-        {/* 4-Column KPI Grid with 3D Icons */}
-        <EcommerceMetrics />
+        {/* Live Visual Hub */}
+        {loading ? (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 animate-pulse">
+            <div className="lg:col-span-5 rounded-3xl bg-white dark:bg-[#1C1C1E] p-5 sm:p-6 min-h-[220px] flex flex-col justify-between">
+              <div className="flex items-center justify-between mb-4">
+                <div className="h-4 w-24 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                <div className="h-3.5 w-20 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+              </div>
+              <div className="flex items-center gap-5 my-auto">
+                <div className="size-24 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] shrink-0" />
+                <div className="flex-1 space-y-3">
+                  <div className="h-2.5 w-full rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                  <div className="h-2.5 w-full rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                  <div className="h-3 w-28 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                </div>
+              </div>
+            </div>
+            <div className="lg:col-span-7 rounded-3xl bg-white dark:bg-[#1C1C1E] p-5 sm:p-6 min-h-[220px] flex flex-col justify-between">
+              <div className="flex items-center justify-between">
+                <div className="h-4 w-36 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                <div className="h-4 w-24 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+              </div>
+              <div className="grid grid-cols-5 gap-3 items-end h-[116px] mt-4">
+                {[0.55, 0.4, 0.75, 0.65, 0.5].map((ratio, idx) => (
+                  <div
+                    key={idx}
+                    className="w-full rounded-t-xl bg-[#F2F2F7] dark:bg-[#2C2C2E]"
+                    style={{ height: `${ratio * 100}%` }}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <AdminVisualHub
+            totalOrders={totalOrders}
+            deliveredOrders={deliveredOrders}
+            pendingOrders={pendingOrders.length}
+            enRouteOrders={enRouteOrders}
+            revenueGHS={computedRevenue}
+            filledStock={filledStock}
+            dispensersOnline={dispensersOnline}
+            customerCount={customerCount}
+          />
+        )}
 
-        {/* Stacked Full-Width Chart Cards matching frontend/src/pages/Dashboard.tsx */}
-        <div className="space-y-6">
-          <div className="bg-white dark:bg-gray-900 rounded-xl p-6 shadow-sm border border-gray-100 dark:border-gray-800">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-              Revenue by Water Category
-            </h3>
-            <Chart options={pieOptions} series={pieSeries} type="donut" height={300} />
+        {/* Explore Grid */}
+        <section className="space-y-3">
+          <h2 className="text-[13px] font-semibold uppercase tracking-[0.06em] text-[#8E8E93] px-1">
+            Explore
+          </h2>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            {[
+              {
+                title: "Orders",
+                subtitle: `${totalOrders} total orders`,
+                href: "/admin/orders",
+                icon: ShoppingBag,
+                tint: "bg-[#0A84FF]/12 text-[#0A84FF]",
+              },
+              {
+                title: "Deliveries",
+                subtitle: `${enRouteOrders} en route now`,
+                href: "/admin/deliveries",
+                icon: Truck,
+                tint: "bg-[#34C759]/12 text-[#34C759]",
+              },
+              {
+                title: "Bottle Stock",
+                subtitle: `${filledStock.toLocaleString()} filled ready`,
+                href: "/admin/inventory",
+                icon: Package,
+                tint: "bg-[#FF9500]/12 text-[#FF9500]",
+              },
+              {
+                title: "Dispensers",
+                subtitle: `${dispensersOnline} units tracked`,
+                href: "/admin/dispensers",
+                icon: Cpu,
+                tint: "bg-[#30B0C7]/12 text-[#30B0C7]",
+              },
+              {
+                title: "Staff & Roles",
+                subtitle: "Managers, drivers & agents",
+                href: "/admin/users",
+                icon: Users,
+                tint: "bg-[#0A84FF]/12 text-[#0A84FF]",
+              },
+              {
+                title: "Customers",
+                subtitle: `${customerCount} registered`,
+                href: "/admin/customers",
+                icon: UserCheck,
+                tint: "bg-[#30B0C7]/12 text-[#30B0C7]",
+              },
+              {
+                title: "Transactions",
+                subtitle: `GHS ${computedRevenue.toLocaleString()}`,
+                href: "/admin/finance/transactions",
+                icon: Wallet,
+                tint: "bg-[#34C759]/12 text-[#34C759]",
+              },
+              {
+                title: "Reports",
+                subtitle: "Analytics & CSV exports",
+                href: "/admin/reports",
+                icon: BarChart3,
+                tint: "bg-[#AF52DE]/12 text-[#AF52DE]",
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-4 flex flex-col justify-between min-h-[116px] active:scale-[0.98] transition-transform"
+                >
+                  <div className="flex items-center justify-between">
+                    <div
+                      className={`w-10 h-10 rounded-2xl flex items-center justify-center ${item.tint}`}
+                    >
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-[#C7C7CC] dark:text-[#48484A]" />
+                  </div>
+                  <div className="mt-3">
+                    <p className="text-[15px] font-bold text-[#1C1C1E] dark:text-white tracking-tight">
+                      {item.title}
+                    </p>
+                    {loading ? (
+                      <div className="h-3 w-24 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] mt-1.5 animate-pulse" />
+                    ) : (
+                      <p className="text-[12px] text-[#8E8E93] mt-0.5 truncate">
+                        {item.subtitle}
+                      </p>
+                    )}
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Recent Orders */}
+        <section className="space-y-3">
+          <div className="flex items-center justify-between px-1">
+            <h2 className="text-[13px] font-semibold uppercase tracking-[0.06em] text-[#8E8E93]">
+              Recent Orders
+            </h2>
+            <Link
+              href="/admin/orders"
+              className="text-[13px] font-semibold text-[#0A84FF]"
+            >
+              See all
+            </Link>
           </div>
 
-          <div className="bg-white dark:bg-gray-900 rounded-xl p-6 shadow-sm border border-gray-100 dark:border-gray-800">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-              Refill Revenue vs Dispenser Sales by Month
-            </h3>
-            <Chart options={barOptions} series={barSeries} type="bar" height={300} />
-          </div>
-
-          <div className="bg-white dark:bg-gray-900 rounded-xl p-6 shadow-sm border border-gray-100 dark:border-gray-800">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-              Net Revenue Trend
-            </h3>
-            <Chart options={areaOptions} series={areaSeries} type="area" height={300} />
-          </div>
-        </div>
-
-        {/* Recent Orders Table */}
-        <RecentOrders />
+          {loading ? (
+            <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] divide-y divide-[#F2F2F7] dark:divide-[#2C2C2E] animate-pulse">
+              {[0, 1, 2].map((idx) => (
+                <div key={idx} className="p-4 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                    <div className="space-y-2">
+                      <div className="h-3.5 w-32 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                      <div className="h-2.5 w-44 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                    </div>
+                  </div>
+                  <div className="h-6 w-20 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                </div>
+              ))}
+            </div>
+          ) : orders.length === 0 ? (
+            <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-8 text-center">
+              <div className="w-12 h-12 rounded-2xl bg-[#34C759]/12 text-[#34C759] flex items-center justify-center mx-auto mb-3">
+                <CheckCircle2 className="w-6 h-6" />
+              </div>
+              <p className="text-[15px] font-semibold text-[#1C1C1E] dark:text-white">
+                No orders yet
+              </p>
+            </div>
+          ) : (
+            <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] divide-y divide-[#F2F2F7] dark:divide-[#2C2C2E] overflow-hidden">
+              {orders.slice(0, 4).map((order) => {
+                const isDone =
+                  order.status === "DELIVERED" || order.status === "COMPLETED";
+                return (
+                  <Link
+                    key={order.id}
+                    href="/admin/orders"
+                    className="p-4 flex items-center justify-between gap-3 hover:bg-[#F2F2F7]/60 dark:hover:bg-[#2C2C2E]/50 transition-colors"
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div
+                        className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
+                          isDone
+                            ? "bg-[#34C759]/12 text-[#34C759]"
+                            : "bg-[#0A84FF]/12 text-[#0A84FF]"
+                        }`}
+                      >
+                        {isDone ? (
+                          <Droplets className="w-5 h-5" />
+                        ) : (
+                          <Clock className="w-5 h-5" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[15px] font-semibold text-[#1C1C1E] dark:text-white truncate">
+                          {order.customerName || `Order #${order.id.slice(-6)}`}
+                        </p>
+                        <p className="text-[13px] text-[#8E8E93] truncate">
+                          GHS {Number(order.totalGHS ?? order.totalAmount ?? 0).toLocaleString()}
+                          {order.address ? ` · ${order.address}` : ""}
+                        </p>
+                      </div>
+                    </div>
+                    <span
+                      className={`px-3 py-1 rounded-full text-[12px] font-semibold shrink-0 ${
+                        isDone
+                          ? "bg-[#34C759]/12 text-[#34C759]"
+                          : "bg-[#FF9500]/12 text-[#FF9500]"
+                      }`}
+                    >
+                      {order.status.replaceAll("_", " ")}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </section>
       </div>
     </AppLayout>
   );

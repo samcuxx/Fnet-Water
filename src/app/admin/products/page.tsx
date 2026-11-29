@@ -1,29 +1,36 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
-import { motion } from "framer-motion";
+import React, { useCallback, useEffect, useState } from "react";
+import { Droplets } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
-import Badge from "@/components/ui/badge/Badge";
-import { SkeletonCard } from "@/components/ui/skeleton";
-import { staggerContainer, fadeInUp, cardHoverMotion } from "@/lib/animations";
-import type { StoredProduct } from "@/lib/product-store";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+
+interface ProductItem {
+  id: string;
+  name: string;
+  size?: string;
+  priceGHS?: number;
+  price?: number;
+  category?: string;
+  image?: string;
+  inStock?: boolean;
+}
 
 export default function AdminProductsPage() {
-  const [products, setProducts] = useState<StoredProduct[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [products, setProducts] = useState<ProductItem[]>([]);
+  const [loading, setLoading] = useState(true);
 
   const loadProducts = useCallback(async () => {
-    setIsLoading(true);
     try {
-      const res = await fetch("/api/products");
-      if (res.ok) {
-        const d = await res.json();
-        setProducts(d.products || []);
+      const res = await fetch("/api/products", { cache: "no-store" });
+      const json = await res.json().catch(() => ({}));
+      if (json?.success && Array.isArray(json.products)) {
+        setProducts(json.products);
       }
-    } catch (err) {
-      console.error("Failed to load products:", err);
+    } catch {
+      // keep existing
     } finally {
-      setIsLoading(false);
+      setLoading(false);
     }
   }, []);
 
@@ -33,100 +40,76 @@ export default function AdminProductsPage() {
 
   return (
     <AppLayout role="ADMIN">
-      <div className="space-y-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-gray-100 dark:border-gray-800/80">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
-                Water Products Catalog
-              </h1>
-              <Badge color="primary" size="sm">
-                Pricing &amp; SKUs
-              </Badge>
-            </div>
-            <p className="mt-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-              Active pure water products, bottle deposit rates, and packaging specifications in GH₵.
+      <div className="space-y-5 pb-8">
+        <AdminPageHeader
+          title="Products"
+          subtitle="Active water catalog & pricing"
+          backHref="/admin"
+        />
+
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 animate-pulse">
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <div
+                key={i}
+                className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-5 space-y-4"
+              >
+                <div className="h-36 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                <div className="flex items-start justify-between gap-3">
+                  <div className="space-y-2">
+                    <div className="h-4 w-32 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                    <div className="h-3 w-20 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                  </div>
+                  <div className="h-7 w-20 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : products.length === 0 ? (
+          <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-10 text-center">
+            <Droplets className="w-8 h-8 text-[#0A84FF] mx-auto mb-2" />
+            <p className="text-[15px] font-semibold text-[#1C1C1E] dark:text-white">
+              No active products
             </p>
           </div>
-        </div>
-
-        {/* Products Grid */}
-        {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            <SkeletonCard lines={3} />
-            <SkeletonCard lines={3} />
-            <SkeletonCard lines={3} />
-            <SkeletonCard lines={3} />
-          </div>
         ) : (
-          <motion.div
-            variants={staggerContainer}
-            initial="hidden"
-            animate="visible"
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"
-          >
-            {products.map((p, idx) => {
-              const palette = [
-                { c1: "#4299e1", c2: "#2b6cb0" },
-                { c1: "#48bb78", c2: "#2f855a" },
-                { c1: "#9f7aea", c2: "#6b46c1" },
-                { c1: "#ed8936", c2: "#c05621" },
-              ][idx % 4];
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {products.map((product) => {
+              const price = Number(product.priceGHS ?? product.price ?? 0);
               return (
-              <motion.div
-                key={p.id}
-                variants={fadeInUp}
-                {...cardHoverMotion}
-                className="p-6 rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm hover:shadow-md flex flex-col justify-between space-y-4 transition-shadow cursor-pointer"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <Badge color="info" size="sm">
-                      {p.type.replace("_", " ")}
-                    </Badge>
-                    <span
-                      className="stat-icon-3d"
-                      style={{ "--c1": palette.c1, "--c2": palette.c2, width: "2.25rem", height: "2.25rem", borderRadius: "0.7rem" } as React.CSSProperties}
-                    >
-                      <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
-                      </svg>
-                    </span>
+                <div
+                  key={product.id}
+                  className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-5 flex flex-col justify-between gap-4"
+                >
+                  <div className="h-36 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] flex items-center justify-center overflow-hidden p-3">
+                    {product.image ? (
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        className="h-full w-auto object-contain"
+                      />
+                    ) : (
+                      <Droplets className="w-10 h-10 text-[#0A84FF]" />
+                    )}
                   </div>
 
-                  <h3 className="text-base font-bold text-gray-900 dark:text-white">
-                    {p.name}
-                  </h3>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-2">
-                    {p.description}
-                  </p>
-                </div>
-
-                <div className="space-y-2 pt-3 border-t border-gray-100 dark:border-gray-800 text-xs">
-                  <div className="flex justify-between items-baseline">
-                    <span className="text-gray-500">Unit Price:</span>
-                    <span className="text-lg font-bold text-[#0055a4] dark:text-sky-400">
-                      GH₵ {p.price.toFixed(2)}
-                    </span>
-                  </div>
-                  {p.depositFee > 0 && (
-                    <div className="flex justify-between">
-                      <span className="text-gray-500">Bottle Deposit:</span>
-                      <span className="font-semibold text-gray-800 dark:text-gray-200">
-                        GH₵ {p.depositFee.toFixed(2)}
-                      </span>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-[15px] font-bold text-[#1C1C1E] dark:text-white truncate">
+                        {product.name}
+                      </p>
+                      <p className="text-[12.5px] text-[#8E8E93] mt-0.5">
+                        {product.size || product.category || "Water Product"}
+                      </p>
                     </div>
-                  )}
-                  <div className="flex justify-between">
-                    <span className="text-gray-500">Inventory Status:</span>
-                    <span className="text-emerald-600 font-semibold">In Stock</span>
+                    <span className="px-3 py-1 rounded-full bg-[#0A84FF]/12 text-[#0A84FF] text-[13px] font-bold tabular-nums shrink-0">
+                      GHS {price.toFixed(2)}
+                    </span>
                   </div>
                 </div>
-              </motion.div>
               );
             })}
-          </motion.div>
+          </div>
         )}
       </div>
     </AppLayout>
