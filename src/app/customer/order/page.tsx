@@ -17,7 +17,9 @@ import {
   CreditCard,
   Banknote,
   LocateFixed,
-  X,
+  ChevronRight,
+  ShoppingBag,
+  ArrowLeft,
 } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
 import CustomerPageHeader from "@/components/customer/CustomerPageHeader";
@@ -34,6 +36,7 @@ interface CartState {
   [productId: string]: number;
 }
 
+type OrderView = "store" | "cart" | "checkout";
 type ProductFilter = "ALL" | "REFILL" | "BULK";
 
 function toIsoDate(d: Date): string {
@@ -70,10 +73,12 @@ function OrderWaterInner() {
   const searchParams = useSearchParams();
   const orderType = searchParams.get("type"); // "refill" | "non-refill"
 
+  const [view, setView] = useState<OrderView>("store");
   const [products, setProducts] = useState<StoredProduct[]>([]);
   const [addresses, setAddresses] = useState<StoredAddress[]>([]);
   const [profile, setProfile] = useState<StoredCustomerProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [inspectProduct, setInspectProduct] = useState<StoredProduct | null>(null);
 
   const [productFilter, setProductFilter] = useState<ProductFilter>(
     orderType === "non-refill"
@@ -119,9 +124,12 @@ function OrderWaterInner() {
     if (orderType === "non-refill") {
       setProductFilter("BULK");
       setCart({ prod_005: 1 });
+      setView("cart");
     } else if (orderType === "refill") {
       setProductFilter("REFILL");
       setCart({ prod_001: 2 });
+      setHasEmptyBottleExchange(true);
+      setView("cart");
     }
   }, [orderType]);
 
@@ -187,6 +195,21 @@ function OrderWaterInner() {
     );
   }, [products, productFilter]);
 
+  const cartItems = useMemo(
+    () =>
+      Object.entries(cart)
+        .filter(([, qty]) => qty > 0)
+        .map(([productId, qty]) => ({
+          productId,
+          qty,
+          product: products.find((p) => p.id === productId),
+        }))
+        .filter((item): item is { productId: string; qty: number; product: StoredProduct } =>
+          Boolean(item.product)
+        ),
+    [cart, products]
+  );
+
   const totalItemsCount = Object.values(cart).reduce((a, b) => a + b, 0);
   const refillBottlesCount = cart["prod_001"] || 0;
   const nonRefillBottlesCount = cart["prod_005"] || 0;
@@ -208,12 +231,9 @@ function OrderWaterInner() {
       ? 0.0
       : 10.0;
 
-  const discountAmount =
-    redeemFreeBottle &&
-    (profile?.freeBottleBalance ?? 0) > 0 &&
-    refillBottlesCount > 0
-      ? 25.0
-      : 0.0;
+  const canRedeemFree =
+    (profile?.freeBottleBalance ?? 0) > 0 && refillBottlesCount > 0;
+  const discountAmount = redeemFreeBottle && canRedeemFree ? 25.0 : 0.0;
 
   const totalAmount = Math.max(
     0,
@@ -431,8 +451,12 @@ function OrderWaterInner() {
               </Link>
               <button
                 type="button"
-                onClick={() => setConfirmedOrder(null)}
-                className="flex-1 py-3 px-5 rounded-full text-[14px] font-bold bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#1C1C1E] dark:text-white hover:opacity-85 transition cursor-pointer"
+                onClick={() => {
+                  setConfirmedOrder(null);
+                  setCart({});
+                  setView("store");
+                }}
+                className="flex-1 py-3 px-5 rounded-full text-[14px] font-bold bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#1C1C1E] dark:text-white hover:opacity-90 transition cursor-pointer"
               >
                 Order Again
               </button>
@@ -443,138 +467,173 @@ function OrderWaterInner() {
     );
   }
 
+  const headerTitle =
+    view === "store"
+      ? "Order Water"
+      : view === "cart"
+      ? "Your Cart"
+      : "Checkout";
+
+  const headerSubtitle =
+    view === "store"
+      ? "Pick your bottles, delivery time & pay"
+      : view === "cart"
+      ? `${totalItemsCount} ${totalItemsCount === 1 ? "item" : "items"} selected`
+      : "Delivery address, time & payment";
+
   return (
     <AppLayout role="CUSTOMER">
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
-        className="space-y-6"
+        className={`space-y-5 ${view === "store" && totalItemsCount > 0 ? "pb-24" : "pb-8"}`}
       >
         <CustomerPageHeader
-          title="Order Water"
-          subtitle="Pick your bottles, delivery time & payment"
-          backHref="/customer"
+          title={headerTitle}
+          subtitle={headerSubtitle}
+          backHref={view === "store" ? "/customer" : undefined}
+          rightElement={
+            view !== "store" ? (
+              <button
+                type="button"
+                onClick={() => setView(view === "checkout" ? "cart" : "store")}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/85 dark:bg-[#1C1C1E]/85 text-[13px] font-semibold text-[#1C1C1E] dark:text-white shadow-[0_2px_10px_rgba(0,0,0,0.04)] dark:shadow-none cursor-pointer"
+              >
+                <ArrowLeft className="size-4" />
+                {view === "checkout" ? "Cart" : "Store"}
+              </button>
+            ) : undefined
+          }
         />
 
         {errorMessage && (
-          <div className="bg-[#FF3B30]/12 text-[#FF3B30] dark:text-[#FF453A] px-4 py-3 rounded-2xl text-[13.5px] font-semibold flex items-center justify-between">
-            <span>{errorMessage}</span>
-            <button
-              type="button"
-              onClick={() => setErrorMessage(null)}
-              className="p-1 cursor-pointer"
-            >
-              <X className="size-4" />
-            </button>
+          <div className="p-4 rounded-2xl bg-[#FF3B30]/10 text-[#FF3B30] text-[13px] font-semibold">
+            {errorMessage}
           </div>
         )}
 
-        {/* Category Filter Pills (always visible above skeleton) */}
-        <div className="flex flex-wrap items-center gap-2">
-          {[
-            { id: "ALL" as ProductFilter, label: "All Products" },
-            { id: "REFILL" as ProductFilter, label: "19L Refills" },
-            { id: "BULK" as ProductFilter, label: "Packs & Bulk" },
-          ].map((f) => {
-            const active = productFilter === f.id;
-            return (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setProductFilter(f.id)}
-                className={`px-4 py-2 rounded-full text-[13px] font-bold transition cursor-pointer ${
-                  active
-                    ? "bg-[#007AFF] dark:bg-[#0A84FF] text-white"
-                    : "bg-white dark:bg-[#1C1C1E] text-[#636366] dark:text-[#AEAEB2] hover:text-[#1C1C1E] dark:hover:text-white"
-                }`}
-              >
-                {f.label}
-              </button>
-            );
-          })}
-        </div>
+        {/* STEP 1: STORE VIEW (Matches Mobile App Store Flow) */}
+        {view === "store" && (
+          <>
+            <div className="flex items-center gap-2 overflow-x-auto pb-1">
+              {(
+                [
+                  { id: "ALL", label: "All Products" },
+                  { id: "REFILL", label: "19L Refills" },
+                  { id: "BULK", label: "Packs & Bulk" },
+                ] as const
+              ).map((pill) => (
+                <button
+                  key={pill.id}
+                  type="button"
+                  onClick={() => setProductFilter(pill.id)}
+                  className={`px-4 py-2 rounded-full text-[13px] font-bold transition whitespace-nowrap cursor-pointer ${
+                    productFilter === pill.id
+                      ? "bg-[#007AFF] dark:bg-[#0A84FF] text-white"
+                      : "bg-white dark:bg-[#1C1C1E] text-[#636366] dark:text-[#AEAEB2]"
+                  }`}
+                >
+                  {pill.label}
+                </button>
+              ))}
+            </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left Column: Products + Options + Schedule */}
-          <div className="lg:col-span-7 space-y-5">
-            {/* Products Grid */}
             {loading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5">
                 {[1, 2, 3, 4].map((i) => (
                   <div
                     key={i}
-                    className="h-56 rounded-3xl bg-white dark:bg-[#1C1C1E] animate-pulse"
-                  />
+                    className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-3 sm:p-4 space-y-2.5 sm:space-y-3 animate-pulse"
+                  >
+                    <div className="h-28 sm:h-44 w-full rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                    <div className="space-y-1.5">
+                      <div className="h-3.5 w-24 sm:w-32 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                      <div className="h-3 w-14 sm:w-16 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                    </div>
+                    <div className="flex items-center justify-between pt-1">
+                      <div className="h-4 w-14 sm:w-20 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                      <div className="h-8 w-16 sm:h-9 sm:w-24 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                    </div>
+                  </div>
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5">
                 {filteredProducts.map((prod) => {
                   const qty = cart[prod.id] || 0;
-                  const selected = qty > 0;
+                  const active = qty > 0;
                   return (
                     <div
                       key={prod.id}
-                      className={`rounded-3xl p-4 transition shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none flex flex-col justify-between ${
-                        selected
-                          ? "bg-[#007AFF]/[0.07] dark:bg-[#0A84FF]/15 ring-2 ring-[#007AFF]/40 dark:ring-[#0A84FF]/50"
-                          : "bg-white dark:bg-[#1C1C1E]"
+                      onClick={() => setInspectProduct(prod)}
+                      className={`rounded-3xl p-3 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3 transition cursor-pointer ${
+                        active
+                          ? "bg-[#007AFF]/[0.06] dark:bg-[#0A84FF]/[0.12] ring-2 ring-[#007AFF] dark:ring-[#0A84FF]"
+                          : "bg-white dark:bg-[#1C1C1E] shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none"
                       }`}
                     >
-                      <div>
-                        <div className="relative w-full h-32 rounded-2xl overflow-hidden bg-[#F2F2F7] dark:bg-[#2C2C2E] mb-3">
-                          <Image
-                            src={getProductImage(prod)}
-                            alt={prod.name}
-                            fill
-                            sizes="240px"
-                            className="object-cover"
-                          />
-                        </div>
-                        <h3 className="text-[15px] font-bold text-[#1C1C1E] dark:text-white leading-snug">
-                          {prod.name}
-                        </h3>
-                        <p className="text-[12px] text-[#8E8E93] mt-0.5">
-                          per {prod.unit}
-                        </p>
+                      <div className="relative h-28 sm:h-44 w-full rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] overflow-hidden">
+                        <Image
+                          src={getProductImage(prod)}
+                          alt={prod.name}
+                          fill
+                          sizes="(max-width: 640px) 50vw, 33vw"
+                          className="object-cover"
+                        />
                       </div>
 
-                      <div className="flex items-center justify-between pt-3 mt-2">
-                        <span className="text-[17px] font-extrabold text-[#007AFF] dark:text-[#0A84FF] tabular-nums">
-                          GH₵ {prod.price.toFixed(0)}
-                        </span>
+                      <div className="space-y-2">
+                        <div>
+                          <p className="text-[13.5px] sm:text-[16px] font-bold text-[#1C1C1E] dark:text-white leading-snug line-clamp-2">
+                            {prod.name}
+                          </p>
+                          <p className="text-[11.5px] sm:text-[12.5px] font-medium text-[#8E8E93] mt-0.5">
+                            per {prod.unit || "bottle"}
+                          </p>
+                        </div>
 
-                        {qty === 0 ? (
-                          <button
-                            type="button"
-                            onClick={() => handleQuantityChange(prod.id, 1)}
-                            aria-label={`Add ${prod.name}`}
-                            className="size-9 rounded-full bg-[#007AFF]/12 dark:bg-[#0A84FF]/20 text-[#007AFF] dark:text-[#0A84FF] flex items-center justify-center hover:scale-105 transition cursor-pointer"
-                          >
-                            <Plus className="size-4" />
-                          </button>
-                        ) : (
-                          <div className="flex items-center gap-2.5 px-2 py-1 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] text-white">
-                            <button
-                              type="button"
-                              onClick={() => handleQuantityChange(prod.id, -1)}
-                              className="size-6 rounded-full flex items-center justify-center hover:bg-white/15 cursor-pointer"
-                            >
-                              <Minus className="size-3.5" />
-                            </button>
-                            <span className="text-[13.5px] font-extrabold tabular-nums min-w-[16px] text-center">
-                              {qty}
-                            </span>
+                        <div
+                          className="flex items-center justify-between gap-1.5 pt-0.5"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <span className="text-[15px] sm:text-[18px] font-extrabold text-[#007AFF] dark:text-[#0A84FF] tabular-nums">
+                            GH₵ {prod.price.toFixed(0)}
+                          </span>
+
+                          {active ? (
+                            <div className="inline-flex items-center gap-1.5 sm:gap-3 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] text-white">
+                              <button
+                                type="button"
+                                onClick={() => handleQuantityChange(prod.id, -1)}
+                                aria-label="Decrease quantity"
+                                className="size-5 sm:size-6 rounded-full flex items-center justify-center hover:bg-white/20 transition cursor-pointer"
+                              >
+                                <Minus className="size-3 sm:size-3.5" />
+                              </button>
+                              <span className="text-[12.5px] sm:text-[14px] font-extrabold tabular-nums min-w-[12px] sm:min-w-[16px] text-center">
+                                {qty}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => handleQuantityChange(prod.id, 1)}
+                                aria-label="Increase quantity"
+                                className="size-5 sm:size-6 rounded-full flex items-center justify-center hover:bg-white/20 transition cursor-pointer"
+                              >
+                                <Plus className="size-3 sm:size-3.5" />
+                              </button>
+                            </div>
+                          ) : (
                             <button
                               type="button"
                               onClick={() => handleQuantityChange(prod.id, 1)}
-                              className="size-6 rounded-full flex items-center justify-center hover:bg-white/15 cursor-pointer"
+                              aria-label={`Add ${prod.name}`}
+                              className="size-8 sm:size-9 rounded-full bg-[#007AFF]/12 dark:bg-[#0A84FF]/20 text-[#007AFF] dark:text-[#0A84FF] flex items-center justify-center hover:scale-105 transition cursor-pointer"
                             >
-                              <Plus className="size-3.5" />
+                              <Plus className="size-4" />
                             </button>
-                          </div>
-                        )}
+                          )}
+                        </div>
                       </div>
                     </div>
                   );
@@ -582,92 +641,241 @@ function OrderWaterInner() {
               </div>
             )}
 
-            {/* Empty Bottle Exchange & Free Refill */}
-            {refillBottlesCount > 0 && (
-              <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none space-y-4">
-                <div className="flex items-center justify-between gap-4">
-                  <div>
-                    <p className="text-[15px] font-bold text-[#1C1C1E] dark:text-white">
-                      Returning Empty Bottles?
-                    </p>
-                    <p className="text-[12.5px] text-[#8E8E93] mt-0.5">
-                      {hasEmptyBottleExchange
-                        ? "Direct swap · No bottle deposit fee"
-                        : "Adds GH₵ 80 refundable deposit per bottle"}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={hasEmptyBottleExchange}
-                    onClick={() =>
-                      setHasEmptyBottleExchange(!hasEmptyBottleExchange)
-                    }
-                    className={`w-12 h-7 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 ${
-                      hasEmptyBottleExchange
-                        ? "bg-[#34C759]"
-                        : "bg-black/15 dark:bg-white/20"
-                    }`}
-                  >
-                    <div
-                      className={`size-6 rounded-full bg-white shadow transition-transform ${
-                        hasEmptyBottleExchange
-                          ? "translate-x-5"
-                          : "translate-x-0"
-                      }`}
-                    />
-                  </button>
-                </div>
-
-                {(profile?.freeBottleBalance ?? 0) > 0 && (
-                  <div className="pt-4 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                      <div className="size-9 rounded-full bg-[#AF52DE]/12 dark:bg-[#BF5AF2]/20 flex items-center justify-center shrink-0">
-                        <Gift className="size-4 text-[#AF52DE] dark:text-[#BF5AF2]" />
-                      </div>
-                      <div>
-                        <p className="text-[14.5px] font-bold text-[#1C1C1E] dark:text-white">
-                          Use Free Refill ({profile?.freeBottleBalance})
-                        </p>
-                        <p className="text-[12px] text-[#8E8E93]">
-                          Saves GH₵ 25.00 on this order
-                        </p>
-                      </div>
+            {/* Floating Bottom Cart Bar (Matches Mobile App) */}
+            {totalItemsCount > 0 && (
+              <div className="fixed bottom-24 xl:bottom-6 inset-x-4 xl:left-64 z-40 flex justify-center pointer-events-none">
+                <button
+                  type="button"
+                  onClick={() => setView("cart")}
+                  className="pointer-events-auto w-full max-w-md px-5 py-3.5 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] text-white shadow-[0_12px_30px_rgba(0,122,255,0.35)] flex items-center justify-between gap-4 hover:opacity-95 active:scale-[0.99] transition cursor-pointer"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="size-8 rounded-full bg-white/20 flex items-center justify-center">
+                      <ShoppingBag className="size-4" />
                     </div>
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={redeemFreeBottle}
-                      onClick={() => setRedeemFreeBottle(!redeemFreeBottle)}
-                      className={`w-12 h-7 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 ${
-                        redeemFreeBottle
-                          ? "bg-[#AF52DE]"
-                          : "bg-black/15 dark:bg-white/20"
-                      }`}
-                    >
-                      <div
-                        className={`size-6 rounded-full bg-white shadow transition-transform ${
-                          redeemFreeBottle ? "translate-x-5" : "translate-x-0"
-                        }`}
-                      />
-                    </button>
+                    <div className="text-left">
+                      <p className="text-[13px] font-bold leading-tight">
+                        {totalItemsCount} {totalItemsCount === 1 ? "item" : "items"}
+                      </p>
+                      <p className="text-[12px] text-white/85 font-semibold tabular-nums">
+                        GH₵ {totalAmount.toFixed(2)}
+                      </p>
+                    </div>
                   </div>
-                )}
+                  <span className="inline-flex items-center gap-1 text-[14px] font-bold">
+                    View Cart
+                    <ChevronRight className="size-4" />
+                  </span>
+                </button>
               </div>
             )}
+          </>
+        )}
 
+        {/* STEP 2: CART VIEW (Matches Mobile App Cart Step) */}
+        {view === "cart" && (
+          <div className="max-w-2xl mx-auto space-y-4">
+            {cartItems.length === 0 ? (
+              <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-8 text-center space-y-4">
+                <ShoppingBag className="size-10 text-[#8E8E93] mx-auto" />
+                <p className="text-[16px] font-bold text-[#1C1C1E] dark:text-white">
+                  Your cart is empty
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setView("store")}
+                  className="px-6 py-2.5 rounded-full bg-[#007AFF] text-white text-[14px] font-bold cursor-pointer"
+                >
+                  Browse Water Products
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl divide-y divide-black/[0.05] dark:divide-white/[0.06] overflow-hidden shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none">
+                  {cartItems.map(({ product, qty }) => (
+                    <div
+                      key={product.id}
+                      className="p-4 flex items-center justify-between gap-3"
+                    >
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div className="relative size-14 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] overflow-hidden shrink-0">
+                          <Image
+                            src={getProductImage(product)}
+                            alt={product.name}
+                            fill
+                            sizes="56px"
+                            className="object-cover"
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[15px] font-bold text-[#1C1C1E] dark:text-white truncate">
+                            {product.name}
+                          </p>
+                          <p className="text-[12.5px] font-medium text-[#8E8E93]">
+                            GH₵ {product.price.toFixed(2)} each
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-3 shrink-0">
+                        <div className="inline-flex items-center gap-2 px-2 py-1 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]">
+                          <button
+                            type="button"
+                            onClick={() => handleQuantityChange(product.id, -1)}
+                            className="size-6 rounded-full flex items-center justify-center text-[#1C1C1E] dark:text-white cursor-pointer"
+                          >
+                            <Minus className="size-3.5" />
+                          </button>
+                          <span className="text-[13px] font-bold tabular-nums min-w-[16px] text-center">
+                            {qty}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleQuantityChange(product.id, 1)}
+                            className="size-6 rounded-full flex items-center justify-center text-[#1C1C1E] dark:text-white cursor-pointer"
+                          >
+                            <Plus className="size-3.5" />
+                          </button>
+                        </div>
+                        <span className="text-[14px] font-bold tabular-nums min-w-[66px] text-right">
+                          GH₵ {(product.price * qty).toFixed(2)}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {(refillBottlesCount > 0 || canRedeemFree) && (
+                  <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 space-y-3 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none">
+                    {refillBottlesCount > 0 && (
+                      <div className="flex items-center justify-between gap-4">
+                        <div>
+                          <p className="text-[14px] font-bold text-[#1C1C1E] dark:text-white">
+                            Empty Bottle Exchange
+                          </p>
+                          <p className="text-[12px] text-[#8E8E93]">
+                            Return empties to waive GH₵ 80/bottle deposit
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setHasEmptyBottleExchange((v) => !v)}
+                          aria-label="Toggle bottle exchange"
+                          className={`w-12 h-7 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 ${
+                            hasEmptyBottleExchange
+                              ? "bg-[#34C759]"
+                              : "bg-[#E5E5EA] dark:bg-[#3A3A3C]"
+                          }`}
+                        >
+                          <div
+                            className={`size-6 rounded-full bg-white shadow transition-transform ${
+                              hasEmptyBottleExchange ? "translate-x-5" : "translate-x-0"
+                            }`}
+                          />
+                        </button>
+                      </div>
+                    )}
+
+                    {canRedeemFree && (
+                      <div className="flex items-center justify-between gap-4 pt-3 border-t border-black/[0.05] dark:border-white/[0.06]">
+                        <div className="flex items-center gap-2.5">
+                          <Gift className="size-5 text-[#FF9500]" />
+                          <div>
+                            <p className="text-[14px] font-bold text-[#1C1C1E] dark:text-white">
+                              Redeem Free Refill (-GH₵ 25)
+                            </p>
+                            <p className="text-[12px] text-[#8E8E93]">
+                              {profile?.freeBottleBalance} credit available
+                            </p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setRedeemFreeBottle((v) => !v)}
+                          aria-label="Toggle free refill"
+                          className={`w-12 h-7 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 ${
+                            redeemFreeBottle
+                              ? "bg-[#FF9500]"
+                              : "bg-[#E5E5EA] dark:bg-[#3A3A3C]"
+                          }`}
+                        >
+                          <div
+                            className={`size-6 rounded-full bg-white shadow transition-transform ${
+                              redeemFreeBottle ? "translate-x-5" : "translate-x-0"
+                            }`}
+                          />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 space-y-2.5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none">
+                  <div className="flex justify-between text-[13.5px] text-[#8E8E93]">
+                    <span>Subtotal</span>
+                    <span className="font-semibold text-[#1C1C1E] dark:text-white tabular-nums">
+                      GH₵ {subtotal.toFixed(2)}
+                    </span>
+                  </div>
+                  {depositFee > 0 && (
+                    <div className="flex justify-between text-[13.5px] text-[#8E8E93]">
+                      <span>Bottle Deposit</span>
+                      <span className="font-semibold text-[#1C1C1E] dark:text-white tabular-nums">
+                        GH₵ {depositFee.toFixed(2)}
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex justify-between text-[13.5px] text-[#8E8E93]">
+                    <span>Delivery Fee</span>
+                    <span className="font-semibold text-[#34C759] tabular-nums">
+                      {deliveryFee === 0 ? "Free" : `GH₵ ${deliveryFee.toFixed(2)}`}
+                    </span>
+                  </div>
+                  {discountAmount > 0 && (
+                    <div className="flex justify-between text-[13.5px] text-[#34C759]">
+                      <span>Reward Discount</span>
+                      <span className="font-bold tabular-nums">
+                        -GH₵ {discountAmount.toFixed(2)}
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex justify-between pt-3 border-t border-black/[0.05] dark:border-white/[0.06] text-[16px] font-extrabold">
+                    <span>Total</span>
+                    <span className="text-[#007AFF] dark:text-[#0A84FF] tabular-nums">
+                      GH₵ {totalAmount.toFixed(2)}
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setView("checkout")}
+                  className="w-full h-12 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] text-white text-[15px] font-bold flex items-center justify-center gap-2 shadow-[0_6px_20px_rgba(0,122,255,0.28)] cursor-pointer"
+                >
+                  Proceed to Checkout
+                  <ChevronRight className="size-4" />
+                </button>
+              </>
+            )}
+          </div>
+        )}
+
+        {/* STEP 3: CHECKOUT VIEW (Matches Mobile App Checkout Step) */}
+        {view === "checkout" && (
+          <div className="max-w-2xl mx-auto space-y-4">
             {/* Delivery Address */}
-            <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none">
-              <div className="flex items-center justify-between mb-3.5">
-                <h3 className="text-[16px] font-bold text-[#1C1C1E] dark:text-white">
+            <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 space-y-3.5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none">
+              <div className="flex items-center justify-between">
+                <h2 className="text-[15px] font-bold text-[#1C1C1E] dark:text-white flex items-center gap-2">
+                  <MapPin className="size-4 text-[#007AFF]" />
                   Delivery Address
-                </h3>
+                </h2>
                 <button
                   type="button"
                   onClick={() => setIsAddAddressModalOpen(true)}
-                  className="text-[13px] font-bold text-[#007AFF] dark:text-[#0A84FF] hover:opacity-80 transition cursor-pointer"
+                  className="text-[13px] font-bold text-[#007AFF] dark:text-[#0A84FF] cursor-pointer"
                 >
-                  + Add Address
+                  + Add New
                 </button>
               </div>
 
@@ -675,9 +883,9 @@ function OrderWaterInner() {
                 <button
                   type="button"
                   onClick={() => setIsAddAddressModalOpen(true)}
-                  className="w-full py-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[13.5px] font-semibold text-[#007AFF] dark:text-[#0A84FF] cursor-pointer"
+                  className="w-full p-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[13.5px] font-semibold text-[#007AFF]"
                 >
-                  Tap to add delivery address
+                  + Add your delivery address
                 </button>
               ) : (
                 <div className="space-y-2">
@@ -688,105 +896,84 @@ function OrderWaterInner() {
                         key={addr.id}
                         type="button"
                         onClick={() => setSelectedAddressId(addr.id)}
-                        className={`w-full flex items-center gap-3 p-3.5 rounded-2xl text-left transition cursor-pointer ${
+                        className={`w-full text-left p-3.5 rounded-2xl transition flex items-center justify-between gap-3 cursor-pointer ${
                           selected
-                            ? "bg-[#007AFF]/10 dark:bg-[#0A84FF]/15"
+                            ? "bg-[#007AFF]/[0.08] ring-2 ring-[#007AFF] dark:ring-[#0A84FF]"
                             : "bg-[#F2F2F7] dark:bg-[#2C2C2E]"
                         }`}
                       >
-                        <MapPin
-                          className={`size-4 shrink-0 ${
-                            selected
-                              ? "text-[#007AFF] dark:text-[#0A84FF]"
-                              : "text-[#8E8E93]"
-                          }`}
-                        />
-                        <div className="min-w-0 flex-1">
+                        <div className="min-w-0">
                           <p className="text-[14px] font-bold text-[#1C1C1E] dark:text-white truncate">
                             {addr.areaName}
                           </p>
-                          {addr.digitalAddress && (
-                            <p className="text-[12px] text-[#8E8E93] truncate">
-                              {addr.digitalAddress}
-                            </p>
-                          )}
+                          <p className="text-[12px] text-[#8E8E93] truncate">
+                            {addr.digitalAddress}
+                          </p>
                         </div>
+                        <span className="text-[12px] font-semibold text-[#007AFF] shrink-0">
+                          {selected ? "Selected" : "Select"}
+                        </span>
                       </button>
                     );
                   })}
                 </div>
               )}
             </div>
-          </div>
 
-          {/* Right Column: Schedule + Payment + Summary */}
-          <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-6">
             {/* Delivery Date & Time */}
-            <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none space-y-3.5">
-              <h3 className="text-[16px] font-bold text-[#1C1C1E] dark:text-white">
+            <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 space-y-3.5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none">
+              <h2 className="text-[15px] font-bold text-[#1C1C1E] dark:text-white">
                 Delivery Schedule
-              </h3>
-              <div className="grid grid-cols-2 gap-2.5">
-                <label className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] cursor-pointer">
-                  <Calendar className="size-4 text-[#FF2D55] shrink-0" />
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[12px] font-semibold text-[#8E8E93] flex items-center gap-1.5 mb-1.5">
+                    <Calendar className="size-3.5" />
+                    Date
+                  </label>
                   <input
                     type="date"
-                    value={selectedDateIso}
                     min={toIsoDate(new Date())}
+                    value={selectedDateIso}
                     onChange={(e) => setSelectedDateIso(e.target.value)}
-                    className="w-full bg-transparent text-[13px] font-semibold text-[#1C1C1E] dark:text-white focus:outline-none cursor-pointer"
+                    className="w-full h-11 px-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] font-semibold text-[#1C1C1E] dark:text-white focus:outline-none"
                   />
-                </label>
-
-                <label className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] cursor-pointer">
-                  <Clock className="size-4 text-[#FF9500] shrink-0" />
+                </div>
+                <div>
+                  <label className="text-[12px] font-semibold text-[#8E8E93] flex items-center gap-1.5 mb-1.5">
+                    <Clock className="size-3.5" />
+                    Time ({mapTimeToDeliverySlot(selectedTime24)})
+                  </label>
                   <input
                     type="time"
                     value={selectedTime24}
                     onChange={(e) => setSelectedTime24(e.target.value)}
-                    className="w-full bg-transparent text-[13px] font-semibold text-[#1C1C1E] dark:text-white focus:outline-none cursor-pointer"
+                    className="w-full h-11 px-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] font-semibold text-[#1C1C1E] dark:text-white focus:outline-none"
                   />
-                </label>
+                </div>
               </div>
-
-              <textarea
-                rows={2}
+              <input
+                type="text"
                 value={deliveryInstructions}
                 onChange={(e) => setDeliveryInstructions(e.target.value)}
-                placeholder="Optional note for driver (gate code, landmark)..."
-                className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[13px] text-[#1C1C1E] dark:text-white placeholder-[#8E8E93] focus:outline-none resize-none"
+                placeholder="Optional gate code or delivery note..."
+                className="w-full h-11 px-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] text-[#1C1C1E] dark:text-white placeholder:text-[#8E8E93] focus:outline-none"
               />
             </div>
 
             {/* Payment Method */}
-            <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none space-y-3">
-              <h3 className="text-[16px] font-bold text-[#1C1C1E] dark:text-white">
-                Payment
-              </h3>
-              <div className="space-y-2">
-                {[
-                  {
-                    id: "MOBILE_MONEY" as PaymentMethod,
-                    label: "Mobile Money",
-                    sub: "MTN, Telecel, AT",
-                    icon: Smartphone,
-                    color: "text-[#FF9500]",
-                  },
-                  {
-                    id: "CARD" as PaymentMethod,
-                    label: "Card",
-                    sub: "Visa / Mastercard",
-                    icon: CreditCard,
-                    color: "text-[#007AFF] dark:text-[#0A84FF]",
-                  },
-                  {
-                    id: "CASH_ON_DELIVERY" as PaymentMethod,
-                    label: "Cash on Delivery",
-                    sub: "Pay driver when delivered",
-                    icon: Banknote,
-                    color: "text-[#34C759] dark:text-[#30D158]",
-                  },
-                ].map((pm) => {
+            <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 space-y-3 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none">
+              <h2 className="text-[15px] font-bold text-[#1C1C1E] dark:text-white">
+                Payment Method
+              </h2>
+              <div className="grid grid-cols-3 gap-2.5">
+                {(
+                  [
+                    { id: "MOBILE_MONEY", label: "MoMo", icon: Smartphone },
+                    { id: "CARD", label: "Card", icon: CreditCard },
+                    { id: "CASH_ON_DELIVERY", label: "Cash", icon: Banknote },
+                  ] as const
+                ).map((pm) => {
                   const Icon = pm.icon;
                   const active = paymentMethod === pm.id;
                   return (
@@ -794,82 +981,77 @@ function OrderWaterInner() {
                       key={pm.id}
                       type="button"
                       onClick={() => setPaymentMethod(pm.id)}
-                      className={`w-full flex items-center gap-3 p-3.5 rounded-2xl text-left transition cursor-pointer ${
+                      className={`p-3 rounded-2xl flex flex-col items-center gap-1.5 text-[13px] font-bold transition cursor-pointer ${
                         active
-                          ? "bg-[#007AFF]/10 dark:bg-[#0A84FF]/15 ring-1 ring-[#007AFF]/40"
-                          : "bg-[#F2F2F7] dark:bg-[#2C2C2E]"
+                          ? "bg-[#007AFF] text-white"
+                          : "bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#1C1C1E] dark:text-white"
                       }`}
                     >
-                      <Icon className={`size-5 shrink-0 ${pm.color}`} />
-                      <div className="flex-1">
-                        <p className="text-[13.5px] font-bold text-[#1C1C1E] dark:text-white">
-                          {pm.label}
-                        </p>
-                        <p className="text-[11.5px] text-[#8E8E93]">{pm.sub}</p>
-                      </div>
+                      <Icon className="size-4" />
+                      {pm.label}
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            {/* Order Summary & Place Order */}
-            <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none space-y-3">
-              <div className="flex justify-between text-[13.5px]">
-                <span className="text-[#8E8E93]">Subtotal</span>
-                <span className="font-bold text-[#1C1C1E] dark:text-white tabular-nums">
-                  GH₵ {subtotal.toFixed(2)}
-                </span>
-              </div>
-              {depositFee > 0 && (
-                <div className="flex justify-between text-[13.5px]">
-                  <span className="text-[#8E8E93]">Bottle Deposit</span>
-                  <span className="font-bold text-[#FF9500] tabular-nums">
-                    GH₵ {depositFee.toFixed(2)}
-                  </span>
-                </div>
-              )}
-              <div className="flex justify-between text-[13.5px]">
-                <span className="text-[#8E8E93]">Delivery Fee</span>
-                <span
-                  className={`font-bold tabular-nums ${
-                    deliveryFee === 0
-                      ? "text-[#34C759] dark:text-[#30D158]"
-                      : "text-[#1C1C1E] dark:text-white"
-                  }`}
-                >
-                  {deliveryFee === 0 ? "Free" : `GH₵ ${deliveryFee.toFixed(2)}`}
-                </span>
-              </div>
-              {discountAmount > 0 && (
-                <div className="flex justify-between text-[13.5px]">
-                  <span className="text-[#34C759]">Free Refill Credit</span>
-                  <span className="font-bold text-[#34C759] tabular-nums">
-                    -GH₵ {discountAmount.toFixed(2)}
-                  </span>
-                </div>
-              )}
+            <button
+              type="button"
+              disabled={isSubmitting}
+              onClick={handlePlaceOrder}
+              className="w-full h-12 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] text-white text-[15px] font-bold shadow-[0_6px_20px_rgba(0,122,255,0.28)] disabled:opacity-50 cursor-pointer"
+            >
+              {isSubmitting
+                ? submittingStatus || "Processing..."
+                : paymentMethod === "CASH_ON_DELIVERY" || totalAmount === 0
+                ? `Place Order · GH₵ ${totalAmount.toFixed(2)}`
+                : `Pay GH₵ ${totalAmount.toFixed(2)}`}
+            </button>
+          </div>
+        )}
 
-              <div className="pt-3 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between">
-                <span className="text-[16px] font-extrabold text-[#1C1C1E] dark:text-white">
-                  Total
+        {/* Product Detail Modal */}
+        <Modal
+          isOpen={Boolean(inspectProduct)}
+          onClose={() => setInspectProduct(null)}
+          title={inspectProduct?.name || "Product Details"}
+        >
+          {inspectProduct && (
+            <div className="space-y-4">
+              <div className="relative h-52 w-full rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] overflow-hidden">
+                <Image
+                  src={getProductImage(inspectProduct)}
+                  alt={inspectProduct.name}
+                  fill
+                  sizes="(max-width: 640px) 100vw, 480px"
+                  className="object-cover"
+                />
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-[20px] font-extrabold text-[#007AFF] dark:text-[#0A84FF]">
+                  GH₵ {inspectProduct.price.toFixed(2)}
                 </span>
-                <span className="text-[22px] font-extrabold text-[#007AFF] dark:text-[#0A84FF] tabular-nums">
-                  GH₵ {totalAmount.toFixed(2)}
+                <span className="text-[12.5px] font-semibold text-[#8E8E93]">
+                  per {inspectProduct.unit || "bottle"}
                 </span>
               </div>
-
+              <p className="text-[13.5px] text-[#636366] dark:text-[#AEAEB2] leading-relaxed">
+                {inspectProduct.description ||
+                  "Pure triple-filtered mineral water delivered straight to your doorstep."}
+              </p>
               <button
                 type="button"
-                disabled={isSubmitting || totalItemsCount === 0}
-                onClick={handlePlaceOrder}
-                className="w-full py-3.5 px-6 rounded-full text-[15px] font-bold text-white bg-[#007AFF] dark:bg-[#0A84FF] hover:opacity-90 disabled:opacity-50 transition cursor-pointer mt-2"
+                onClick={() => {
+                  handleQuantityChange(inspectProduct.id, 1);
+                  setInspectProduct(null);
+                }}
+                className="w-full h-11 rounded-full bg-[#007AFF] text-white text-[14px] font-bold cursor-pointer"
               >
-                {isSubmitting ? submittingStatus : "Place Order"}
+                Add to Cart
               </button>
             </div>
-          </div>
-        </div>
+          )}
+        </Modal>
 
         {/* Add Address Modal */}
         <Modal
@@ -877,77 +1059,69 @@ function OrderWaterInner() {
           onClose={() => setIsAddAddressModalOpen(false)}
           title="Add Delivery Address"
         >
-          <form onSubmit={handleSaveNewAddress} className="space-y-4">
+          <form onSubmit={handleSaveNewAddress} className="space-y-3.5">
             {newAddressError && (
-              <div className="p-3 rounded-2xl bg-[#FF3B30]/12 text-[#FF3B30] text-[13px] font-semibold">
+              <p className="text-[13px] font-medium text-[#FF3B30]">
                 {newAddressError}
-              </div>
+              </p>
             )}
-
-            <div className="flex gap-2">
-              {(["HOME", "OFFICE", "OTHER"] as AddressCategory[]).map((cat) => (
+            <button
+              type="button"
+              onClick={handleDetectGPS}
+              disabled={isDetectingLocation}
+              className="w-full h-10 rounded-full bg-[#007AFF]/12 text-[#007AFF] text-[13px] font-bold flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <LocateFixed className="size-4" />
+              {isDetectingLocation ? "Detecting GPS..." : "Use Current Location"}
+            </button>
+            {locationDetectedText && (
+              <p className="text-[12px] text-[#34C759] font-medium text-center">
+                {locationDetectedText}
+              </p>
+            )}
+            <div className="grid grid-cols-3 gap-2">
+              {(["HOME", "OFFICE", "OTHER"] as const).map((cat) => (
                 <button
                   key={cat}
                   type="button"
                   onClick={() => setNewAddressCategory(cat)}
-                  className={`flex-1 py-2 rounded-full text-[12.5px] font-bold transition cursor-pointer ${
+                  className={`h-9 rounded-full text-[12px] font-bold ${
                     newAddressCategory === cat
                       ? "bg-[#007AFF] text-white"
-                      : "bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#636366] dark:text-[#AEAEB2]"
+                      : "bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#8E8E93]"
                   }`}
                 >
                   {cat}
                 </button>
               ))}
             </div>
-
-            <button
-              type="button"
-              onClick={handleDetectGPS}
-              disabled={isDetectingLocation}
-              className="w-full py-2.5 px-4 rounded-full bg-[#007AFF]/12 text-[#007AFF] dark:text-[#0A84FF] text-[13px] font-bold flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <LocateFixed className="size-4" />
-              {isDetectingLocation ? "Finding Location..." : "Use Current GPS"}
-            </button>
-
-            {locationDetectedText && (
-              <p className="text-[12px] text-[#34C759] font-semibold text-center">
-                {locationDetectedText}
-              </p>
-            )}
-
-            <div>
-              <label className="block text-[12px] font-bold text-[#8E8E93] uppercase mb-1">
-                Street / Landmark
-              </label>
-              <input
-                type="text"
-                required
-                value={newAreaName}
-                onChange={(e) => setNewAreaName(e.target.value)}
-                placeholder="e.g. House 14, near main junction"
-                className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] text-[#1C1C1E] dark:text-white focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[12px] font-bold text-[#8E8E93] uppercase mb-1">
-                Digital Address (Optional)
-              </label>
-              <input
-                type="text"
-                value={newDigitalAddress}
-                onChange={(e) => setNewDigitalAddress(e.target.value)}
-                placeholder="Digital address or GPS code"
-                className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] text-[#1C1C1E] dark:text-white focus:outline-none"
-              />
-            </div>
-
+            <input
+              type="text"
+              required
+              value={newAreaName}
+              onChange={(e) => setNewAreaName(e.target.value)}
+              placeholder="House / Street / Area Name"
+              className="w-full h-11 px-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] focus:outline-none"
+            />
+            <input
+              type="text"
+              required
+              value={newDigitalAddress}
+              onChange={(e) => setNewDigitalAddress(e.target.value)}
+              placeholder="GhanaPost GPS (e.g. GA-492-1029)"
+              className="w-full h-11 px-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] focus:outline-none"
+            />
+            <input
+              type="text"
+              value={newDeliveryInstructions}
+              onChange={(e) => setNewDeliveryInstructions(e.target.value)}
+              placeholder="Landmark or gate instructions (optional)"
+              className="w-full h-11 px-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] focus:outline-none"
+            />
             <button
               type="submit"
               disabled={isSavingAddress}
-              className="w-full py-3 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] text-white text-[14px] font-bold cursor-pointer disabled:opacity-50"
+              className="w-full h-11 rounded-full bg-[#007AFF] text-white text-[14px] font-bold disabled:opacity-50"
             >
               {isSavingAddress ? "Saving..." : "Save Address"}
             </button>
@@ -958,9 +1132,25 @@ function OrderWaterInner() {
   );
 }
 
-export default function CustomerOrderPage() {
+export default function OrderWaterPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#F2F2F7] dark:bg-[#000000]" />}>
+    <Suspense
+      fallback={
+        <AppLayout role="CUSTOMER">
+          <div className="space-y-4 animate-pulse">
+            <div className="h-10 w-44 rounded-full bg-white dark:bg-[#1C1C1E]" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              {[1, 2, 3].map((i) => (
+                <div
+                  key={i}
+                  className="h-64 rounded-3xl bg-white dark:bg-[#1C1C1E]"
+                />
+              ))}
+            </div>
+          </div>
+        </AppLayout>
+      }
+    >
       <OrderWaterInner />
     </Suspense>
   );

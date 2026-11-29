@@ -44,8 +44,8 @@ export const Modal: React.FC<ModalProps> = ({
   }, [isOpen, onClose]);
 
   const contentClasses = isFullscreen
-    ? "w-full h-full rounded-none bg-white dark:bg-[#1C1C1E]"
-    : "relative w-full max-w-lg rounded-3xl bg-white dark:bg-[#1C1C1E] shadow-2xl";
+    ? "w-full h-full rounded-none bg-white dark:bg-[#1C1C1E] flex flex-col"
+    : "relative w-full max-w-lg max-h-[88dvh] flex flex-col rounded-3xl bg-white dark:bg-[#1C1C1E] shadow-2xl";
 
   return (
     <AnimatePresence>
@@ -53,7 +53,7 @@ export const Modal: React.FC<ModalProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 flex items-center justify-center h-screen z-50 p-4 sm:p-6"
+          className="fixed inset-0 flex items-center justify-center h-[100dvh] z-[70] p-3 sm:p-6"
         >
           {/* Backdrop */}
           <motion.div
@@ -72,11 +72,11 @@ export const Modal: React.FC<ModalProps> = ({
             initial="hidden"
             animate="visible"
             exit="exit"
-            className={`${contentClasses} z-50 overflow-hidden ${className}`}
+            className={`${contentClasses} z-[70] overflow-hidden ${className}`}
             onClick={(e) => e.stopPropagation()}
           >
             {(title || showCloseButton) && (
-              <div className="flex items-center justify-between px-6 py-4.5 border-b border-black/[0.06] dark:border-white/[0.08]">
+              <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-black/[0.06] dark:border-white/[0.08] shrink-0">
                 {title ? (
                   <h3 className="text-sm sm:text-base font-bold text-gray-900 dark:text-white">
                     {title}
@@ -110,7 +110,9 @@ export const Modal: React.FC<ModalProps> = ({
               </div>
             )}
 
-            <div className="p-6">{children}</div>
+            <div className="p-4 sm:p-6 overflow-y-auto overscroll-contain flex-1">
+              {children}
+            </div>
           </motion.div>
         </div>
       )}

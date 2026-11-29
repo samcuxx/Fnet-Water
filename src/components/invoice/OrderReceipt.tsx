@@ -31,11 +31,11 @@ export default function OrderReceipt({
   return (
     <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl overflow-hidden shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none text-[#1C1C1E] dark:text-white print:border-none print:shadow-none print:bg-white print:text-black print:rounded-none">
       {/* Top Header Bar */}
-      <div className="flex items-center justify-between px-6 py-5 border-b border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7]/60 dark:bg-[#2C2C2E]/60 print:bg-transparent print:border-b-2 print:border-black">
-        <div className="flex items-center gap-3.5">
-          <LogoIcon className="size-12 shrink-0" />
-          <div>
-            <h3 className="font-bold text-base sm:text-lg text-[#1C1C1E] dark:text-white print:text-black leading-tight">
+      <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 sm:py-5 border-b border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7]/60 dark:bg-[#2C2C2E]/60 print:bg-transparent print:border-b-2 print:border-black">
+        <div className="flex items-center gap-3 min-w-0">
+          <LogoIcon className="size-10 sm:size-12 shrink-0" />
+          <div className="min-w-0">
+            <h3 className="font-bold text-sm sm:text-lg text-[#1C1C1E] dark:text-white print:text-black leading-tight truncate">
               F-Net Water Hub
             </h3>
             <span className="text-[11px] text-[#8E8E93] print:text-gray-600 block">
@@ -44,7 +44,7 @@ export default function OrderReceipt({
           </div>
         </div>
 
-        <div className="text-right">
+        <div className="text-right shrink-0">
           <span className="text-xs font-mono font-bold text-[#007AFF] dark:text-[#0A84FF] print:text-black block">
             {order.orderNumber}
           </span>
@@ -54,7 +54,7 @@ export default function OrderReceipt({
         </div>
       </div>
 
-      <div className="p-6 sm:p-8 space-y-6">
+      <div className="p-4 sm:p-7 space-y-5 sm:space-y-6">
         {/* From & To Two-Column Section */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pb-6 border-b border-black/[0.06] dark:border-white/[0.08] print:border-gray-300">
           <div>
@@ -124,8 +124,46 @@ export default function OrderReceipt({
           </div>
         </div>
 
-        {/* Itemized Order Table */}
-        <div className="overflow-x-auto">
+        {/* Mobile Itemized Cards (< sm) */}
+        <div className="sm:hidden space-y-2.5">
+          {order.items.map((item, idx) => (
+            <div
+              key={idx}
+              className="rounded-2xl bg-[#F2F2F7]/80 dark:bg-[#2C2C2E]/80 p-3.5 space-y-2 text-xs"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="font-semibold text-gray-900 dark:text-white block">
+                    {item.productName}
+                  </span>
+                  <span className="text-[11px] text-[#8E8E93]">
+                    {item.quantity} &times; GH₵ {item.unitPrice.toFixed(2)}
+                  </span>
+                </div>
+                <span className="font-mono font-bold text-gray-900 dark:text-white shrink-0">
+                  GH₵ {item.totalPrice.toFixed(2)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-[11px] pt-1.5 border-t border-black/[0.05] dark:border-white/[0.06]">
+                <span className="text-[#8E8E93]">Bottle Deposit</span>
+                <span className="font-mono">
+                  {order.hasEmptyBottleExchange ? (
+                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
+                      Waived (Exchange)
+                    </span>
+                  ) : item.depositPrice > 0 ? (
+                    `GH₵ ${(item.depositPrice * item.quantity).toFixed(2)}`
+                  ) : (
+                    "None"
+                  )}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop Itemized Order Table (sm+) */}
+        <div className="hidden sm:block overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-gray-200 dark:border-gray-800 print:border-black text-gray-500 uppercase tracking-wider text-[11px] font-semibold">

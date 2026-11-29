@@ -352,8 +352,14 @@ export default function CustomerOrdersPage() {
           isOpen={isReceiptModalOpen}
           onClose={() => setIsReceiptModalOpen(false)}
           title="Order Receipt"
+          className="max-w-2xl"
         >
-          {receiptOrder && <OrderReceipt order={receiptOrder} />}
+          {receiptOrder && (
+            <OrderReceipt
+              order={receiptOrder}
+              onClose={() => setIsReceiptModalOpen(false)}
+            />
+          )}
         </Modal>
       </motion.div>
     </AppLayout>
