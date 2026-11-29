@@ -51,12 +51,16 @@ export default function DriverNotificationsView({
       />
 
       {loading ? (
-        <div className="space-y-3">
-          {[1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="h-20 rounded-3xl bg-white dark:bg-[#1C1C1E] animate-pulse"
-            />
+        <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] divide-y divide-[#F2F2F7] dark:divide-[#2C2C2E] overflow-hidden animate-pulse">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="p-4 flex items-start gap-3.5">
+              <div className="w-10 h-10 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] shrink-0" />
+              <div className="flex-1 space-y-2">
+                <div className="h-4 w-40 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                <div className="h-3 w-full rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+                <div className="h-2.5 w-24 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]" />
+              </div>
+            </div>
           ))}
         </div>
       ) : notifications.length === 0 ? (

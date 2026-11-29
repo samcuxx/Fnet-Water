@@ -9,6 +9,7 @@ import Backdrop from "./Backdrop";
 import CustomerShell from "@/components/customer/CustomerShell";
 import DriverShell from "@/components/driver/DriverShell";
 import AgentShell from "@/components/agent/AgentShell";
+import ManagerShell from "@/components/manager/ManagerShell";
 import { SkeletonAppShell } from "@/components/ui/skeleton";
 import type { RoleType } from "@/types/next-auth";
 
@@ -39,6 +40,10 @@ const LayoutContent: React.FC<{
 
   if (activeRole === "AGENT") {
     return <AgentShell>{children}</AgentShell>;
+  }
+
+  if (activeRole === "MANAGER") {
+    return <ManagerShell>{children}</ManagerShell>;
   }
 
   return (

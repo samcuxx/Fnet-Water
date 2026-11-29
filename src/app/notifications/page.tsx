@@ -8,6 +8,7 @@ import AppLayout from "@/components/layout/AppLayout";
 import CustomerNotificationsView from "@/components/customer/CustomerNotificationsView";
 import DriverNotificationsView from "@/components/driver/DriverNotificationsView";
 import AgentNotificationsView from "@/components/agent/AgentNotificationsView";
+import ManagerNotificationsView from "@/components/manager/ManagerNotificationsView";
 import StatCard from "@/components/common/StatCard";
 import { useToast } from "@/context/ToastContext";
 import type { NotificationItem } from "@/components/header/NotificationDropdown";
@@ -60,6 +61,17 @@ export default function NotificationsPage() {
     return (
       <AppLayout role="AGENT">
         <AgentNotificationsView
+          notifications={notifications}
+          loading={isLoading}
+        />
+      </AppLayout>
+    );
+  }
+
+  if (role === "MANAGER") {
+    return (
+      <AppLayout role="MANAGER">
+        <ManagerNotificationsView
           notifications={notifications}
           loading={isLoading}
         />
