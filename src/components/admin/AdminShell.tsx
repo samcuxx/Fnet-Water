@@ -23,6 +23,7 @@ import {
   Moon,
   Droplets,
   SlidersHorizontal,
+  KeyRound,
 } from "lucide-react";
 import { LogoIcon } from "@/components/brand/Logo";
 import UserAvatar from "@/components/ui/UserAvatar";
@@ -86,6 +87,7 @@ const ADMIN_SECONDARY: Array<{
   { name: "Transactions", href: "/admin/finance/transactions", icon: Wallet, color: "text-[#34C759]" },
   { name: "Installments", href: "/admin/finance/installments", icon: CreditCard, color: "text-[#FF9500]" },
   { name: "Reports", href: "/admin/reports", icon: BarChart3, color: "text-[#AF52DE]" },
+  { name: "OTP Codes", href: "/admin/otp-codes", icon: KeyRound, color: "text-[#FF9500]" },
   { name: "Rules & Rewards", href: "/admin/settings", icon: SlidersHorizontal, color: "text-[#0A84FF]" },
   { name: "Alerts", href: "/notifications", icon: Bell, color: "text-[#FF3B30]" },
 ];

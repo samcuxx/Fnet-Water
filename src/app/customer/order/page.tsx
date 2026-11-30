@@ -363,6 +363,11 @@ function OrderWaterInner() {
       }));
 
       const scheduledDate = new Date(`${selectedDateIso}T${selectedTime24}:00`);
+      if (!isNaN(scheduledDate.getTime()) && scheduledDate.getTime() < Date.now() - 60_000) {
+        setErrorMessage("Please choose a delivery date and time in the future.");
+        setIsSubmitting(false);
+        return;
+      }
       const matchedSlot = mapTimeToDeliverySlot(selectedTime24);
       const scheduleTag = `Requested: ${selectedDateIso} at ${selectedTime24}`;
       const combinedInstructions = deliveryInstructions.trim()

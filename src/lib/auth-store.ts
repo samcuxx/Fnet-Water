@@ -248,7 +248,10 @@ const DEFAULT_SEED_USERS: StoredUser[] = [
 
 // In-memory OTP storage
 interface OtpRecord {
+  id?: string;
+  phone?: string;
   code: string;
+  createdAt?: number;
   expiresAt: number;
   isVerified: boolean;
 }
@@ -309,7 +312,10 @@ export async function storeOtp(
 
   // Store in memory instantly
   memoryOtps.set(normalized, {
+    id: `otp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    phone: normalized,
     code,
+    createdAt: Date.now(),
     expiresAt: expiresAt.getTime(),
     isVerified: false,
   });
@@ -833,4 +839,71 @@ export function resetUsersExceptAdmin(keepAdminId?: string, keepAdminEmail?: str
     }
   }
   memoryOtps.clear();
+}
+
+
+export interface AdminOtpItem {
+  id: string;
+  phone: string;
+  otpCode: string;
+  isVerified: boolean;
+  createdAt: string;
+  expiresAt: string;
+  status: "PENDING" | "VERIFIED" | "EXPIRED";
+}
+
+export async function getAdminOtpRecords(limit = 100): Promise<AdminOtpItem[]> {
+  const now = Date.now();
+  const toStatus = (isVerified: boolean, expiresAtMs: number): "PENDING" | "VERIFIED" | "EXPIRED" => {
+    if (isVerified) return "VERIFIED";
+    if (expiresAtMs <= now) return "EXPIRED";
+    return "PENDING";
+  };
+
+  const results: AdminOtpItem[] = [];
+  const seenKeys = new Set<string>();
+
+  const dbOnline = await isDatabaseConnected();
+  if (dbOnline) {
+    try {
+      const dbRows = await prisma.otpVerification.findMany({
+        orderBy: { createdAt: "desc" },
+        take: limit,
+      });
+      for (const row of dbRows) {
+        const expMs = row.expiresAt.getTime();
+        seenKeys.add(`${row.phone}:${row.otpCode}`);
+        results.push({
+          id: row.id,
+          phone: row.phone,
+          otpCode: row.otpCode,
+          isVerified: row.isVerified,
+          createdAt: row.createdAt.toISOString(),
+          expiresAt: row.expiresAt.toISOString(),
+          status: toStatus(row.isVerified, expMs),
+        });
+      }
+    } catch {
+      // Fallback to memory below
+    }
+  }
+
+  for (const [phone, rec] of memoryOtps.entries()) {
+    const key = `${phone}:${rec.code}`;
+    if (seenKeys.has(key)) continue;
+    const createdMs = rec.createdAt || rec.expiresAt - 10 * 60 * 1000;
+    results.push({
+      id: rec.id || `mem_${phone}_${createdMs}`,
+      phone: rec.phone || phone,
+      otpCode: rec.code,
+      isVerified: rec.isVerified,
+      createdAt: new Date(createdMs).toISOString(),
+      expiresAt: new Date(rec.expiresAt).toISOString(),
+      status: toStatus(rec.isVerified, rec.expiresAt),
+    });
+  }
+
+  return results
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .slice(0, limit);
 }
