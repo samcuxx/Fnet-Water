@@ -23,6 +23,7 @@ import {
   Check,
 } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
+import PaymentReceiptPrinter from "@/components/ui/PaymentReceiptPrinter";
 import CustomerPageHeader from "@/components/customer/CustomerPageHeader";
 import Modal from "@/components/ui/Modal";
 import type { StoredProduct } from "@/lib/product-store";
@@ -439,40 +440,58 @@ function OrderWaterInner() {
   if (confirmedOrder) {
     return (
       <AppLayout role="CUSTOMER">
-        <div className="max-w-lg mx-auto py-8">
-          <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-8 text-center shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none space-y-5">
-            <div className="size-16 rounded-full bg-[#34C759]/15 flex items-center justify-center mx-auto">
-              <CheckCircle2 className="size-9 text-[#34C759] dark:text-[#30D158]" />
-            </div>
-            <div>
-              <h2 className="text-[24px] font-extrabold text-[#1C1C1E] dark:text-white">
-                Order Placed!
-              </h2>
-              <p className="text-[14px] text-[#8E8E93] mt-1">
-                Order #{confirmedOrder.orderNumber} has been received and will be
-                assigned to a driver shortly.
-              </p>
-            </div>
-            <div className="flex flex-col sm:flex-row gap-3 pt-2">
-              <Link
-                href="/customer/orders"
-                className="flex-1 py-3 px-5 rounded-full text-[14px] font-bold bg-[#007AFF] dark:bg-[#0A84FF] text-white hover:opacity-90 transition"
-              >
-                Track Order
-              </Link>
-              <button
-                type="button"
-                onClick={() => {
-                  setConfirmedOrder(null);
-                  setCart({});
-                  setView("store");
-                }}
-                className="flex-1 py-3 px-5 rounded-full text-[14px] font-bold bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#1C1C1E] dark:text-white hover:opacity-90 transition cursor-pointer"
-              >
-                Order Again
-              </button>
-            </div>
-          </div>
+        <div className="max-w-lg mx-auto py-8 px-4">
+          <PaymentReceiptPrinter
+            isProcessing={false}
+            title="Order Placed!"
+            subtitle="Assigned for dispatch shortly"
+            receiptTitle="ORDER RECEIPT"
+            amountLabel={`GH₵ ${Number(confirmedOrder.totalAmount ?? 0).toFixed(2)}`}
+            referenceLabel={`#${confirmedOrder.orderNumber}`}
+            rows={[
+              {
+                label: "Order #",
+                value: `#${confirmedOrder.orderNumber}`,
+                highlight: true,
+              },
+              {
+                label: "Payment",
+                value:
+                  confirmedOrder.paymentMethod === "CASH_ON_DELIVERY"
+                    ? "Cash on Delivery"
+                    : "Confirmed",
+              },
+              ...(confirmedOrder.deliverySlot
+                ? [{ label: "Delivery", value: confirmedOrder.deliverySlot }]
+                : []),
+            ]}
+            badgeText={
+              confirmedOrder.paymentMethod === "CASH_ON_DELIVERY"
+                ? "CASH ON DELIVERY"
+                : "ORDER CONFIRMED"
+            }
+            actions={
+              <div className="flex flex-col sm:flex-row gap-3 pt-1">
+                <Link
+                  href="/customer/orders"
+                  className="flex-1 py-3 px-5 rounded-full text-[14px] font-bold bg-[#007AFF] dark:bg-[#0A84FF] text-white text-center hover:opacity-90 transition"
+                >
+                  Track Order
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConfirmedOrder(null);
+                    setCart({});
+                    setView("store");
+                  }}
+                  className="flex-1 py-3 px-5 rounded-full text-[14px] font-bold bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#1C1C1E] dark:text-white hover:opacity-90 transition cursor-pointer"
+                >
+                  Order Again
+                </button>
+              </div>
+            }
+          />
         </div>
       </AppLayout>
     );
