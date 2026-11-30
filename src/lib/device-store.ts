@@ -162,6 +162,8 @@ export async function sendPushNotificationToUser(
     const messages = expoTokens.map((to) => ({
       to,
       sound: "default",
+      channelId: "default",
+      priority: "high",
       title: payload.title,
       body: payload.body,
       data: payload.data || {},

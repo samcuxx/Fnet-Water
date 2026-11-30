@@ -679,11 +679,9 @@ export function simulateDispenserIoT(
 
 export function resetDispenserStore(mode: "TRANSACTIONS" | "ALL", clearCatalog = false) {
   memoryPayments.clear();
-  if (mode === "ALL") {
-    memoryPlans.clear();
-    memoryFaults.clear();
-    if (clearCatalog) {
-      memoryDispenserCatalog.clear();
-    }
+  memoryPlans.clear();
+  memoryFaults.clear();
+  if (mode === "ALL" && clearCatalog) {
+    memoryDispenserCatalog.clear();
   }
 }

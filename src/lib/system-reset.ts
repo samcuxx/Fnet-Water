@@ -35,21 +35,21 @@ export async function executeSystemReset(params: {
   if (dbOnline) {
     try {
       await prisma.$transaction(async (tx) => {
-        // 1. Always clear transactional records
+        // 1. Always clear transactional records (including dispenser plans/installments)
         await tx.orderItem.deleteMany({});
         await tx.bottleExchange.deleteMany({});
         await tx.delivery.deleteMany({});
         await tx.paymentTransaction.deleteMany({});
         await tx.dispenserPayment.deleteMany({});
+        await tx.dispenserPlan.deleteMany({});
+        await tx.dispenser.deleteMany({});
         await tx.order.deleteMany({});
         await tx.referral.deleteMany({});
         await tx.notification.deleteMany({});
         await tx.auditLog.deleteMany({});
 
         if (mode === "WIPE_ALL") {
-          // 2. Full system wipe: clear customer data, dispensers, stock, tokens & non-admin users
-          await tx.dispenserPlan.deleteMany({});
-          await tx.dispenser.deleteMany({});
+          // 2. Full system wipe: clear customer profiles, stock, tokens & non-admin users
           await tx.bottleInventory.deleteMany({});
           await tx.deliveryAddress.deleteMany({});
           await tx.customerProfile.deleteMany({});
