@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { applyForDispenserPlan } from "@/lib/dispenser-store";
+import { getUserById } from "@/lib/auth-store";
+import { sendDispenserApplicationSms } from "@/lib/mnotify";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +32,19 @@ export async function POST(req: NextRequest) {
       momoNetwork,
       momoPhone,
     });
+
+    getUserById(userId)
+      .then((u) => {
+        const targetPhone = momoPhone || u?.phone;
+        if (targetPhone) {
+          sendDispenserApplicationSms(
+            targetPhone,
+            modelName,
+            paymentMethod || "Monthly Plan"
+          ).catch(() => {});
+        }
+      })
+      .catch(() => {});
 
     return NextResponse.json(
       {

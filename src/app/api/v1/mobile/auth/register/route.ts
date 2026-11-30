@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { findUserByIdentifier, registerNewUser, verifyStoredOtp } from "@/lib/auth-store";
-import { normalizeGhanaPhone } from "@/lib/mnotify";
+import { normalizeGhanaPhone, sendCustomerWelcomeSms } from "@/lib/mnotify";
 import { recordReferralSignup } from "@/lib/referral-store";
 import {
   ACCESS_TOKEN_TTL_SECONDS,
@@ -13,8 +13,10 @@ import {
 } from "@/lib/mobile-auth";
 
 const registerSchema = z.object({
-  name: z.string().min(2, "Full name is required."),
-  email: z.string().email("Please enter a valid email address."),
+  name: z.string().optional(),
+  firstName: z.string().optional(),
+  lastName: z.string().optional(),
+  email: z.string().email("Please enter a valid email address.").optional().or(z.literal("")),
   phone: z.string().min(9, "Please enter a valid phone number."),
   password: z.string().min(6, "Password must be at least 6 characters."),
   referralCode: z.string().optional(),
@@ -38,9 +40,17 @@ export async function POST(request: Request) {
       );
     }
 
-    const { name, email, phone, password, referralCode, otpCode } = parsed.data;
+    const { name, firstName, lastName, email, phone, password, referralCode, otpCode } = parsed.data;
+    const resolvedName = (name || `${firstName || ""} ${lastName || ""}`).trim();
+    if (resolvedName.length < 2) {
+      return mobileError("VALIDATION_ERROR", "Full name is required.", 422);
+    }
     const normalizedPhone = normalizeGhanaPhone(phone);
-    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedEmail = (
+      email && email.trim()
+        ? email.trim().toLowerCase()
+        : `${normalizedPhone.replace(/\D/g, "")}@customer.fnetwater.com`
+    );
 
     if (otpCode) {
       const otpOk = await verifyStoredOtp(normalizedPhone, otpCode);
@@ -72,13 +82,15 @@ export async function POST(request: Request) {
     }
 
     const newUser = await registerNewUser({
-      name: name.trim(),
+      name: resolvedName,
       email: normalizedEmail,
       phone: normalizedPhone,
       password,
       role: "CUSTOMER",
       referralCode: referralCode?.trim() || undefined,
     });
+
+    sendCustomerWelcomeSms(normalizedPhone, resolvedName).catch(() => {});
 
     if (referralCode && referralCode.trim()) {
       await recordReferralSignup(

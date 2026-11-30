@@ -1,13 +1,14 @@
 import { recordSmsDispatch } from "@/lib/notification-store";
 
 /**
- * mNotify Ghana SMS & OTP Service
- * Handles SMS dispatches for order updates, driver assignments,
- * OTP verification, and operational alerts.
+ * mNotify Ghana SMS & OTP Service (v2.0)
+ * Handles instant OTP routing (sms_type: "otp" with direct fallback),
+ * Customer order/delivery/payment alerts, Driver dispatch alerts,
+ * Agent onboarding/commission alerts, and Manager/Admin operational alerts.
  */
 
 const MNOTIFY_API_KEY = process.env.MNOTIFY_API_KEY || "EpyJqPefIbrTOBWOfr5ifgQXn";
-const MNOTIFY_SENDER_ID = process.env.MNOTIFY_SENDER_ID || "Fnet";
+const MNOTIFY_SENDER_ID = (process.env.MNOTIFY_SENDER_ID || "Fnet").trim();
 
 export interface SendSmsResponse {
   status: "success" | "error";
@@ -17,17 +18,28 @@ export interface SendSmsResponse {
 }
 
 /**
- * Normalizes phone numbers to standard Ghanaian format (e.g. 024XXXXXXX)
+ * Normalizes phone numbers to standard Ghanaian format (0XXXXXXXXX)
  */
 export function normalizeGhanaPhone(phone: string): string {
-  const cleaned = phone.replace(/[^\d+]/g, "");
-  if (cleaned.startsWith("+233")) {
-    return "0" + cleaned.slice(4);
+  let cleaned = phone.replace(/[\s\-\(\)]/g, "").replace(/[^\d+]/g, "");
+  if (cleaned.startsWith("+")) {
+    cleaned = cleaned.slice(1);
   }
   if (cleaned.startsWith("233")) {
     return "0" + cleaned.slice(3);
   }
+  if (cleaned.startsWith("0")) {
+    return cleaned;
+  }
+  if (/^[235][0-9]{8}$/.test(cleaned)) {
+    return "0" + cleaned;
+  }
   return cleaned;
+}
+
+export function isValidGhanaPhone(phone: string): boolean {
+  const normalized = normalizeGhanaPhone(phone);
+  return /^0[0-9]{9}$/.test(normalized);
 }
 
 /**
@@ -38,19 +50,31 @@ export function generateOtp(): string {
 }
 
 /**
- * Sends an SMS message via mNotify Ghana API
+ * Sends an SMS message via mNotify Ghana API v2.0
  */
 export async function sendSms(
   to: string | string[],
-  message: string
+  message: string,
+  options?: { isOtp?: boolean }
 ): Promise<SendSmsResponse> {
-  const recipients = Array.isArray(to)
-    ? to.map(normalizeGhanaPhone)
-    : [normalizeGhanaPhone(to)];
+  const rawList = Array.isArray(to) ? to : [to];
+  const recipients = rawList
+    .map(normalizeGhanaPhone)
+    .filter((p) => isValidGhanaPhone(p));
 
-  // Log in development console for fast verification
-  console.log(`[mNotify SMS] To: ${recipients.join(", ")} | Sender: ${MNOTIFY_SENDER_ID}`);
-  console.log(`[mNotify SMS] Message: "${message}"`);
+  if (recipients.length === 0) {
+    console.warn("[mNotify SMS] Invalid recipient phone number(s):", to);
+    return {
+      status: "error",
+      message: "Invalid Ghanaian phone number format. Expected 0XXXXXXXXX.",
+    };
+  }
+
+  const sender = MNOTIFY_SENDER_ID.slice(0, 11) || "Fnet";
+
+  console.log(
+    `[mNotify SMS] To: ${recipients.join(", ")} | Sender: ${sender} | OTP: ${Boolean(options?.isOtp)}`
+  );
 
   if (!MNOTIFY_API_KEY || MNOTIFY_API_KEY === "mock_key") {
     console.log("[mNotify SMS] Mock mode: SMS simulated successfully.");
@@ -58,149 +82,310 @@ export async function sendSms(
   }
 
   try {
-    const endpoint = `https://api.mnotify.com/api/sms/quick?key=${MNOTIFY_API_KEY}`;
-    const payload = {
+    const endpoint = `https://api.mnotify.com/api/sms/quick?key=${encodeURIComponent(
+      MNOTIFY_API_KEY
+    )}`;
+
+    const payload: Record<string, unknown> = {
       recipient: recipients,
-      sender: MNOTIFY_SENDER_ID,
+      sender,
       message,
       is_schedule: false,
+      schedule_date: "",
     };
 
-    const response = await fetch(endpoint, {
+    if (options?.isOtp) {
+      payload.sms_type = "otp";
+    }
+
+    let response = await fetch(endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        Accept: "application/json",
       },
       body: JSON.stringify(payload),
+      cache: "no-store",
     });
 
-    const data = await response.json();
+    let data = await response.json().catch(() => null);
 
-    if (response.ok && (data.status === "success" || data.code === "1000" || data.status === "1000")) {
-      return { status: "success", message: "SMS dispatched successfully", data };
-    } else {
-      console.warn("[mNotify SMS] API returned non-success response:", data);
+    // If OTP route fails because sender ID is not yet marked for OTP, fallback cleanly to standard fast route
+    if (
+      options?.isOtp &&
+      (!response.ok || (data && data.status === "error"))
+    ) {
+      const errText = String(data?.message || data?.error || "").toLowerCase();
+      if (
+        errText.includes("otp") ||
+        errText.includes("not registered") ||
+        errText.includes("sender")
+      ) {
+        console.warn("[mNotify SMS] OTP route fallback to standard SMS:", errText);
+        delete payload.sms_type;
+        response = await fetch(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify(payload),
+          cache: "no-store",
+        });
+        data = await response.json().catch(() => null);
+      }
+    }
+
+    const codeStr = data?.code !== undefined ? String(data.code) : "";
+    const isSuccess =
+      response.ok &&
+      data &&
+      (data.status === "success" || codeStr === "2000" || codeStr === "1000");
+
+    if (isSuccess) {
       return {
-        status: "error",
-        message: data.message || "Failed to dispatch SMS",
+        status: "success",
+        code: codeStr || "2000",
+        message: data.message || "SMS dispatched successfully",
         data,
       };
     }
-  } catch (error) {
-    console.error("[mNotify SMS] Network or API error:", error);
-    // Don't crash caller if SMS fails (e.g. offline testing)
+
+    console.warn("[mNotify SMS] API returned non-success response:", data);
     return {
       status: "error",
-      message: error instanceof Error ? error.message : "Unknown SMS dispatch error",
+      code: codeStr || String(response.status),
+      message: data?.message || data?.error || "Failed to dispatch SMS",
+      data,
+    };
+  } catch (error) {
+    console.error("[mNotify SMS] Network or API error:", error);
+    return {
+      status: "error",
+      message:
+        error instanceof Error ? error.message : "Unknown SMS dispatch error",
     };
   }
 }
 
-/**
- * Convenience helper to send an OTP
- */
-export async function sendOtpSms(phone: string, otpCode: string): Promise<SendSmsResponse> {
-  const message = `Your FNet Water Hub verification code is: ${otpCode}. Valid for 10 minutes. Do not share this code.`;
-  const res = await sendSms(phone, message);
-  recordSmsDispatch(phone, message, "OTP_VERIFICATION", res.status === "success" ? "DELIVERED" : "FAILED");
+async function dispatchAndLog(
+  phone: string,
+  message: string,
+  category: string,
+  options?: { isOtp?: boolean }
+): Promise<SendSmsResponse> {
+  const res = await sendSms(phone, message, options);
+  recordSmsDispatch(
+    normalizeGhanaPhone(phone),
+    message,
+    category,
+    res.status === "success" ? "DELIVERED" : "FAILED"
+  );
   return res;
 }
 
-/**
- * Convenience helper to send order confirmation SMS
- */
+// ============================================================================
+// 1. OTP & ACCOUNT ONBOARDING SMS
+// ============================================================================
+
+export async function sendOtpSms(
+  phone: string,
+  otpCode: string
+): Promise<SendSmsResponse> {
+  const message = `Your FNet Water Hub verification code is: ${otpCode}. Valid for 10 minutes. Do not share this code.`;
+  return dispatchAndLog(phone, message, "OTP_VERIFICATION", { isOtp: true });
+}
+
+export async function sendCustomerWelcomeSms(
+  phone: string,
+  customerName: string
+): Promise<SendSmsResponse> {
+  const firstName = customerName.trim().split(" ")[0] || "Customer";
+  const message = `Welcome to FNet Water Hub, ${firstName}! Your account is active. Order 18.9L refills, track deliveries & manage dispensers easily.`;
+  return dispatchAndLog(phone, message, "CUSTOMER_WELCOME");
+}
+
+// ============================================================================
+// 2. CUSTOMER ORDER, PAYMENT & DELIVERY SMS
+// ============================================================================
+
 export async function sendOrderConfirmationSms(
   phone: string,
   orderNumber: string,
-  totalAmount: number
+  totalAmount: number,
+  deliveryAddress?: string
 ): Promise<SendSmsResponse> {
-  const message = `FNet Water Hub: Order #${orderNumber} confirmed! Total: GH₵ ${totalAmount.toFixed(
+  const addrBit = deliveryAddress ? ` Delivery: ${deliveryAddress}.` : "";
+  const message = `FNet Water Hub: Order #${orderNumber} received! Total: GHS ${totalAmount.toFixed(
     2
-  )}. We will notify you when a driver is dispatched.`;
-  const res = await sendSms(phone, message);
-  recordSmsDispatch(phone, message, "ORDER_CONFIRMATION", res.status === "success" ? "DELIVERED" : "FAILED");
-  return res;
+  )}.${addrBit} We will notify you once confirmed.`;
+  return dispatchAndLog(phone, message, "ORDER_CONFIRMATION");
 }
 
-/**
- * Convenience helper to send driver dispatch SMS
- */
+export async function sendOrderConfirmedByStaffSms(
+  phone: string,
+  orderNumber: string,
+  deliveryDate?: string
+): Promise<SendSmsResponse> {
+  const dateBit = deliveryDate ? ` Scheduled: ${deliveryDate}.` : "";
+  const message = `FNet Water Hub: Good news! Order #${orderNumber} is CONFIRMED and being prepared for dispatch.${dateBit}`;
+  return dispatchAndLog(phone, message, "ORDER_CONFIRMED");
+}
+
+export async function sendDriverAssignedCustomerSms(
+  customerPhone: string,
+  orderNumber: string,
+  driverName: string,
+  driverPhone?: string,
+  vanNumber?: string
+): Promise<SendSmsResponse> {
+  const vanBit = vanNumber ? ` (${vanNumber})` : "";
+  const phoneBit = driverPhone ? ` Tel: ${driverPhone}.` : "";
+  const message = `FNet Water Hub: Driver ${driverName}${vanBit} has been assigned to Order #${orderNumber}.${phoneBit} You will be notified when en route.`;
+  return dispatchAndLog(customerPhone, message, "DRIVER_ASSIGNED_CUSTOMER");
+}
+
 export async function sendDriverDispatchSms(
   customerPhone: string,
   driverName: string,
   orderNumber: string
 ): Promise<SendSmsResponse> {
-  const message = `FNet Water Hub: Driver ${driverName} is on the way with your water delivery for Order #${orderNumber}.`;
-  const res = await sendSms(customerPhone, message);
-  recordSmsDispatch(customerPhone, message, "DELIVERY_DISPATCH", res.status === "success" ? "DELIVERED" : "FAILED");
-  return res;
+  const message = `FNet Water Hub: Driver ${driverName} is on the way with your water delivery for Order #${orderNumber}. Please keep empties ready.`;
+  return dispatchAndLog(customerPhone, message, "DELIVERY_DISPATCH");
 }
 
-/**
- * Convenience helper to send delivery completed SMS
- */
 export async function sendDeliveryCompletedSms(
   customerPhone: string,
   orderNumber: string,
   bottlesDelivered: number
 ): Promise<SendSmsResponse> {
-  const message = `FNet Water Hub: Order #${orderNumber} completed. ${bottlesDelivered} bottles delivered. Thank you for choosing pure hydration!`;
-  const res = await sendSms(customerPhone, message);
-  recordSmsDispatch(customerPhone, message, "DELIVERY_COMPLETED", res.status === "success" ? "DELIVERED" : "FAILED");
-  return res;
+  const message = `FNet Water Hub: Order #${orderNumber} delivered! ${bottlesDelivered} bottle(s) handed over. Thank you for choosing pure hydration.`;
+  return dispatchAndLog(customerPhone, message, "DELIVERY_COMPLETED");
 }
 
-/**
- * Convenience helper to send 5:1 reward earned SMS
- */
+export async function sendPaymentReceivedSms(
+  customerPhone: string,
+  amountGHS: number,
+  reference: string,
+  purpose: string = "Order Payment"
+): Promise<SendSmsResponse> {
+  const message = `FNet Water Hub: Payment of GHS ${amountGHS.toFixed(
+    2
+  )} received for ${purpose}. Ref: ${reference}. Thank you!`;
+  return dispatchAndLog(customerPhone, message, "PAYMENT_CONFIRMED");
+}
+
+export async function sendDispenserApplicationSms(
+  customerPhone: string,
+  modelName: string,
+  planType: string
+): Promise<SendSmsResponse> {
+  const message = `FNet Water Hub: Your ${modelName} (${planType}) request has been received! Our team will contact you shortly for installation.`;
+  return dispatchAndLog(customerPhone, message, "DISPENSER_APPLICATION");
+}
+
 export async function sendRewardEarnedSms(
   customerPhone: string,
   customerName: string,
   freeBottleBalance: number
 ): Promise<SendSmsResponse> {
-  const message = `FNet Water Hub: Congratulations ${customerName}! 5 friends joined and ordered. You earned 1 Free Water Bottle refill credit! Total balance: ${freeBottleBalance}.`;
-  const res = await sendSms(customerPhone, message);
-  recordSmsDispatch(customerPhone, message, "REWARD_EARNED", res.status === "success" ? "DELIVERED" : "FAILED");
-  return res;
+  const message = `FNet Water Hub: Congratulations ${customerName}! You earned a Free 18.9L Water Refill credit! Available balance: ${freeBottleBalance}.`;
+  return dispatchAndLog(customerPhone, message, "REWARD_EARNED");
 }
 
-/**
- * Convenience helper to send driver assigned SMS
- */
+// ============================================================================
+// 3. DRIVER SMS NOTIFICATIONS
+// ============================================================================
+
 export async function sendDriverAssignedSms(
   driverPhone: string,
   orderNumber: string,
   deliveryAddress: string
 ): Promise<SendSmsResponse> {
-  const message = `FNet Water Hub: New delivery assigned for Order #${orderNumber} at ${deliveryAddress}. Please check your driver dispatch queue.`;
-  const res = await sendSms(driverPhone, message);
-  recordSmsDispatch(driverPhone, message, "DRIVER_ASSIGNMENT", res.status === "success" ? "DELIVERED" : "FAILED");
-  return res;
+  const message = `FNet Water Hub: New delivery assigned for Order #${orderNumber} at ${deliveryAddress}. Please check your Driver Stops queue.`;
+  return dispatchAndLog(driverPhone, message, "DRIVER_ASSIGNMENT");
 }
 
-/**
- * Convenience helper to send low inventory alert SMS
- */
+export async function sendDriverAssignmentDetailSms(
+  driverPhone: string,
+  driverName: string,
+  orderNumber: string,
+  customerName: string,
+  customerPhone: string,
+  deliveryAddress: string,
+  bottlesCount: number,
+  cashToCollect: number
+): Promise<SendSmsResponse> {
+  const cashText =
+    cashToCollect > 0 ? `Collect GHS ${cashToCollect.toFixed(2)} COD` : "Prepaid";
+  const message = `FNet Dispatch (${driverName}): Order #${orderNumber} assigned. Customer: ${customerName} (${customerPhone}). Dropoff: ${deliveryAddress}. Qty: ${bottlesCount} bottle(s). ${cashText}.`;
+  return dispatchAndLog(driverPhone, message, "DRIVER_ASSIGNMENT");
+}
+
+export async function sendDriverAccountCreatedSms(
+  driverPhone: string,
+  driverName: string,
+  vanNumber?: string
+): Promise<SendSmsResponse> {
+  const vanBit = vanNumber ? ` Assigned Vehicle: ${vanNumber}.` : "";
+  const message = `Welcome to FNet Water Hub, ${driverName}! Your Driver account is ready.${vanBit} Sign in on the Fnet Water app to view your stops.`;
+  return dispatchAndLog(driverPhone, message, "DRIVER_ONBOARDED");
+}
+
+// ============================================================================
+// 4. AGENT SMS NOTIFICATIONS
+// ============================================================================
+
+export async function sendAgentCustomerOnboardedSms(
+  agentPhone: string,
+  agentName: string,
+  customerName: string
+): Promise<SendSmsResponse> {
+  const message = `FNet Agent (${agentName}): ${customerName} has been onboarded under your referral code! You earn commission on every refill.`;
+  return dispatchAndLog(agentPhone, message, "AGENT_ONBOARDED_CUSTOMER");
+}
+
+export async function sendAgentCommissionSms(
+  agentPhone: string,
+  customerName: string,
+  commissionGHS: number,
+  orderNumber: string
+): Promise<SendSmsResponse> {
+  const message = `FNet Commission: You earned GHS ${commissionGHS.toFixed(
+    2
+  )} from ${customerName}'s refill (Order #${orderNumber})!`;
+  return dispatchAndLog(agentPhone, message, "AGENT_COMMISSION");
+}
+
+// ============================================================================
+// 5. MANAGER & ADMIN OPERATIONAL ALERTS
+// ============================================================================
+
+export async function sendManagerNewOrderSms(
+  managerPhone: string,
+  orderNumber: string,
+  customerName: string,
+  totalAmount: number
+): Promise<SendSmsResponse> {
+  const message = `FNet Ops: New Order #${orderNumber} from ${customerName} (GHS ${totalAmount.toFixed(
+    2
+  )}). Assign a driver in the dispatch queue.`;
+  return dispatchAndLog(managerPhone, message, "MANAGER_NEW_ORDER");
+}
+
 export async function sendLowInventoryAlertSms(
   managerPhone: string,
   bottleCount: number
 ): Promise<SendSmsResponse> {
-  const message = `FNet Water Hub ALERT: Warehouse filled bottle inventory has dropped to ${bottleCount} units (below threshold). Please review production queue.`;
-  const res = await sendSms(managerPhone, message);
-  recordSmsDispatch(managerPhone, message, "INVENTORY_ALERT", res.status === "success" ? "DELIVERED" : "FAILED");
-  return res;
+  const message = `FNet Water Hub ALERT: Warehouse filled bottle inventory dropped to ${bottleCount} units. Please initiate bottling cycle.`;
+  return dispatchAndLog(managerPhone, message, "INVENTORY_ALERT");
 }
 
-/**
- * Convenience helper to send dispenser tamper alert SMS
- */
 export async function sendTamperAlertSms(
   adminPhone: string,
   serialNumber: string,
   location: string
 ): Promise<SendSmsResponse> {
   const message = `FNet Water Hub ALERT: Dispenser #${serialNumber} reported a sensor tilt / tamper alert at ${location}. Immediate inspection recommended.`;
-  const res = await sendSms(adminPhone, message);
-  recordSmsDispatch(adminPhone, message, "TAMPER_ALERT", res.status === "success" ? "DELIVERED" : "FAILED");
-  return res;
+  return dispatchAndLog(adminPhone, message, "TAMPER_ALERT");
 }

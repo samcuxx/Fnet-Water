@@ -32,6 +32,16 @@ export async function POST(request: Request) {
 
     // Dispatch SMS via provider
     const smsResult = await sendOtpSms(normalizedPhone, otpCode);
+    if (smsResult.status === "error") {
+      return NextResponse.json(
+        {
+          success: false,
+          message: smsResult.message || "Failed to dispatch SMS verification code.",
+          smsResult,
+        },
+        { status: 502 }
+      );
+    }
 
     return NextResponse.json({
       success: true,

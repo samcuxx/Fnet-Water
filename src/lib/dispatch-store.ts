@@ -5,7 +5,8 @@ import { getCustomerProfile, updateCustomerProfileData } from "@/lib/customer-st
 import { syncDeliveryExchangeToInventory } from "@/lib/inventory-store";
 import { createNotification } from "@/lib/notification-store";
 import {
-  sendDriverAssignedSms,
+  sendDriverAssignmentDetailSms,
+  sendDriverAssignedCustomerSms,
   sendDriverDispatchSms,
   sendDeliveryCompletedSms,
 } from "@/lib/mnotify";
@@ -491,7 +492,28 @@ export async function assignOrderToDriver(
     }).catch(() => {});
 
     if (driver?.phone) {
-      sendDriverAssignedSms(driver.phone, stop.orderNumber, stop.deliveryAddress).catch(() => {});
+      const cashToCollect =
+        stop.paymentMethod === "CASH_ON_DELIVERY" ? stop.amount : 0;
+      sendDriverAssignmentDetailSms(
+        driver.phone,
+        driverName,
+        stop.orderNumber,
+        stop.customerName,
+        stop.customerPhone,
+        stop.deliveryAddress,
+        stop.bottlesDelivering,
+        cashToCollect
+      ).catch(() => {});
+    }
+
+    if (stop.customerPhone) {
+      sendDriverAssignedCustomerSms(
+        stop.customerPhone,
+        stop.orderNumber,
+        driverName,
+        driver?.phone,
+        driverVan
+      ).catch(() => {});
     }
 
     // Customer status notification

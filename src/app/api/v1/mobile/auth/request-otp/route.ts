@@ -1,10 +1,10 @@
-import { generateOtp, normalizeGhanaPhone, sendOtpSms } from "@/lib/mnotify";
+import { generateOtp, isValidGhanaPhone, normalizeGhanaPhone, sendOtpSms } from "@/lib/mnotify";
 import { storeOtp } from "@/lib/auth-store";
 import { mobileSuccess, mobileError } from "@/lib/mobile-auth";
 import { z } from "zod";
 
 const requestOtpSchema = z.object({
-  phone: z.string().min(8, "Phone number is too short").max(16, "Phone number is too long"),
+  phone: z.string().min(8, "Phone number is too short").max(20, "Phone number is too long"),
 });
 
 export async function POST(request: Request) {
@@ -26,8 +26,8 @@ export async function POST(request: Request) {
 
     const normalizedPhone = normalizeGhanaPhone(parseResult.data.phone);
 
-    // Ghana phone numbers: 024XXXXXXX (10 digits) or +23324XXXXXXX
-    if (normalizedPhone.length < 9 || normalizedPhone.length > 13) {
+    // Ghana phone numbers: 0XXXXXXXXX (10 digits)
+    if (!isValidGhanaPhone(normalizedPhone)) {
       return mobileError(
         "INVALID_PHONE",
         "Please provide a valid Ghanaian phone number (e.g. 024 123 4567).",
@@ -42,7 +42,15 @@ export async function POST(request: Request) {
     await storeOtp(normalizedPhone, otpCode, 10);
 
     // Dispatch SMS via mNotify
-    await sendOtpSms(normalizedPhone, otpCode);
+    const smsResult = await sendOtpSms(normalizedPhone, otpCode);
+    if (smsResult.status === "error") {
+      console.error("[Mobile request-otp] mNotify dispatch failed:", smsResult);
+      return mobileError(
+        "SMS_DISPATCH_FAILED",
+        smsResult.message || "Could not send verification SMS. Please check the phone number.",
+        502
+      );
+    }
 
     return mobileSuccess(
       {

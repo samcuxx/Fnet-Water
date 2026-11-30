@@ -2,7 +2,12 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { agentOnboardCustomer } from "@/lib/referral-store";
-import { normalizeGhanaPhone } from "@/lib/mnotify";
+import { getUserById } from "@/lib/auth-store";
+import {
+  normalizeGhanaPhone,
+  sendCustomerWelcomeSms,
+  sendAgentCustomerOnboardedSms,
+} from "@/lib/mnotify";
 
 export async function POST(request: Request) {
   try {
@@ -48,6 +53,19 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+
+    sendCustomerWelcomeSms(normalizedPhone, name.trim()).catch(() => {});
+    getUserById(agentUserId)
+      .then((agentUser) => {
+        if (agentUser?.phone) {
+          sendAgentCustomerOnboardedSms(
+            agentUser.phone,
+            agentUser.name || "Agent",
+            name.trim()
+          ).catch(() => {});
+        }
+      })
+      .catch(() => {});
 
     return NextResponse.json({
       success: true,

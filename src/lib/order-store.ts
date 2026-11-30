@@ -5,7 +5,8 @@ import { getCustomerProfile, updateCustomerProfileData } from "@/lib/customer-st
 import { createNotification } from "@/lib/notification-store";
 import {
   sendOrderConfirmationSms,
-  sendDriverAssignedSms,
+  sendOrderConfirmedByStaffSms,
+  sendDriverAssignedCustomerSms,
   sendDriverDispatchSms,
   sendDeliveryCompletedSms,
 } from "@/lib/mnotify";
@@ -700,7 +701,20 @@ export async function updateOrderStatus(
   if (driverId) ord.assignedDriverId = driverId;
   if (driverName) ord.assignedDriverName = driverName;
 
-  if (status === "ASSIGNED") {
+  if (String(status) === "CONFIRMED") {
+    createNotification({
+      userId: ord.userId,
+      role: "CUSTOMER",
+      title: `Order Confirmed: ${ord.orderNumber}`,
+      message: `Your water order ${ord.orderNumber} has been confirmed and is being prepared for dispatch.`,
+      type: "ORDER",
+      linkUrl: "/customer/orders",
+      metadata: { orderId: ord.id, orderNumber: ord.orderNumber },
+    }).catch(() => {});
+    if (ord.customerPhone) {
+      sendOrderConfirmedByStaffSms(ord.customerPhone, ord.orderNumber).catch(() => {});
+    }
+  } else if (status === "ASSIGNED") {
     createNotification({
       userId: ord.userId,
       role: "CUSTOMER",
@@ -711,7 +725,7 @@ export async function updateOrderStatus(
       metadata: { orderId: ord.id, orderNumber: ord.orderNumber },
     }).catch(() => {});
     if (ord.customerPhone) {
-      sendDriverAssignedSms(ord.customerPhone, driverName || "Kwame Asante", ord.orderNumber).catch(() => {});
+      sendDriverAssignedCustomerSms(ord.customerPhone, ord.orderNumber, driverName || "Kwame Asante").catch(() => {});
     }
   } else if (status === "OUT_FOR_DELIVERY") {
     createNotification({
