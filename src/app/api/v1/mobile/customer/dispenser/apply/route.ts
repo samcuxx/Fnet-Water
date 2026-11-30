@@ -1,10 +1,12 @@
 import { z } from "zod";
+import { getCustomerAddresses } from "@/lib/customer-store";
 import { applyForDispenserPlan } from "@/lib/dispenser-store";
 import { mobileError, mobileSuccess, verifyMobileAuth } from "@/lib/mobile-auth";
 
 const applySchema = z.object({
   modelName: z.string().min(2, "Dispenser model is required."),
-  deliveryAddressText: z.string().min(3, "Installation address is required."),
+  deliveryAddressText: z.string().optional(),
+  deliveryAddressId: z.string().optional(),
   paymentMethod: z.enum(["MOBILE_MONEY", "CARD"]).default("MOBILE_MONEY"),
   momoNetwork: z.enum(["MTN", "TELECEL", "AT"]).optional(),
   momoPhone: z.string().optional(),
@@ -30,7 +32,29 @@ export async function POST(request: Request) {
       );
     }
 
-    const plan = await applyForDispenserPlan(authResult.user.id, parsed.data);
+    let resolvedAddress = (parsed.data.deliveryAddressText || "").trim();
+    if (resolvedAddress.length < 3 && parsed.data.deliveryAddressId) {
+      const addresses = await getCustomerAddresses(authResult.user.id);
+      const matched = addresses.find((a) => a.id === parsed.data.deliveryAddressId);
+      if (matched) {
+        resolvedAddress = matched.digitalAddress
+          ? `${matched.areaName} (${matched.digitalAddress})`
+          : matched.areaName;
+      }
+    }
+
+    if (resolvedAddress.length < 3) {
+      return mobileError(
+        "VALIDATION_ERROR",
+        "Please select or enter an installation address.",
+        422
+      );
+    }
+
+    const plan = await applyForDispenserPlan(authResult.user.id, {
+      ...parsed.data,
+      deliveryAddressText: resolvedAddress,
+    });
     return mobileSuccess(
       { plan },
       201,
