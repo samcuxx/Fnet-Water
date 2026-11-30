@@ -192,7 +192,7 @@ export async function sendOtpSms(
   phone: string,
   otpCode: string
 ): Promise<SendSmsResponse> {
-  const message = `Your FNet Water Hub verification code is: ${otpCode}. Valid for 10 minutes. Do not share this code.`;
+  const message = `Fnet OTP: ${otpCode}. Expires in 10 mins.`;
   return dispatchAndLog(phone, message, "OTP_VERIFICATION", { isOtp: true });
 }
 
@@ -201,7 +201,7 @@ export async function sendCustomerWelcomeSms(
   customerName: string
 ): Promise<SendSmsResponse> {
   const firstName = customerName.trim().split(" ")[0] || "Customer";
-  const message = `Welcome to FNet Water Hub, ${firstName}! Your account is active. Order 18.9L refills, track deliveries & manage dispensers easily.`;
+  const message = `Welcome to Fnet, ${firstName}! Your account is active.`;
   return dispatchAndLog(phone, message, "CUSTOMER_WELCOME");
 }
 
@@ -215,10 +215,10 @@ export async function sendOrderConfirmationSms(
   totalAmount: number,
   deliveryAddress?: string
 ): Promise<SendSmsResponse> {
-  const addrBit = deliveryAddress ? ` Delivery: ${deliveryAddress}.` : "";
-  const message = `FNet Water Hub: Order #${orderNumber} received! Total: GHS ${totalAmount.toFixed(
+  const addrBit = deliveryAddress ? ` (${deliveryAddress})` : "";
+  const message = `Fnet: Order #${orderNumber} received, GHS ${totalAmount.toFixed(
     2
-  )}.${addrBit} We will notify you once confirmed.`;
+  )}${addrBit}.`;
   return dispatchAndLog(phone, message, "ORDER_CONFIRMATION");
 }
 
@@ -227,8 +227,8 @@ export async function sendOrderConfirmedByStaffSms(
   orderNumber: string,
   deliveryDate?: string
 ): Promise<SendSmsResponse> {
-  const dateBit = deliveryDate ? ` Scheduled: ${deliveryDate}.` : "";
-  const message = `FNet Water Hub: Good news! Order #${orderNumber} is CONFIRMED and being prepared for dispatch.${dateBit}`;
+  const dateBit = deliveryDate ? ` (${deliveryDate})` : "";
+  const message = `Fnet: Order #${orderNumber} confirmed for dispatch${dateBit}.`;
   return dispatchAndLog(phone, message, "ORDER_CONFIRMED");
 }
 
@@ -241,7 +241,7 @@ export async function sendDriverAssignedCustomerSms(
 ): Promise<SendSmsResponse> {
   const vanBit = vanNumber ? ` (${vanNumber})` : "";
   const phoneBit = driverPhone ? ` Tel: ${driverPhone}.` : "";
-  const message = `FNet Water Hub: Driver ${driverName}${vanBit} has been assigned to Order #${orderNumber}.${phoneBit} You will be notified when en route.`;
+  const message = `Fnet: Driver ${driverName}${vanBit} assigned to Order #${orderNumber}.${phoneBit}`;
   return dispatchAndLog(customerPhone, message, "DRIVER_ASSIGNED_CUSTOMER");
 }
 
@@ -250,7 +250,7 @@ export async function sendDriverDispatchSms(
   driverName: string,
   orderNumber: string
 ): Promise<SendSmsResponse> {
-  const message = `FNet Water Hub: Driver ${driverName} is on the way with your water delivery for Order #${orderNumber}. Please keep empties ready.`;
+  const message = `Fnet: Driver ${driverName} is en route with Order #${orderNumber}.`;
   return dispatchAndLog(customerPhone, message, "DELIVERY_DISPATCH");
 }
 
@@ -259,7 +259,7 @@ export async function sendDeliveryCompletedSms(
   orderNumber: string,
   bottlesDelivered: number
 ): Promise<SendSmsResponse> {
-  const message = `FNet Water Hub: Order #${orderNumber} delivered! ${bottlesDelivered} bottle(s) handed over. Thank you for choosing pure hydration.`;
+  const message = `Fnet: Order #${orderNumber} delivered (${bottlesDelivered} bottle(s)). Thank you!`;
   return dispatchAndLog(customerPhone, message, "DELIVERY_COMPLETED");
 }
 
@@ -267,11 +267,11 @@ export async function sendPaymentReceivedSms(
   customerPhone: string,
   amountGHS: number,
   reference: string,
-  purpose: string = "Order Payment"
+  purpose: string = "Order"
 ): Promise<SendSmsResponse> {
-  const message = `FNet Water Hub: Payment of GHS ${amountGHS.toFixed(
+  const message = `Fnet: GHS ${amountGHS.toFixed(
     2
-  )} received for ${purpose}. Ref: ${reference}. Thank you!`;
+  )} received for ${purpose}. Ref: ${reference}.`;
   return dispatchAndLog(customerPhone, message, "PAYMENT_CONFIRMED");
 }
 
@@ -280,7 +280,7 @@ export async function sendDispenserApplicationSms(
   modelName: string,
   planType: string
 ): Promise<SendSmsResponse> {
-  const message = `FNet Water Hub: Your ${modelName} (${planType}) request has been received! Our team will contact you shortly for installation.`;
+  const message = `Fnet: ${modelName} (${planType}) request received. We will contact you soon.`;
   return dispatchAndLog(customerPhone, message, "DISPENSER_APPLICATION");
 }
 
@@ -289,7 +289,8 @@ export async function sendRewardEarnedSms(
   customerName: string,
   freeBottleBalance: number
 ): Promise<SendSmsResponse> {
-  const message = `FNet Water Hub: Congratulations ${customerName}! You earned a Free 18.9L Water Refill credit! Available balance: ${freeBottleBalance}.`;
+  const firstName = customerName.trim().split(" ")[0] || "Customer";
+  const message = `Fnet: Congrats ${firstName}! Free 18.9L refill earned. Balance: ${freeBottleBalance}.`;
   return dispatchAndLog(customerPhone, message, "REWARD_EARNED");
 }
 
@@ -302,7 +303,7 @@ export async function sendDriverAssignedSms(
   orderNumber: string,
   deliveryAddress: string
 ): Promise<SendSmsResponse> {
-  const message = `FNet Water Hub: New delivery assigned for Order #${orderNumber} at ${deliveryAddress}. Please check your Driver Stops queue.`;
+  const message = `Fnet: Stop #${orderNumber} assigned at ${deliveryAddress}.`;
   return dispatchAndLog(driverPhone, message, "DRIVER_ASSIGNMENT");
 }
 
@@ -317,8 +318,8 @@ export async function sendDriverAssignmentDetailSms(
   cashToCollect: number
 ): Promise<SendSmsResponse> {
   const cashText =
-    cashToCollect > 0 ? `Collect GHS ${cashToCollect.toFixed(2)} COD` : "Prepaid";
-  const message = `FNet Dispatch (${driverName}): Order #${orderNumber} assigned. Customer: ${customerName} (${customerPhone}). Dropoff: ${deliveryAddress}. Qty: ${bottlesCount} bottle(s). ${cashText}.`;
+    cashToCollect > 0 ? `COD GHS ${cashToCollect.toFixed(2)}` : "Prepaid";
+  const message = `Fnet (${driverName}): #${orderNumber} | ${customerName} (${customerPhone}) | ${deliveryAddress} | Qty: ${bottlesCount} | ${cashText}.`;
   return dispatchAndLog(driverPhone, message, "DRIVER_ASSIGNMENT");
 }
 
@@ -327,8 +328,8 @@ export async function sendDriverAccountCreatedSms(
   driverName: string,
   vanNumber?: string
 ): Promise<SendSmsResponse> {
-  const vanBit = vanNumber ? ` Assigned Vehicle: ${vanNumber}.` : "";
-  const message = `Welcome to FNet Water Hub, ${driverName}! Your Driver account is ready.${vanBit} Sign in on the Fnet Water app to view your stops.`;
+  const vanBit = vanNumber ? ` Van: ${vanNumber}.` : "";
+  const message = `Welcome to Fnet, ${driverName}! Driver account active.${vanBit} Sign in on the Fnet app.`;
   return dispatchAndLog(driverPhone, message, "DRIVER_ONBOARDED");
 }
 
@@ -338,10 +339,10 @@ export async function sendDriverAccountCreatedSms(
 
 export async function sendAgentCustomerOnboardedSms(
   agentPhone: string,
-  agentName: string,
+  _agentName: string,
   customerName: string
 ): Promise<SendSmsResponse> {
-  const message = `FNet Agent (${agentName}): ${customerName} has been onboarded under your referral code! You earn commission on every refill.`;
+  const message = `Fnet: ${customerName} joined via your referral! Earn on every refill.`;
   return dispatchAndLog(agentPhone, message, "AGENT_ONBOARDED_CUSTOMER");
 }
 
@@ -351,9 +352,9 @@ export async function sendAgentCommissionSms(
   commissionGHS: number,
   orderNumber: string
 ): Promise<SendSmsResponse> {
-  const message = `FNet Commission: You earned GHS ${commissionGHS.toFixed(
+  const message = `Fnet: You earned GHS ${commissionGHS.toFixed(
     2
-  )} from ${customerName}'s refill (Order #${orderNumber})!`;
+  )} from ${customerName} (#${orderNumber}).`;
   return dispatchAndLog(agentPhone, message, "AGENT_COMMISSION");
 }
 
@@ -367,9 +368,9 @@ export async function sendManagerNewOrderSms(
   customerName: string,
   totalAmount: number
 ): Promise<SendSmsResponse> {
-  const message = `FNet Ops: New Order #${orderNumber} from ${customerName} (GHS ${totalAmount.toFixed(
+  const message = `Fnet: New Order #${orderNumber} from ${customerName} (GHS ${totalAmount.toFixed(
     2
-  )}). Assign a driver in the dispatch queue.`;
+  )}). Assign driver.`;
   return dispatchAndLog(managerPhone, message, "MANAGER_NEW_ORDER");
 }
 
@@ -377,7 +378,7 @@ export async function sendLowInventoryAlertSms(
   managerPhone: string,
   bottleCount: number
 ): Promise<SendSmsResponse> {
-  const message = `FNet Water Hub ALERT: Warehouse filled bottle inventory dropped to ${bottleCount} units. Please initiate bottling cycle.`;
+  const message = `Fnet Alert: Filled bottles down to ${bottleCount}. Restock needed.`;
   return dispatchAndLog(managerPhone, message, "INVENTORY_ALERT");
 }
 
@@ -386,6 +387,6 @@ export async function sendTamperAlertSms(
   serialNumber: string,
   location: string
 ): Promise<SendSmsResponse> {
-  const message = `FNet Water Hub ALERT: Dispenser #${serialNumber} reported a sensor tilt / tamper alert at ${location}. Immediate inspection recommended.`;
+  const message = `Fnet Alert: Dispenser #${serialNumber} tamper/tilt at ${location}.`;
   return dispatchAndLog(adminPhone, message, "TAMPER_ALERT");
 }
