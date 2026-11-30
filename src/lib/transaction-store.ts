@@ -411,3 +411,8 @@ export async function getTransactionMetrics() {
     successfulCount: successful.length,
   };
 }
+
+
+export function resetTransactionStore() {
+  memoryTransactions.clear();
+}

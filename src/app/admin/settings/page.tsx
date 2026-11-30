@@ -1,7 +1,17 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Gift, Truck, Package, Save, CheckCircle2, X } from "lucide-react";
+import {
+  Gift,
+  Truck,
+  Package,
+  Save,
+  CheckCircle2,
+  X,
+  AlertTriangle,
+  Trash2,
+  RotateCcw,
+} from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import type { SystemSettings } from "@/lib/settings-store";
@@ -19,6 +29,12 @@ export default function AdminSettingsPage() {
   const [deliveryFee, setDeliveryFee] = useState("10");
   const [freeDeliveryMin, setFreeDeliveryMin] = useState("5");
   const [lowStockThreshold, setLowStockThreshold] = useState("100");
+
+  const [resetMode, setResetMode] = useState<"WIPE_TRANSACTIONS" | "WIPE_ALL" | null>(null);
+  const [confirmPhrase, setConfirmPhrase] = useState("");
+  const [clearCatalog, setClearCatalog] = useState(false);
+  const [resetting, setResetting] = useState(false);
+  const [resetError, setResetError] = useState<string | null>(null);
 
   const loadSettings = useCallback(async () => {
     try {
@@ -45,6 +61,70 @@ export default function AdminSettingsPage() {
   useEffect(() => {
     loadSettings();
   }, [loadSettings]);
+
+  useEffect(() => {
+    if (!resetMode) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !resetting) {
+        setResetMode(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [resetMode, resetting]);
+
+  const openResetModal = (mode: "WIPE_TRANSACTIONS" | "WIPE_ALL") => {
+    setResetMode(mode);
+    setConfirmPhrase("");
+    setClearCatalog(false);
+    setResetError(null);
+  };
+
+  const handleSystemReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!resetMode) return;
+
+    const expected =
+      resetMode === "WIPE_ALL" ? "RESET SYSTEM" : "WIPE TRANSACTIONS";
+    if (confirmPhrase.trim() !== expected) {
+      setResetError(`Type "${expected}" exactly to confirm.`);
+      return;
+    }
+
+    setResetting(true);
+    setResetError(null);
+    setFeedback(null);
+
+    try {
+      const res = await fetch("/api/admin/system-reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode: resetMode,
+          confirmationPhrase: confirmPhrase.trim(),
+          clearCatalog: resetMode === "WIPE_ALL" ? clearCatalog : false,
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        setResetError(json.message || "Could not reset system data.");
+        return;
+      }
+
+      setResetMode(null);
+      setConfirmPhrase("");
+      setFeedback({
+        type: "ok",
+        text:
+          json.message ||
+          "System data cleared successfully.",
+      });
+    } catch {
+      setResetError("Network error while resetting system data.");
+    } finally {
+      setResetting(false);
+    }
+  };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -303,6 +383,210 @@ export default function AdminSettingsPage() {
               </button>
             </div>
           </form>
+        )}
+
+        {/* Production Data & System Reset */}
+        {!loading && (
+          <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-6 space-y-5 border border-[#FF3B30]/20">
+            <div className="flex items-start justify-between gap-3">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 text-[#FF3B30]">
+                  <AlertTriangle className="w-4 h-4" />
+                  <h3 className="text-[14px] font-bold uppercase tracking-[0.05em]">
+                    Production Data &amp; System Reset
+                  </h3>
+                </div>
+                <p className="text-[13px] text-[#8E8E93]">
+                  Clear test orders and transactions, or wipe everything to launch
+                  cleanly with only your System Admin account.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Option 1: Clear Transactions */}
+              <div className="rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] p-4 flex flex-col justify-between gap-4">
+                <div className="space-y-1.5">
+                  <p className="text-[15px] font-bold text-[#1C1C1E] dark:text-white">
+                    Clear All Transactions &amp; Orders
+                  </p>
+                  <p className="text-[12.5px] leading-relaxed text-[#8E8E93]">
+                    Deletes all orders, deliveries, payments, bottle exchanges,
+                    notifications, and logs. Keeps all users, products, and rules.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openResetModal("WIPE_TRANSACTIONS")}
+                  className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-full bg-[#FF9500]/15 text-[#FF9500] text-[13px] font-bold hover:bg-[#FF9500]/25 transition cursor-pointer"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  Clear Transactions
+                </button>
+              </div>
+
+              {/* Option 2: Full System Wipe */}
+              <div className="rounded-2xl bg-[#FF3B30]/8 dark:bg-[#FF3B30]/12 p-4 flex flex-col justify-between gap-4 border border-[#FF3B30]/20">
+                <div className="space-y-1.5">
+                  <p className="text-[15px] font-bold text-[#1C1C1E] dark:text-white">
+                    Wipe All Data (Fresh Production Start)
+                  </p>
+                  <p className="text-[12.5px] leading-relaxed text-[#8E8E93]">
+                    Deletes all transactions, orders, customers, dispensers,
+                    bottle stock, and every user except your own System Admin
+                    account so you can create your own users from scratch.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openResetModal("WIPE_ALL")}
+                  className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-full bg-[#FF3B30] text-white text-[13px] font-bold hover:opacity-90 transition cursor-pointer"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  Wipe All System Data
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* System Reset Confirmation Modal */}
+        {resetMode && (
+          <div
+            onClick={() => !resetting && setResetMode(null)}
+            className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-4"
+          >
+            <form
+              onSubmit={handleSystemReset}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md rounded-3xl bg-white dark:bg-[#1C1C1E] p-6 space-y-5"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-2.5 text-[#FF3B30]">
+                  <div className="w-10 h-10 rounded-2xl bg-[#FF3B30]/12 flex items-center justify-center shrink-0">
+                    <AlertTriangle className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-[17px] font-bold text-[#1C1C1E] dark:text-white">
+                      {resetMode === "WIPE_ALL"
+                        ? "Wipe All System Data?"
+                        : "Clear All Transactions?"}
+                    </h3>
+                    <p className="text-[12px] text-[#8E8E93]">
+                      This action cannot be undone.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={resetting}
+                  onClick={() => setResetMode(null)}
+                  className="w-8 h-8 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] flex items-center justify-center text-[#8E8E93] shrink-0 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] p-3.5 text-[12.5px] space-y-1.5 text-[#1C1C1E] dark:text-white">
+                {resetMode === "WIPE_ALL" ? (
+                  <>
+                    <p className="font-semibold">This will permanently remove:</p>
+                    <p className="text-[#8E8E93]">
+                      • All orders, deliveries, payments, installments &amp; logs
+                    </p>
+                    <p className="text-[#8E8E93]">
+                      • All customers, drivers, agents, managers &amp; other admins
+                    </p>
+                    <p className="text-[#8E8E93]">
+                      • All dispenser units, addresses &amp; bottle stock counts
+                    </p>
+                    <p className="text-[#34C759] font-semibold pt-1">
+                      ✓ Kept: Only your currently signed-in System Admin account
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="font-semibold">This will permanently remove:</p>
+                    <p className="text-[#8E8E93]">
+                      • All orders, deliveries, bottle exchanges &amp; referrals
+                    </p>
+                    <p className="text-[#8E8E93]">
+                      • All payment transactions, installments &amp; notifications
+                    </p>
+                    <p className="text-[#34C759] font-semibold pt-1">
+                      ✓ Kept: All users, products, dispensers &amp; system rules
+                    </p>
+                  </>
+                )}
+              </div>
+
+              {resetMode === "WIPE_ALL" && (
+                <label className="flex items-center gap-2.5 text-[13px] font-medium text-[#1C1C1E] dark:text-white cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={clearCatalog}
+                    onChange={(e) => setClearCatalog(e.target.checked)}
+                    className="w-4 h-4 rounded accent-[#FF3B30]"
+                  />
+                  Also clear Products &amp; Dispenser Models catalog
+                </label>
+              )}
+
+              <div>
+                <label className="block text-[12px] font-semibold text-[#8E8E93] mb-1.5">
+                  Type{" "}
+                  <span className="font-bold text-[#1C1C1E] dark:text-white">
+                    {resetMode === "WIPE_ALL"
+                      ? "RESET SYSTEM"
+                      : "WIPE TRANSACTIONS"}
+                  </span>{" "}
+                  to confirm
+                </label>
+                <input
+                  type="text"
+                  autoFocus
+                  value={confirmPhrase}
+                  onChange={(e) => setConfirmPhrase(e.target.value)}
+                  placeholder={
+                    resetMode === "WIPE_ALL"
+                      ? "RESET SYSTEM"
+                      : "WIPE TRANSACTIONS"
+                  }
+                  className="w-full h-11 px-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] font-semibold text-[#1C1C1E] dark:text-white focus:outline-none"
+                />
+              </div>
+
+              {resetError && (
+                <p className="text-[12.5px] font-semibold text-[#FF3B30]">
+                  {resetError}
+                </p>
+              )}
+
+              <div className="flex items-center justify-end gap-2.5 pt-1">
+                <button
+                  type="button"
+                  disabled={resetting}
+                  onClick={() => setResetMode(null)}
+                  className="px-5 h-10 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[13.5px] font-semibold text-[#1C1C1E] dark:text-white cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={
+                    resetting ||
+                    confirmPhrase.trim() !==
+                      (resetMode === "WIPE_ALL"
+                        ? "RESET SYSTEM"
+                        : "WIPE TRANSACTIONS")
+                  }
+                  className="px-5 h-10 rounded-full bg-[#FF3B30] text-white text-[13.5px] font-bold disabled:opacity-40 cursor-pointer"
+                >
+                  {resetting ? "Wiping..." : "Confirm Wipe"}
+                </button>
+              </div>
+            </form>
+          </div>
         )}
       </div>
     </AppLayout>

@@ -729,3 +729,12 @@ export function getAllBottleExchanges(): BottleExchangeRecord[] {
     (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
   );
 }
+
+
+export function resetDispatchStore(keepDrivers = true) {
+  memoryStops.clear();
+  memoryExchanges.clear();
+  if (!keepDrivers) {
+    memoryDrivers.clear();
+  }
+}

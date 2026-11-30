@@ -872,3 +872,8 @@ export async function getOrderByReference(reference: string): Promise<StoredOrde
 
   return null;
 }
+
+
+export function resetOrderStore() {
+  memoryOrders.clear();
+}

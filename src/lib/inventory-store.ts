@@ -686,3 +686,22 @@ export async function getAuditLogs(limit: number = 50): Promise<InventoryAuditLo
 
   return memoryAuditLogs.slice(0, limit);
 }
+
+
+export function resetInventoryStore(mode: "TRANSACTIONS" | "ALL") {
+  memoryAuditLogs.length = 0;
+  if (mode === "ALL") {
+    memoryBottleInventory = {
+      id: "inv_bottles_001",
+      filledWarehouse: 0,
+      emptyWarehouse: 0,
+      withCustomers: 0,
+      damaged: 0,
+      lost: 0,
+      totalFleet: 0,
+      circulationRatePercent: 0,
+      lastUpdated: new Date().toISOString(),
+    };
+    memoryDispensers.clear();
+  }
+}

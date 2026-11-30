@@ -675,3 +675,15 @@ export function simulateDispenserIoT(
   memoryPlans.set(userId, plan);
   return plan;
 }
+
+
+export function resetDispenserStore(mode: "TRANSACTIONS" | "ALL", clearCatalog = false) {
+  memoryPayments.clear();
+  if (mode === "ALL") {
+    memoryPlans.clear();
+    memoryFaults.clear();
+    if (clearCatalog) {
+      memoryDispenserCatalog.clear();
+    }
+  }
+}

@@ -499,3 +499,9 @@ export async function deleteCustomerAddress(addressId: string, userId: string): 
 export async function setDefaultCustomerAddress(addressId: string, userId: string): Promise<boolean> {
   return !!(await updateCustomerAddress(addressId, userId, { isDefault: true }));
 }
+
+
+export function resetCustomerStore() {
+  memoryAddresses.clear();
+  memoryCustomerProfiles.clear();
+}

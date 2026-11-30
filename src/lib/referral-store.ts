@@ -645,3 +645,8 @@ export async function agentOnboardCustomer(
     };
   }
 }
+
+
+export function resetReferralStore() {
+  memoryReferrals.clear();
+}

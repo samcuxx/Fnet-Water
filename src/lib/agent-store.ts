@@ -530,3 +530,8 @@ export async function createAgentQuickRefillOrder(
     customer,
   };
 }
+
+
+export function resetAgentStore() {
+  memoryZoneCustomers.clear();
+}

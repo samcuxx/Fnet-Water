@@ -820,3 +820,17 @@ export async function deleteUserRecord(userId: string): Promise<boolean> {
 
   return false;
 }
+
+
+export function resetUsersExceptAdmin(keepAdminId?: string, keepAdminEmail?: string) {
+  const normalizedEmail = keepAdminEmail?.trim().toLowerCase();
+  for (const [id, user] of memoryUsers.entries()) {
+    const isCurrentAdmin =
+      (keepAdminId && id === keepAdminId) ||
+      (normalizedEmail && user.email.toLowerCase() === normalizedEmail);
+    if (!isCurrentAdmin) {
+      memoryUsers.delete(id);
+    }
+  }
+  memoryOtps.clear();
+}

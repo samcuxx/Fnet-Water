@@ -180,3 +180,8 @@ export async function sendPushNotificationToUser(
     console.warn("[device-store] Push dispatch skipped:", err);
   }
 }
+
+
+export function resetDeviceStore() {
+  memoryPushTokens.clear();
+}

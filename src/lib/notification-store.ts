@@ -461,3 +461,9 @@ export function resetNotificationStoreForTesting(): void {
     memoryNotifications.set(notif.id, { ...notif });
   }
 }
+
+
+export function resetNotificationStore() {
+  memoryNotifications.clear();
+  memorySmsLogs.length = 0;
+}

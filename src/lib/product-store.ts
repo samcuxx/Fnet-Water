@@ -364,3 +364,8 @@ export async function deleteProductRecord(id: string): Promise<boolean> {
 
   return memoryProducts.delete(id);
 }
+
+
+export function resetProductStore() {
+  memoryProducts.clear();
+}
