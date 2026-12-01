@@ -177,7 +177,7 @@ async function buildAll() {
   }
 
   const manifestContent = JSON.stringify({
-    name: "FNet Water Hub",
+    name: "FNet Hub Hub",
     short_name: "F-Net Hub",
     icons: [
       {

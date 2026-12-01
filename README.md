@@ -1,4 +1,4 @@
-# FNet Water Hub
+# FNet Hub Hub
 
 > Ghana's premier automated water delivery, smart dispenser leasing, and fleet logistics management platform.
 
@@ -6,7 +6,7 @@
 
 ## Overview
 
-**FNet Water Hub** is a full-stack, enterprise-grade water distribution platform engineered specifically for Ghanaian homes, corporate offices, and logistics teams. It streamlines pure water delivery, empty bottle return accounting, rent-to-own dispenser contracts with IoT telemetry, agent client onboarding, and automated Mobile Money payments.
+**FNet Hub Hub** is a full-stack, enterprise-grade water distribution platform engineered specifically for Ghanaian homes, corporate offices, and logistics teams. It streamlines pure water delivery, empty bottle return accounting, rent-to-own dispenser contracts with IoT telemetry, agent client onboarding, and automated Mobile Money payments.
 
 ---
 
@@ -116,7 +116,7 @@ All project planning, architecture specifications, deployment guides, and design
 | [**Development Plan**](./docs/DEVELOPMENT_PLAN.md) | Master development roadmap and multi-module implementation specifications. |
 | [**Project Rules & Standards**](./docs/PROJECT_RULES.md) | Engineering commandments, UX rules, security policies, and UI standards. |
 | [**UI Design System**](./docs/UI_DESIGN_SYSTEM.md) | Design system tokens, color palettes, ApexCharts specs, and component hierarchy. |
-| [**FNet Water Hub Overview**](./docs/F%20NET%20WATER%20HUB.md) | High-level system blueprint, entity relationships, and operational flows. |
+| [**FNet Hub Hub Overview**](./docs/F%20NET%20WATER%20HUB.md) | High-level system blueprint, entity relationships, and operational flows. |
 | [**Master To-Do List**](./docs/TODO_LIST.md) | Granular development checklist and module completion tracking. |
 | [**Mobile App PRD**](./docs/MOBILE_APP_PRD.md) | Phase 2 mobile client specification and decoupled REST API architecture. |
 | [**Gemini Context**](./docs/GEMINI.md) | Model architecture guidelines and developer reference prompts. |

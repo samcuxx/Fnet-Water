@@ -1,4 +1,4 @@
-# FNet Water HUB — AGENT RULES & CONTRACT
+# FNet Hub HUB — AGENT RULES & CONTRACT
 
 This file binds all autonomous and subagent operations in this workspace. Refer to [PROJECT_RULES.md](./docs/PROJECT_RULES.md) and [GEMINI.md](./docs/GEMINI.md) for full engineering specifications.
 

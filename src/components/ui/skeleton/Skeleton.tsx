@@ -50,7 +50,7 @@ export function SkeletonMetrics({ count = 4 }: { count?: number }) {
 }
 
 /**
- * Table skeleton matching FNet Water Hub data tables
+ * Table skeleton matching FNet Hub Hub data tables
  */
 export function SkeletonTable({
   rows = 5,
@@ -262,7 +262,7 @@ export function SkeletonAppShell() {
 
         <div className="flex flex-col items-center gap-2">
           <p className="text-[15px] font-bold tracking-tight text-[#1C1C1E] dark:text-white">
-            FNet Water Hub
+            FNet Hub Hub
           </p>
           <div className="w-32 h-1.5 rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
             {/* <div className="h-full w-1/2 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] animate-[pulse_1.1s_ease-in-out_infinite]" /> */}

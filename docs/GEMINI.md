@@ -1,4 +1,4 @@
-# FNet Water HUB — ACTIVE AGENT DIRECTIVE & CONTRACT
+# FNet Hub HUB — ACTIVE AGENT DIRECTIVE & CONTRACT
 
 This file is automatically loaded by Antigravity and binds all coding, design, and architecture decisions in this repository.
 

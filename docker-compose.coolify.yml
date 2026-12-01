@@ -1,5 +1,5 @@
 # ==============================================================================
-# FNet Water HUB — COOLIFY DOCKER COMPOSE TEMPLATE
+# FNet Hub HUB — COOLIFY DOCKER COMPOSE TEMPLATE
 # Target App Domain: https://fnetwater.samcux.com
 # MinIO Public Domain: https://minio.fnetwater.samcux.com (port 9000)
 # ==============================================================================

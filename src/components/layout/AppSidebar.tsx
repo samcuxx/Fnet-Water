@@ -409,21 +409,18 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ role = "ADMIN" }) => {
     <aside
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className={`fixed top-0 left-0 z-50 flex flex-col h-screen bg-gradient-to-b from-[#0055a4] to-[#003d7a] text-white shadow-2xl transition-all duration-300 ease-in-out ${
-        isSidebarVisible ? "w-64" : "w-[80px]"
-      } ${
-        isMobileOpen
+      className={`fixed top-0 left-0 z-50 flex flex-col h-screen bg-gradient-to-b from-[#0055a4] to-[#003d7a] text-white shadow-2xl transition-all duration-300 ease-in-out ${isSidebarVisible ? "w-64" : "w-[80px]"
+        } ${isMobileOpen
           ? "translate-x-0 w-64"
           : "-translate-x-full xl:translate-x-0"
-      }`}
+        }`}
     >
       {/* Sidebar Header with Centered Brand Logo matching frontend template */}
       <div
-        className={`relative border-b border-white/10 transition-all duration-300 ${
-          isSidebarVisible
+        className={`relative border-b border-white/10 transition-all duration-300 ${isSidebarVisible
             ? "p-6 flex flex-col items-center text-center gap-3"
             : "h-20 flex items-center justify-center px-0"
-        }`}
+          }`}
       >
         {isSidebarVisible && isMobileOpen && (
           <button
@@ -443,16 +440,15 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ role = "ADMIN" }) => {
         )}
 
         <div
-          className={`${
-            isSidebarVisible ? "w-16 h-16" : "w-11 h-11"
-          } bg-gray-50 border border-white/20 rounded-xl flex items-center justify-center overflow-hidden shrink-0 shadow-sm transition-all`}
+          className={`${isSidebarVisible ? "w-16 h-16" : "w-11 h-11"
+            } bg-gray-50 border border-white/20 rounded-xl flex items-center justify-center overflow-hidden shrink-0 shadow-sm transition-all`}
         >
           <Logo size="md" variant="default" iconOnly />
         </div>
 
         {isSidebarVisible && (
           <div>
-            <h1 className="font-bold text-base leading-tight text-white">FNet Water Hub</h1>
+            <h1 className="font-bold text-base leading-tight text-white">FNet Hub Hub</h1>
             <p className="text-xs text-blue-200 mt-0.5">Water &amp; Dispenser System</p>
           </div>
         )}
@@ -474,11 +470,10 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ role = "ADMIN" }) => {
                   <button
                     type="button"
                     onClick={() => toggleSubmenu(item.name)}
-                    className={`flex items-center w-full gap-3 px-4 py-3 rounded-lg transition-all duration-200 text-sm cursor-pointer ${
-                      isItemActive
+                    className={`flex items-center w-full gap-3 px-4 py-3 rounded-lg transition-all duration-200 text-sm cursor-pointer ${isItemActive
                         ? "bg-white/20 text-white font-medium"
                         : "text-blue-100 hover:bg-white/10"
-                    } ${!isSidebarVisible ? "justify-center px-0" : ""}`}
+                      } ${!isSidebarVisible ? "justify-center px-0" : ""}`}
                   >
                     <span
                       className="menu-icon-3d"
@@ -491,9 +486,8 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ role = "ADMIN" }) => {
                       <>
                         <span className="flex-1 text-left truncate">{item.name}</span>
                         <svg
-                          className={`size-3.5 text-blue-200 transition-transform ${
-                            isSubmenuOpen ? "rotate-180" : ""
-                          }`}
+                          className={`size-3.5 text-blue-200 transition-transform ${isSubmenuOpen ? "rotate-180" : ""
+                            }`}
                           viewBox="0 0 20 20"
                           fill="currentColor"
                         >
@@ -518,11 +512,10 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ role = "ADMIN" }) => {
                             onClick={() => {
                               if (isMobileOpen) toggleMobileSidebar();
                             }}
-                            className={`block py-2 px-3 rounded-lg text-xs transition ${
-                              isSubActive
+                            className={`block py-2 px-3 rounded-lg text-xs transition ${isSubActive
                                 ? "bg-white/20 text-white font-medium"
                                 : "text-blue-100/80 hover:text-white hover:bg-white/10"
-                            }`}
+                              }`}
                           >
                             {sub.name}
                           </Link>
@@ -537,11 +530,10 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ role = "ADMIN" }) => {
                   onClick={() => {
                     if (isMobileOpen) toggleMobileSidebar();
                   }}
-                  className={`flex items-center w-full gap-3 px-4 py-3 rounded-lg transition-all duration-200 text-sm ${
-                    isItemActive
+                  className={`flex items-center w-full gap-3 px-4 py-3 rounded-lg transition-all duration-200 text-sm ${isItemActive
                       ? "bg-white/20 text-white font-medium"
                       : "text-blue-100 hover:bg-white/10"
-                  } ${!isSidebarVisible ? "justify-center px-0" : ""}`}
+                    } ${!isSidebarVisible ? "justify-center px-0" : ""}`}
                 >
                   <span
                     className="menu-icon-3d"
@@ -570,9 +562,8 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ role = "ADMIN" }) => {
         <button
           type="button"
           onClick={() => signOut({ callbackUrl: "/login" })}
-          className={`flex items-center w-full gap-3 px-4 py-3 rounded-lg transition-all duration-200 text-sm text-white hover:bg-white/10 cursor-pointer ${
-            !isSidebarVisible ? "justify-center px-0" : ""
-          }`}
+          className={`flex items-center w-full gap-3 px-4 py-3 rounded-lg transition-all duration-200 text-sm text-white hover:bg-white/10 cursor-pointer ${!isSidebarVisible ? "justify-center px-0" : ""
+            }`}
         >
           <span
             className="menu-icon-3d"

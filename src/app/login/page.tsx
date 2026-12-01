@@ -238,11 +238,10 @@ function LoginContent() {
               setAuthMethod("password");
               setErrorMsg(null);
             }}
-            className={`h-9 rounded-full text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-              authMethod === "password"
+            className={`h-9 rounded-full text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${authMethod === "password"
                 ? "bg-white dark:bg-[#1C1C1E] text-[#1C1C1E] dark:text-white shadow-sm"
                 : "text-[#8E8E93]"
-            }`}
+              }`}
           >
             <Lock className="w-3.5 h-3.5" />
             Password
@@ -253,11 +252,10 @@ function LoginContent() {
               setAuthMethod("sms");
               setErrorMsg(null);
             }}
-            className={`h-9 rounded-full text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-              authMethod === "sms"
+            className={`h-9 rounded-full text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${authMethod === "sms"
                 ? "bg-white dark:bg-[#1C1C1E] text-[#1C1C1E] dark:text-white shadow-sm"
                 : "text-[#8E8E93]"
-            }`}
+              }`}
           >
             <Smartphone className="w-3.5 h-3.5" />
             SMS Code
@@ -433,11 +431,10 @@ function LoginContent() {
                   key={acc.role}
                   type="button"
                   onClick={() => handleSelectDemo(acc)}
-                  className={`px-3 py-1.5 rounded-full text-[12px] font-semibold transition-all cursor-pointer ${
-                    selected
+                  className={`px-3 py-1.5 rounded-full text-[12px] font-semibold transition-all cursor-pointer ${selected
                       ? "bg-[#0A84FF] text-white"
                       : "bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#1C1C1E] dark:text-white hover:bg-[#E5E5EA] dark:hover:bg-[#3A3A3C]"
-                  }`}
+                    }`}
                 >
                   {acc.label}
                 </button>
@@ -447,7 +444,7 @@ function LoginContent() {
         </div>
 
         <p className="text-center text-[13px] text-[#8E8E93]">
-          New to FNet Water?{" "}
+          New to FNet Hub?{" "}
           <Link href="/register" className="font-semibold text-[#0A84FF] hover:underline">
             Create an account
           </Link>

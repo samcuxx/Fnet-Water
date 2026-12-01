@@ -12,7 +12,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "FNet Water Hub | Water Supply & Smart Dispenser Management",
+  title: "FNet Hub Hub | Water Supply & Smart Dispenser Management",
   description:
     "Technology-driven water supply, bottle exchange, smart dispenser tracking, and payments platform for Ghana.",
   icons: {

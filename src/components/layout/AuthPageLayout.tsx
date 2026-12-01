@@ -62,7 +62,7 @@ export default function AuthPageLayout({ children }: AuthPageLayoutProps) {
               <Logo size="md" iconOnly />
             </div>
             <h1 className="text-[24px] font-extrabold tracking-tight text-[#1C1C1E] dark:text-white text-center">
-              FNet Water Hub
+              FNet Hub Hub
             </h1>
             <p className="text-[13px] font-medium text-[#8E8E93] mt-0.5 text-center">
               Pure Water Supply &amp; Smart Dispensers
@@ -80,7 +80,7 @@ export default function AuthPageLayout({ children }: AuthPageLayoutProps) {
           </motion.div>
 
           <p className="mt-6 text-center text-[12px] font-medium text-[#8E8E93]">
-            &copy; {new Date().getFullYear()} FNet Water Hub
+            &copy; {new Date().getFullYear()} FNet Hub Hub
           </p>
         </div>
       </div>
