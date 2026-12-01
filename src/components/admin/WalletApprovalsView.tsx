@@ -105,6 +105,18 @@ export default function WalletApprovalsView({
 
   useEffect(() => {
     loadData();
+    const timer = setInterval(loadData, 5000);
+    const onFocus = () => loadData();
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") loadData();
+    };
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [loadData]);
 
   const handleReview = async (
@@ -138,8 +150,8 @@ export default function WalletApprovalsView({
     <AppLayout role={role}>
       <div className="space-y-6 pb-8">
         <AdminPageHeader
-          title="Wallets & Approvals"
-          subtitle="Approve driver cash handovers & agent withdrawals"
+          title="Cash & Payouts"
+          subtitle="Approve driver cash & agent payouts"
           backHref={role === "MANAGER" ? "/manager" : "/admin"}
         />
 
@@ -166,7 +178,7 @@ export default function WalletApprovalsView({
             </div>
             <div>
               <p className="text-[12px] font-semibold text-[#8E8E93]">
-                Admin Wallet Balance
+                Office Wallet Balance
               </p>
               <p className="text-[28px] font-extrabold text-[#1C1C1E] dark:text-white tabular-nums">
                 GH₵ {data.adminWalletBalanceGHS.toFixed(2)}
@@ -188,13 +200,13 @@ export default function WalletApprovalsView({
               </p>
             </div>
             <div>
-              <p className="text-[11px] font-semibold text-[#8E8E93]">Pending Driver Cash</p>
+              <p className="text-[11px] font-semibold text-[#8E8E93]">Driver Cash Waiting</p>
               <p className="text-[14px] font-bold text-[#FF9500] tabular-nums">
                 {data.pendingDriverRemittances.length}
               </p>
             </div>
             <div>
-              <p className="text-[11px] font-semibold text-[#8E8E93]">Pending Withdrawals</p>
+              <p className="text-[11px] font-semibold text-[#8E8E93]">Payouts Waiting</p>
               <p className="text-[14px] font-bold text-[#0A84FF] tabular-nums">
                 {data.pendingAgentWithdrawals.length}
               </p>
@@ -202,10 +214,10 @@ export default function WalletApprovalsView({
           </div>
         </div>
 
-        {/* Pending Driver Cash Remittances */}
+        {/* Driver Cash Sent */}
         <section className="space-y-3">
           <h2 className="text-[16px] font-bold text-[#1C1C1E] dark:text-white px-1">
-            Driver Cash Handovers ({data.pendingDriverRemittances.length} pending)
+            Driver Cash Sent ({data.pendingDriverRemittances.length} waiting)
           </h2>
           {loading ? (
             <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-6 text-[13px] text-[#8E8E93]">
@@ -259,10 +271,10 @@ export default function WalletApprovalsView({
           )}
         </section>
 
-        {/* Pending Agent Commission Withdrawals */}
+        {/* Agent Payout Requests */}
         <section className="space-y-3">
           <h2 className="text-[16px] font-bold text-[#1C1C1E] dark:text-white px-1">
-            Agent Commission Withdrawals ({data.pendingAgentWithdrawals.length} pending)
+            Agent Payout Requests ({data.pendingAgentWithdrawals.length} waiting)
           </h2>
           {data.pendingAgentWithdrawals.length === 0 ? (
             <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-6 text-[13px] text-[#8E8E93]">
@@ -312,10 +324,10 @@ export default function WalletApprovalsView({
           )}
         </section>
 
-        {/* Admin Wallet Ledger */}
+        {/* Money History */}
         <section className="space-y-3">
           <h2 className="text-[16px] font-bold text-[#1C1C1E] dark:text-white px-1">
-            Admin Wallet Ledger ({data.adminLedger.length})
+            Money History ({data.adminLedger.length})
           </h2>
           {data.adminLedger.length === 0 ? (
             <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-6 text-[13px] text-[#8E8E93]">

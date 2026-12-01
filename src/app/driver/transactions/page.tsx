@@ -69,6 +69,13 @@ export default function DriverTransactionsPage() {
 
   useEffect(() => {
     loadWallet();
+    const timer = setInterval(loadWallet, 5000);
+    const onFocus = () => loadWallet();
+    window.addEventListener("focus", onFocus);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", onFocus);
+    };
   }, [loadWallet]);
 
   const openRemitModal = () => {
@@ -117,7 +124,7 @@ export default function DriverTransactionsPage() {
       <div className="space-y-5 pb-8">
         <DriverPageHeader
           title="Transactions"
-          subtitle="COD cash collected & handovers to Admin/Manager"
+          subtitle="Cash collected & sent to office"
           backHref="/driver"
           rightElement={
             <button
@@ -127,7 +134,7 @@ export default function DriverTransactionsPage() {
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0A84FF] text-white text-[13px] font-semibold disabled:opacity-40 cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
-              Remit Cash
+              Send Cash
             </button>
           }
         />
@@ -156,7 +163,7 @@ export default function DriverTransactionsPage() {
               </div>
               <div>
                 <p className="text-[12px] font-semibold text-[#8E8E93]">
-                  Cash in Hand (COD Wallet)
+                  Cash With You
                 </p>
                 <p className="text-[28px] font-extrabold text-[#1C1C1E] dark:text-white tabular-nums">
                   GH₵ {wallet.cashInHandGHS.toFixed(2)}
@@ -167,19 +174,19 @@ export default function DriverTransactionsPage() {
 
           <div className="grid grid-cols-3 gap-3 pt-3 border-t border-[#F2F2F7] dark:border-[#2C2C2E]">
             <div>
-              <p className="text-[11px] font-semibold text-[#8E8E93]">COD Collected</p>
+              <p className="text-[11px] font-semibold text-[#8E8E93]">Cash Collected</p>
               <p className="text-[14px] font-bold text-[#34C759] tabular-nums">
                 GH₵ {wallet.totalCodCollectedGHS.toFixed(2)}
               </p>
             </div>
             <div>
-              <p className="text-[11px] font-semibold text-[#8E8E93]">Pending Approval</p>
+              <p className="text-[11px] font-semibold text-[#8E8E93]">Waiting Approval</p>
               <p className="text-[14px] font-bold text-[#FF9500] tabular-nums">
                 GH₵ {wallet.pendingRemittanceGHS.toFixed(2)}
               </p>
             </div>
             <div>
-              <p className="text-[11px] font-semibold text-[#8E8E93]">Remitted</p>
+              <p className="text-[11px] font-semibold text-[#8E8E93]">Sent to Office</p>
               <p className="text-[14px] font-bold text-[#1C1C1E] dark:text-white tabular-nums">
                 GH₵ {wallet.totalRemittedGHS.toFixed(2)}
               </p>
@@ -293,10 +300,10 @@ export default function DriverTransactionsPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-[18px] font-bold text-[#1C1C1E] dark:text-white">
-                    Remit Cash to Admin / Manager
+                    Send Cash to Office
                   </h3>
                   <p className="text-[12.5px] text-[#8E8E93]">
-                    Remittable: GH₵ {wallet.remittableCashGHS.toFixed(2)}
+                    Available Cash: GH₵ {wallet.remittableCashGHS.toFixed(2)}
                   </p>
                 </div>
                 <button
@@ -357,7 +364,7 @@ export default function DriverTransactionsPage() {
                   disabled={submitting}
                   className="flex-1 h-11 rounded-full bg-[#0A84FF] text-white text-[14px] font-semibold disabled:opacity-50"
                 >
-                  {submitting ? "Submitting..." : "Submit Handover"}
+                  {submitting ? "Sending..." : "Send Money"}
                 </button>
               </div>
             </form>

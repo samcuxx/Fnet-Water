@@ -89,6 +89,13 @@ export default function AgentDashboardPage() {
 
   useEffect(() => {
     loadAgentData();
+    const timer = setInterval(loadAgentData, 6000);
+    const onFocus = () => loadAgentData();
+    window.addEventListener("focus", onFocus);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", onFocus);
+    };
   }, [loadAgentData]);
 
   const agentName = session?.user?.name || "Agent";

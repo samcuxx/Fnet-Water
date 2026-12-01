@@ -4,6 +4,7 @@ import {
   getDriverStops,
 } from "@/lib/dispatch-store";
 import { getUnreadNotificationCount } from "@/lib/notification-store";
+import { getDriverWalletSummary } from "@/lib/wallet-store";
 import { mobileError, mobileSuccess, verifyMobileAuth } from "@/lib/mobile-auth";
 
 export async function GET(request: Request) {
@@ -12,10 +13,11 @@ export async function GET(request: Request) {
     if (!authResult.ok) return authResult.response;
 
     const driverId = authResult.user.id;
-    const [driverProfile, stops, unreadNotifications] = await Promise.all([
+    const [driverProfile, stops, unreadNotifications, wallet] = await Promise.all([
       getDriverProfile(driverId),
       getDriverStops(driverId),
       getUnreadNotificationCount(driverId, "DRIVER"),
+      getDriverWalletSummary(driverId),
     ]);
 
     const exchanges = getAllBottleExchanges().filter((e) => e.driverId === driverId);
@@ -32,9 +34,13 @@ export async function GET(request: Request) {
     const cashToCollect = activeStops
       .filter((s) => s.paymentMethod === "CASH_ON_DELIVERY")
       .reduce((acc, s) => acc + s.amount, 0);
-    const cashCollected = completedStops
+    const grossCashCollected = completedStops
       .filter((s) => s.paymentMethod === "CASH_ON_DELIVERY")
       .reduce((acc, s) => acc + s.amount, 0);
+    const cashCollected = Math.max(
+      0,
+      Number((grossCashCollected - wallet.totalRemittedGHS).toFixed(2))
+    );
 
     return mobileSuccess(
       {

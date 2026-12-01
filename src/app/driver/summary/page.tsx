@@ -11,14 +11,22 @@ import type { DeliveryStop } from "@/lib/dispatch-store";
 
 export default function DriverSummaryPage() {
   const [stops, setStops] = useState<DeliveryStop[]>([]);
+  const [remittedTotal, setRemittedTotal] = useState(0);
   const [loading, setLoading] = useState(true);
 
   const loadStops = useCallback(async () => {
     try {
-      const res = await fetch("/api/driver/stops");
+      const [res, walletRes] = await Promise.all([
+        fetch("/api/driver/stops", { cache: "no-store" }),
+        fetch("/api/driver/wallet", { cache: "no-store" }),
+      ]);
       const data = await res.json();
       if (data.success && data.stops) {
         setStops(data.stops);
+      }
+      const walletData = await walletRes.json().catch(() => null);
+      if (walletData?.success && walletData.wallet) {
+        setRemittedTotal(Number(walletData.wallet.totalRemittedGHS ?? 0));
       }
     } catch (err) {
       console.error("Failed to load shift summary:", err);
@@ -29,6 +37,13 @@ export default function DriverSummaryPage() {
 
   useEffect(() => {
     loadStops();
+    const timer = setInterval(loadStops, 6000);
+    const onFocus = () => loadStops();
+    window.addEventListener("focus", onFocus);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", onFocus);
+    };
   }, [loadStops]);
 
   const completedStops = stops.filter((s) => s.status === "DELIVERED");
@@ -40,9 +55,10 @@ export default function DriverSummaryPage() {
     (acc, s) => acc + (s.expectedEmpty ?? 0),
     0
   );
-  const cashCollected = completedStops
+  const grossCash = completedStops
     .filter((s) => s.paymentMethod === "CASH_ON_DELIVERY")
     .reduce((acc, s) => acc + s.amount, 0);
+  const cashCollected = Math.max(0, grossCash - remittedTotal);
 
   const deliveryPagination = usePagination(completedStops, 20);
 

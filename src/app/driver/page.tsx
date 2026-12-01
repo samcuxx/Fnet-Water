@@ -43,15 +43,23 @@ export default function DriverDashboardPage() {
   const [emptyCollected, setEmptyCollected] = useState(4);
   const [damagedCount, setDamagedCount] = useState(0);
   const [cashCollected, setCashCollected] = useState(0);
+  const [remittedCashTotal, setRemittedCashTotal] = useState(0);
   const [customerNotes, setCustomerNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const loadDriverStops = useCallback(async () => {
     try {
-      const res = await fetch("/api/driver/stops");
+      const [res, walletRes] = await Promise.all([
+        fetch("/api/driver/stops", { cache: "no-store" }),
+        fetch("/api/driver/wallet", { cache: "no-store" }),
+      ]);
       const data = await res.json();
       if (data.success && data.stops) {
         setStops(data.stops);
+      }
+      const walletData = await walletRes.json().catch(() => null);
+      if (walletData?.success && walletData.wallet) {
+        setRemittedCashTotal(Number(walletData.wallet.totalRemittedGHS ?? 0));
       }
     } catch (err) {
       console.error("Failed to load driver stops:", err);
@@ -62,6 +70,13 @@ export default function DriverDashboardPage() {
 
   useEffect(() => {
     loadDriverStops();
+    const timer = setInterval(loadDriverStops, 6000);
+    const onFocus = () => loadDriverStops();
+    window.addEventListener("focus", onFocus);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", onFocus);
+    };
   }, [loadDriverStops]);
 
   useEffect(() => {
@@ -168,9 +183,10 @@ export default function DriverDashboardPage() {
     (acc, s) => acc + (s.expectedEmpty ?? 0),
     0
   );
-  const cashCollectedTotal = completedStops
+  const grossCashCollected = completedStops
     .filter((s) => s.paymentMethod === "CASH_ON_DELIVERY")
     .reduce((acc, s) => acc + s.amount, 0);
+  const cashCollectedTotal = Math.max(0, grossCashCollected - remittedCashTotal);
 
   return (
     <AppLayout role="DRIVER">

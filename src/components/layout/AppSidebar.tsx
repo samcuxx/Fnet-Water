@@ -100,6 +100,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ role = "ADMIN" }) => {
         subItems: [
           { name: "MoMo & Card Transactions", href: "/admin/finance/transactions" },
           { name: "Installment Contracts", href: "/admin/finance/installments" },
+          { name: "Cash & Payouts", href: "/admin/wallet" },
         ],
       },
       {
@@ -199,6 +200,18 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ role = "ADMIN" }) => {
         ),
       },
       {
+        name: "Cash & Payouts",
+        href: "/manager/wallet",
+        c1: "#38a169",
+        c2: "#2f855a",
+        icon: (
+          <svg className="size-4" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z" />
+            <path fillRule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clipRule="evenodd" />
+          </svg>
+        ),
+      },
+      {
         name: "Operational Reports",
         href: "/admin/reports",
         c1: "#3182ce",
@@ -231,6 +244,18 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ role = "ADMIN" }) => {
           <svg className="size-4" viewBox="0 0 20 20" fill="currentColor">
             <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
             <path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7a1 1 0 00-1 1v6.05A2.5 2.5 0 0115.95 16H17a1 1 0 001-1v-5a1 1 0 00-.293-.707l-2-2A1 1 0 0015 7h-1z" />
+          </svg>
+        ),
+      },
+      {
+        name: "Cash & Transactions",
+        href: "/driver/transactions",
+        c1: "#ed8936",
+        c2: "#c05621",
+        icon: (
+          <svg className="size-4" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z" />
+            <path fillRule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clipRule="evenodd" />
           </svg>
         ),
       },

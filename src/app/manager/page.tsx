@@ -172,7 +172,7 @@ export default function ManagerHubPage() {
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white dark:bg-[#1C1C1E] text-[#1C1C1E] dark:text-white text-[13px] font-semibold active:scale-[0.98] transition-transform"
           >
             <Wallet className="w-4 h-4 text-[#34C759]" />
-            Wallets &amp; Approvals
+            Cash &amp; Payouts
           </Link>
         </div>
 
