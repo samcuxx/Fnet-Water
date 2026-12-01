@@ -4,6 +4,7 @@ import { getOrderById, updateOrderStatus, StoredOrder, OrderStatus, getAllOrders
 import { getCustomerProfile, updateCustomerProfileData } from "@/lib/customer-store";
 import { syncDeliveryExchangeToInventory } from "@/lib/inventory-store";
 import { createNotification } from "@/lib/notification-store";
+import { recordDriverCodCollection } from "@/lib/wallet-store";
 import {
   sendDriverAssignmentDetailSms,
   sendDriverAssignedCustomerSms,
@@ -392,7 +393,21 @@ export async function getAllDispatchStops(statusFilter?: string): Promise<Delive
     ? stops.filter((s) => s.status === statusFilter)
     : stops;
 
-  return filtered.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  return filtered.sort((a, b) => {
+    const aTime = Math.max(
+      new Date(a.completedAt || 0).getTime(),
+      new Date(a.startedAt || 0).getTime(),
+      new Date(a.assignedAt || 0).getTime(),
+      new Date(a.createdAt).getTime()
+    );
+    const bTime = Math.max(
+      new Date(b.completedAt || 0).getTime(),
+      new Date(b.startedAt || 0).getTime(),
+      new Date(b.assignedAt || 0).getTime(),
+      new Date(b.createdAt).getTime()
+    );
+    return bTime - aTime;
+  });
 }
 
 /**
@@ -667,6 +682,16 @@ export async function completeStopBottleExchange(data: {
     createdAt: new Date().toISOString(),
   };
   memoryExchanges.set(exchange.id, exchange);
+
+  if (data.cashCollected > 0) {
+    recordDriverCodCollection({
+      driverId: data.driverId,
+      orderId: data.orderId,
+      orderNumber: stop.orderNumber,
+      customerName: stop.customerName,
+      amount: data.cashCollected,
+    });
+  }
 
   // 4. Update Customer held bottles count
   try {

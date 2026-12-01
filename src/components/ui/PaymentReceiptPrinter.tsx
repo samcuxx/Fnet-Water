@@ -37,7 +37,7 @@ export interface PaymentReceiptPrinterProps {
 export default function PaymentReceiptPrinter({
   isProcessing = false,
   title = "Payment Confirmed",
-  subtitle = "F-Net Water Hub • Official Receipt",
+  subtitle = "F-Net Hub • Official Receipt",
   receiptTitle = "PAYMENT RECEIPT",
   amountLabel,
   referenceLabel,
@@ -78,11 +78,10 @@ export default function PaymentReceiptPrinter({
             </div>
             <div className="flex items-center gap-1.5 pt-1">
               <span
-                className={`size-2 rounded-full ${
-                  stage === "complete"
-                    ? "bg-[#30D158] shadow-[0_0_8px_#30D158]"
-                    : "bg-[#0A84FF] animate-pulse shadow-[0_0_8px_#0A84FF]"
-                }`}
+                className={`size-2 rounded-full ${stage === "complete"
+                  ? "bg-[#30D158] shadow-[0_0_8px_#30D158]"
+                  : "bg-[#0A84FF] animate-pulse shadow-[0_0_8px_#0A84FF]"
+                  }`}
               />
               <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">
                 {stage === "complete" ? "READY" : "BUSY"}
@@ -114,7 +113,7 @@ export default function PaymentReceiptPrinter({
           <ReceiptPrinter.Paper>
             <div className="text-center border-b border-dashed border-zinc-300 pb-3.5 mb-3.5">
               <p className="text-[12px] font-bold tracking-[0.18em] text-zinc-900">
-                F-NET WATER HUB
+                F-Net Hub
               </p>
               <p className="text-[10px] text-zinc-500 mt-0.5 tracking-widest">
                 {receiptTitle}
@@ -134,9 +133,8 @@ export default function PaymentReceiptPrinter({
                 >
                   <span className="text-zinc-500 shrink-0">{row.label}</span>
                   <span
-                    className={`text-right font-semibold break-all ${
-                      row.highlight ? "text-[#0A84FF]" : "text-zinc-900"
-                    }`}
+                    className={`text-right font-semibold break-all ${row.highlight ? "text-[#0A84FF]" : "text-zinc-900"
+                      }`}
                   >
                     {row.value}
                   </span>
@@ -158,7 +156,7 @@ export default function PaymentReceiptPrinter({
                 {badgeText}
               </span>
               <p className="text-[10px] text-zinc-500 pt-1">
-                Thank you for choosing F-Net Water Hub
+                Thank you for choosing F-Net Hub
               </p>
             </div>
           </ReceiptPrinter.Paper>

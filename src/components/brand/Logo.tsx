@@ -16,13 +16,13 @@ export function LogoIcon({
     variant === "white"
       ? "/logo/logo-white.png"
       : variant === "dark"
-      ? "/logo/logo-dark.png"
-      : "/logo/logo-transparent.png";
+        ? "/logo/logo-dark.png"
+        : "/logo/logo-transparent.png";
 
   return (
     <img
       src={src}
-      alt="F-Net Water Hub"
+      alt="F-Net Hub"
       className={`${className} object-contain shrink-0`}
       loading="eager"
       decoding="async"
@@ -61,22 +61,22 @@ export default function Logo({
     variant === "light"
       ? "text-gray-900"
       : variant === "dark"
-      ? "text-white"
-      : "text-gray-900 dark:text-white";
+        ? "text-white"
+        : "text-gray-900 dark:text-white";
 
   const secondaryTextColor =
     variant === "light"
       ? "text-[#0055a4]"
       : variant === "dark"
-      ? "text-sky-400"
-      : "text-[#0055a4] dark:text-sky-400";
+        ? "text-sky-400"
+        : "text-[#0055a4] dark:text-sky-400";
 
   const taglineColor =
     variant === "light"
       ? "text-gray-500"
       : variant === "dark"
-      ? "text-gray-400"
-      : "text-gray-500 dark:text-gray-400";
+        ? "text-gray-400"
+        : "text-gray-500 dark:text-gray-400";
 
   const content = (
     <div className={`inline-flex items-center gap-2.5 sm:gap-3.5 ${className}`}>

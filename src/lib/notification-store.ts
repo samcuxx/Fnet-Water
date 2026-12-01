@@ -230,7 +230,9 @@ export function recordSmsDispatch(
  * Get recent SMS dispatch logs
  */
 export async function getRecentSmsLogs(limit: number = 30): Promise<SmsLogRecord[]> {
-  return memorySmsLogs.slice(0, limit);
+  return [...memorySmsLogs]
+    .sort((a, b) => new Date(b.sentAt).getTime() - new Date(a.sentAt).getTime())
+    .slice(0, limit);
 }
 
 /**

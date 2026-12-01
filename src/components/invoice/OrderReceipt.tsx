@@ -36,7 +36,7 @@ export default function OrderReceipt({
           <LogoIcon className="size-10 sm:size-12 shrink-0" />
           <div className="min-w-0">
             <h3 className="font-bold text-sm sm:text-lg text-[#1C1C1E] dark:text-white print:text-black leading-tight truncate">
-              F-Net Water Hub
+              F-Net Hub
             </h3>
             <span className="text-[11px] text-[#8E8E93] print:text-gray-600 block">
               Official Order Receipt
@@ -62,7 +62,7 @@ export default function OrderReceipt({
               Issued By:
             </span>
             <h4 className="font-bold text-sm text-[#1C1C1E] dark:text-white print:text-black">
-              F-Net Water Hub
+              F-Net Hub
             </h4>
             <p className="text-xs text-[#636366] dark:text-[#AEAEB2] print:text-gray-700 mt-1 leading-relaxed">
               Pure Water &amp; Dispenser Delivery<br />
@@ -95,8 +95,8 @@ export default function OrderReceipt({
               {order.paymentMethod === "MOBILE_MONEY"
                 ? "Mobile Money (MTN / Telecel / AT)"
                 : order.paymentMethod === "CARD"
-                ? "Credit or Debit Card"
-                : "Cash on Delivery"}
+                  ? "Credit or Debit Card"
+                  : "Cash on Delivery"}
             </span>
           </div>
 
@@ -216,7 +216,7 @@ export default function OrderReceipt({
               Bottle Return Policy:
             </span>
             <p className="text-[11px] leading-relaxed">
-              Standard 18.9L bottles remain the property of F-Net Water Hub or are exchanged on a clean bottle exchange basis upon delivery. Empties returned in clean, undamaged condition waive all bottle deposit charges.
+              Standard 18.9L bottles remain the property of F-Net Hub or are exchanged on a clean bottle exchange basis upon delivery. Empties returned in clean, undamaged condition waive all bottle deposit charges.
             </p>
           </div>
 

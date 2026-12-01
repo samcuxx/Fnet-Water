@@ -617,10 +617,17 @@ export function getDispenserFaults(): StoredDispenserFault[] {
 export function getAllDispensersWithTelemetry(): Array<
   StoredDispenserPlan & { payments: StoredDispenserPayment[] }
 > {
-  return Array.from(memoryPlans.values()).map((plan) => ({
-    ...plan,
-    payments: [...(memoryPayments.get(plan.id) || [])],
-  }));
+  return Array.from(memoryPlans.values())
+    .map((plan) => ({
+      ...plan,
+      payments: [...(memoryPayments.get(plan.id) || [])].sort(
+        (a, b) => new Date(b.paidAt).getTime() - new Date(a.paidAt).getTime()
+      ),
+    }))
+    .sort(
+      (a, b) =>
+        new Date(b.installedDate).getTime() - new Date(a.installedDate).getTime()
+    );
 }
 
 /**

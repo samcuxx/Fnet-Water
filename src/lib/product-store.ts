@@ -205,7 +205,9 @@ export async function getAllProducts(): Promise<StoredProduct[]> {
     }
   }
 
-  return Array.from(memoryProducts.values());
+  return Array.from(memoryProducts.values()).sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  );
 }
 
 export async function createProductRecord(input: {

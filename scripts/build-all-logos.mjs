@@ -83,12 +83,12 @@ function createIcoFromPngBuffers(pngBuffers) {
 // --------------------------------------------------------------------------
 async function buildAll() {
   console.log("Loading source image for brand assets:", inputPath);
-  
+
   // Clean threshold trim (removes stray alpha < 8)
   const trimmed = await sharp(inputPath)
     .trim({ threshold: 8 })
     .toBuffer();
-  
+
   // 1024x1024 transparent emblem with 96% content fill (minimal margins, max size)
   const emblem1024Buffer = await sharp(trimmed)
     .resize(980, 980, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
@@ -178,7 +178,7 @@ async function buildAll() {
 
   const manifestContent = JSON.stringify({
     name: "FNet Water Hub",
-    short_name: "F-Net Water",
+    short_name: "F-Net Hub",
     icons: [
       {
         src: "/logo/android-chrome-192x192.png",

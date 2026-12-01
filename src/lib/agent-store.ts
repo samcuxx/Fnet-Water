@@ -10,9 +10,10 @@ import {
   getCustomerAddresses,
   updateCustomerProfileData,
 } from "@/lib/customer-store";
-import { createCustomerOrder, type StoredOrder } from "@/lib/order-store";
+import { createCustomerOrder, calculateOrderPricing, type StoredOrder } from "@/lib/order-store";
 import { getAgentStats, recordReferralSignup } from "@/lib/referral-store";
 import { normalizeGhanaPhone } from "@/lib/mnotify";
+import { getAgentWalletSummary, payCustomerOrderFromAgentWallet } from "@/lib/wallet-store";
 
 export const OPERATIONAL_ZONES = [
   "All Zones",
@@ -486,6 +487,7 @@ export async function createAgentQuickRefillOrder(
     hasEmptyBottleExchange?: boolean;
     deliverySlot?: "Morning (8am - 12pm)" | "Afternoon (12pm - 4pm)" | "Evening (4pm - 7pm)";
     deliveryInstructions?: string;
+    paymentSource?: "COD" | "AGENT_WALLET";
   }
 ): Promise<{ success: boolean; order?: StoredOrder; customer?: StoredZoneCustomer; error?: string }> {
   const customer =
@@ -496,6 +498,25 @@ export async function createAgentQuickRefillOrder(
 
   if (!customer) {
     return { success: false, error: "Zone customer record not found." };
+  }
+
+  const qty = Math.max(1, input.quantity);
+  const payWithWallet = input.paymentSource === "AGENT_WALLET";
+
+  if (payWithWallet) {
+    const pricing = await calculateOrderPricing(
+      [{ productId: "prod_001", quantity: qty }],
+      input.hasEmptyBottleExchange ?? true,
+      false,
+      0
+    );
+    const wallet = await getAgentWalletSummary(agentUserId);
+    if (pricing.totalAmount > wallet.withdrawableBalanceGHS) {
+      return {
+        success: false,
+        error: `Insufficient agent wallet balance (Available: GH₵ ${wallet.withdrawableBalanceGHS.toFixed(2)}, Order Total: GH₵ ${pricing.totalAmount.toFixed(2)}).`,
+      };
+    }
   }
 
   // Ensure customer has a delivery address ID
@@ -524,10 +545,20 @@ export async function createAgentQuickRefillOrder(
       input.deliveryInstructions || `Ordered via Zone Supervisor (${agentUserId})`,
     hasEmptyBottleExchange: input.hasEmptyBottleExchange ?? true,
     redeemFreeRefill: false,
-    paymentMethod: "CASH_ON_DELIVERY",
-    paymentStatus: "UNPAID",
-    items: [{ productId: "prod_001", quantity: Math.max(1, input.quantity) }],
+    paymentMethod: payWithWallet ? "AGENT_WALLET" : "CASH_ON_DELIVERY",
+    paymentStatus: payWithWallet ? "PAID" : "UNPAID",
+    items: [{ productId: "prod_001", quantity: qty }],
   });
+
+  if (payWithWallet) {
+    await payCustomerOrderFromAgentWallet(agentUserId, {
+      customerId: customer.userId,
+      customerName: customer.customerName,
+      orderId: order.id,
+      orderNumber: order.orderNumber,
+      amount: order.totalAmount,
+    });
+  }
 
   // Update zone customer stats in real time
   customer.refillsCount += Math.max(1, input.quantity);

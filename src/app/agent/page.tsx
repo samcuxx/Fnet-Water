@@ -11,6 +11,7 @@ import {
   Package,
   ChevronRight,
   Droplets,
+  Wallet,
 } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
 import AgentPageHeader from "@/components/agent/AgentPageHeader";
@@ -19,6 +20,7 @@ import {
   AddCustomerModal,
   SendRefillModal,
   ShareCodeModal,
+  AgentWithdrawModal,
   type AgentCustomerItem,
 } from "@/components/agent/AgentModals";
 import type { AgentStats } from "@/lib/referral-store";
@@ -39,14 +41,25 @@ export default function AgentDashboardPage() {
 
   const [addOpen, setAddOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [withdrawOpen, setWithdrawOpen] = useState(false);
+  const [walletBalance, setWalletBalance] = useState<number | null>(null);
+  const [pendingWithdrawals, setPendingWithdrawals] = useState(0);
   const [orderCustomer, setOrderCustomer] = useState<AgentCustomerItem | null>(
     null
   );
 
   const loadAgentData = useCallback(async () => {
     try {
-      const res = await fetch("/api/agent/stats");
+      const [res, walletRes] = await Promise.all([
+        fetch("/api/agent/stats"),
+        fetch("/api/agent/wallet", { cache: "no-store" }),
+      ]);
       const data = await res.json();
+      const walletData = await walletRes.json().catch(() => null);
+      if (walletData?.success && walletData.wallet) {
+        setWalletBalance(Number(walletData.wallet.withdrawableBalanceGHS ?? 0));
+        setPendingWithdrawals(Number(walletData.wallet.pendingWithdrawalsGHS ?? 0));
+      }
       if (data.success && data.stats) {
         setStats(data.stats);
         const mapped: AgentCustomerItem[] = (
@@ -82,6 +95,7 @@ export default function AgentDashboardPage() {
   const firstName = agentName.split(" ")[0];
   const agentCode = stats?.agentCode || "AGT-001";
   const earningsGHS = stats?.totalCommissionGHS ?? 0;
+  const availableWalletGHS = walletBalance ?? earningsGHS;
   const totalCustomers = stats?.totalOnboarded ?? customers.length;
   const totalRefills = stats?.totalRefillsOrdered ?? 0;
   const needsRefillCount = customers.filter(
@@ -139,9 +153,15 @@ export default function AgentDashboardPage() {
               </span>
             </div>
             <div className="flex flex-wrap items-baseline justify-between gap-4 mb-4">
-              <p className="text-[36px] font-extrabold tracking-tight text-[#1C1C1E] dark:text-white tabular-nums">
-                GH₵ {earningsGHS.toFixed(2)}
-              </p>
+              <div>
+                <p className="text-[36px] font-extrabold tracking-tight text-[#1C1C1E] dark:text-white tabular-nums">
+                  GH₵ {availableWalletGHS.toFixed(2)}
+                </p>
+                <p className="text-[12px] text-[#8E8E93]">
+                  Total Earned: GH₵ {earningsGHS.toFixed(2)}
+                  {pendingWithdrawals > 0 ? ` · Pending Withdrawal: GH₵ ${pendingWithdrawals.toFixed(2)}` : ""}
+                </p>
+              </div>
               <p className="text-[13px] font-semibold text-[#8E8E93]">
                 GH₵ 5.00 / refill
               </p>
@@ -155,6 +175,14 @@ export default function AgentDashboardPage() {
               >
                 <UserPlus className="size-4" />
                 Add Customer
+              </button>
+              <button
+                type="button"
+                onClick={() => setWithdrawOpen(true)}
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-[14px] font-bold bg-[#34C759] text-white hover:opacity-90 transition cursor-pointer"
+              >
+                <Wallet className="size-4" />
+                Withdraw
               </button>
               <button
                 type="button"
@@ -362,6 +390,7 @@ export default function AgentDashboardPage() {
           onClose={() => setOrderCustomer(null)}
           onSent={(c, qty) => {
             setFeedback(`Sent ${qty} refill bottles for ${c.customerName}.`);
+            loadAgentData();
           }}
         />
 
@@ -370,6 +399,16 @@ export default function AgentDashboardPage() {
           onClose={() => setShareOpen(false)}
           agentCode={agentCode}
           referralLink={stats?.referralLink || ""}
+        />
+
+        <AgentWithdrawModal
+          isOpen={withdrawOpen}
+          onClose={() => setWithdrawOpen(false)}
+          availableBalance={availableWalletGHS}
+          onSuccess={(msg) => {
+            setFeedback(msg);
+            loadAgentData();
+          }}
         />
       </motion.div>
     </AppLayout>

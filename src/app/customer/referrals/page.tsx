@@ -59,7 +59,7 @@ export default function CustomerReferralsPage() {
 
   const handleWhatsAppShare = () => {
     const text = encodeURIComponent(
-      `Order clean 18.9L water delivered to your door with F-Net Water Hub! Use my code ${s.referralCode}: ${s.referralLink}`
+      `Order clean 18.9L water delivered to your door with F-Net Hub! Use my code ${s.referralCode}: ${s.referralLink}`
     );
     window.open(`https://wa.me/?text=${text}`, "_blank");
   };
@@ -253,11 +253,10 @@ export default function CustomerReferralsPage() {
                         </p>
                       </div>
                       <span
-                        className={`px-3 py-1 rounded-full text-[11.5px] font-bold ${
-                          r.isQualified
+                        className={`px-3 py-1 rounded-full text-[11.5px] font-bold ${r.isQualified
                             ? "bg-[#34C759]/15 text-[#248A3D] dark:text-[#30D158]"
                             : "bg-[#FF9500]/15 text-[#C93400] dark:text-[#FF9F0A]"
-                        }`}
+                          }`}
                       >
                         {r.isQualified ? "Completed" : "Pending"}
                       </span>

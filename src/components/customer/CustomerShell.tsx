@@ -113,12 +113,12 @@ export default function CustomerShell({
   const glowGradient = pathname.startsWith("/customer/order")
     ? "from-[#30B0C7]/12 via-[#007AFF]/[0.03] to-transparent dark:from-[#64D2FF]/16 dark:via-[#0A84FF]/[0.04] to-transparent"
     : pathname.startsWith("/customer/orders")
-    ? "from-[#34C759]/12 via-[#30B0C7]/[0.03] to-transparent dark:from-[#30D158]/16 dark:via-[#64D2FF]/[0.04] to-transparent"
-    : pathname.startsWith("/customer/dispenser")
-    ? "from-[#FF9500]/12 via-[#FF3B30]/[0.03] to-transparent dark:from-[#FF9F0A]/16 dark:via-[#FF9500]/[0.04] to-transparent"
-    : pathname.startsWith("/customer/referrals") || pathname.startsWith("/profile")
-    ? "from-[#AF52DE]/12 via-[#007AFF]/[0.03] to-transparent dark:from-[#BF5AF2]/16 dark:via-[#0A84FF]/[0.04] to-transparent"
-    : "from-[#007AFF]/12 via-[#38BDF8]/[0.03] to-transparent dark:from-[#0A84FF]/16 dark:via-[#38BDF8]/[0.04] to-transparent";
+      ? "from-[#34C759]/12 via-[#30B0C7]/[0.03] to-transparent dark:from-[#30D158]/16 dark:via-[#64D2FF]/[0.04] to-transparent"
+      : pathname.startsWith("/customer/dispenser")
+        ? "from-[#FF9500]/12 via-[#FF3B30]/[0.03] to-transparent dark:from-[#FF9F0A]/16 dark:via-[#FF9500]/[0.04] to-transparent"
+        : pathname.startsWith("/customer/referrals") || pathname.startsWith("/profile")
+          ? "from-[#AF52DE]/12 via-[#007AFF]/[0.03] to-transparent dark:from-[#BF5AF2]/16 dark:via-[#0A84FF]/[0.04] to-transparent"
+          : "from-[#007AFF]/12 via-[#38BDF8]/[0.03] to-transparent dark:from-[#0A84FF]/16 dark:via-[#38BDF8]/[0.04] to-transparent";
 
   const isRouteActive = (href: string) => {
     if (href === "/customer") return pathname === "/customer";
@@ -136,7 +136,7 @@ export default function CustomerShell({
           </div>
           <div className="min-w-0">
             <h1 className="text-[16px] font-extrabold tracking-tight text-[#1C1C1E] dark:text-white truncate">
-              F-Net Water Hub
+              F-Net Hub
             </h1>
             <p className="text-[11.5px] font-medium text-[#8E8E93] truncate">
               Pure Water &amp; Dispensers
@@ -157,16 +157,14 @@ export default function CustomerShell({
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-[14px] transition-all ${
-                    active
+                  className={`flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-[14px] transition-all ${active
                       ? `${item.activeBgClass} font-bold text-[#1C1C1E] dark:text-white`
                       : "font-medium text-[#636366] dark:text-[#AEAEB2] hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
-                  }`}
+                    }`}
                 >
                   <Icon
-                    className={`size-[19px] shrink-0 ${
-                      active ? item.accentClass : "text-[#8E8E93]"
-                    }`}
+                    className={`size-[19px] shrink-0 ${active ? item.accentClass : "text-[#8E8E93]"
+                      }`}
                   />
                   <span className="truncate">{item.name}</span>
                 </Link>
@@ -185,16 +183,14 @@ export default function CustomerShell({
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-[14px] transition-all ${
-                    active
+                  className={`flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-[14px] transition-all ${active
                       ? `${item.activeBgClass} font-bold text-[#1C1C1E] dark:text-white`
                       : "font-medium text-[#636366] dark:text-[#AEAEB2] hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
-                  }`}
+                    }`}
                 >
                   <Icon
-                    className={`size-[18px] shrink-0 ${
-                      active ? item.accentClass : "text-[#8E8E93]"
-                    }`}
+                    className={`size-[18px] shrink-0 ${active ? item.accentClass : "text-[#8E8E93]"
+                      }`}
                   />
                   <span className="truncate">{item.name}</span>
                 </Link>
@@ -274,21 +270,18 @@ export default function CustomerShell({
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-full transition-all ${
-                active ? item.activeBgClass : ""
-              }`}
+              className={`flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-full transition-all ${active ? item.activeBgClass : ""
+                }`}
             >
               <Icon
-                className={`size-5 ${
-                  active ? item.accentClass : "text-[#8E8E93]"
-                }`}
+                className={`size-5 ${active ? item.accentClass : "text-[#8E8E93]"
+                  }`}
               />
               <span
-                className={`text-[10px] font-semibold ${
-                  active
+                className={`text-[10px] font-semibold ${active
                     ? "text-[#1C1C1E] dark:text-white"
                     : "text-[#8E8E93]"
-                }`}
+                  }`}
               >
                 {item.name}
               </span>

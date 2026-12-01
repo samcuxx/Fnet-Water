@@ -557,7 +557,9 @@ export async function getStaffList(): Promise<StoredUser[]> {
     }
   }
 
-  return Array.from(memoryUsers.values()).filter((u) => staffRoles.includes(u.role));
+  return Array.from(memoryUsers.values())
+    .filter((u) => staffRoles.includes(u.role))
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 }
 
 /**
@@ -598,7 +600,9 @@ export async function getCustomersList(): Promise<StoredUser[]> {
     }
   }
 
-  return Array.from(memoryUsers.values()).filter((u) => u.role === "CUSTOMER");
+  return Array.from(memoryUsers.values())
+    .filter((u) => u.role === "CUSTOMER")
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 }
 
 /**
@@ -629,7 +633,9 @@ export async function getAllUsersList(): Promise<StoredUser[]> {
     }
   }
 
-  return Array.from(memoryUsers.values());
+  return Array.from(memoryUsers.values()).sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  );
 }
 
 /**

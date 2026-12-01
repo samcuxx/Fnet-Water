@@ -333,7 +333,7 @@ export async function getDispensers(statusFilter?: string): Promise<DispenserIte
     }
   }
 
-  const all = Array.from(memoryDispensers.values());
+  const all = Array.from(memoryDispensers.values()).reverse();
   if (!statusFilter || statusFilter === "ALL") {
     return all;
   }
@@ -686,7 +686,9 @@ export async function getAuditLogs(limit: number = 50): Promise<InventoryAuditLo
     }
   }
 
-  return memoryAuditLogs.slice(0, limit);
+  return [...memoryAuditLogs]
+    .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+    .slice(0, limit);
 }
 
 

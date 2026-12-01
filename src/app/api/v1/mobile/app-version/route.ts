@@ -17,7 +17,7 @@ export async function GET(request: Request) {
       forceUpdate: false,
       title: "New Update Available",
       message:
-        "A new version of F-Net Water Hub is available with delivery tracking improvements and performance enhancements.",
+        "A new version of F-Net Hub is available with delivery tracking improvements and performance enhancements.",
       storeUrl,
       enabled: true,
       platform,

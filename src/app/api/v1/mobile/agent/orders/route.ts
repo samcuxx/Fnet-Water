@@ -10,6 +10,7 @@ const agentOrderSchema = z.object({
     .enum(["Morning (8am - 12pm)", "Afternoon (12pm - 4pm)", "Evening (4pm - 7pm)"])
     .default("Morning (8am - 12pm)"),
   deliveryInstructions: z.string().optional(),
+  paymentSource: z.enum(["COD", "AGENT_WALLET"]).default("COD"),
 });
 
 export async function POST(request: Request) {

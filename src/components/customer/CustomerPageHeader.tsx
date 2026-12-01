@@ -41,7 +41,7 @@ export default function CustomerPageHeader({
         <div className="min-w-0 flex-1">
           {showBrand && (
             <p className="text-[12px] font-bold uppercase tracking-wider text-[#007AFF] dark:text-[#0A84FF] mb-0.5">
-              F-Net Water
+              F-Net Hub
             </p>
           )}
           <h1 className="text-[24px] sm:text-[32px] font-extrabold tracking-tight leading-tight text-[#1C1C1E] dark:text-white break-words">

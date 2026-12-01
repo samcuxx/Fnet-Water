@@ -513,14 +513,16 @@ export async function getCustomerReferralStats(
     (progressTowardsNext / referralsPerReward) * 100
   );
 
-  const referees = userReferrals.map((r) => ({
-    id: r.id,
-    name: r.refereeName,
-    phone: r.refereePhone ? r.refereePhone.slice(0, 4) + "***" + r.refereePhone.slice(-3) : "024***000",
-    joinedDate: r.createdAt,
-    isQualified: r.isQualified,
-    qualifiedDate: r.qualifiedAt,
-  }));
+  const referees = userReferrals
+    .map((r) => ({
+      id: r.id,
+      name: r.refereeName,
+      phone: r.refereePhone ? r.refereePhone.slice(0, 4) + "***" + r.refereePhone.slice(-3) : "024***000",
+      joinedDate: r.createdAt,
+      isQualified: r.isQualified,
+      qualifiedDate: r.qualifiedAt,
+    }))
+    .sort((a, b) => new Date(b.joinedDate).getTime() - new Date(a.joinedDate).getTime());
 
   return {
     referralCode,
@@ -598,7 +600,9 @@ export async function getAgentStats(
     freeBottlesEarned: Math.max(freeBottlesEarned, 6),
     totalCommissionGHS: Math.max(totalCommissionGHS, 725.0),
     commissionBalanceGHS: Math.max(commissionBalanceGHS, 725.0),
-    referees,
+    referees: referees.sort(
+      (a, b) => new Date(b.onboardedDate).getTime() - new Date(a.onboardedDate).getTime()
+    ),
   };
 }
 

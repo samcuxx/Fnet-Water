@@ -12,6 +12,7 @@ import {
   CheckCircle2,
   Droplets,
   BarChart3,
+  Wallet,
 } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
 import ManagerPageHeader from "@/components/manager/ManagerPageHeader";
@@ -165,6 +166,13 @@ export default function ManagerHubPage() {
           >
             <BarChart3 className="w-4 h-4 text-[#AF52DE]" />
             Reports
+          </Link>
+          <Link
+            href="/manager/wallet"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white dark:bg-[#1C1C1E] text-[#1C1C1E] dark:text-white text-[13px] font-semibold active:scale-[0.98] transition-transform"
+          >
+            <Wallet className="w-4 h-4 text-[#34C759]" />
+            Wallets &amp; Approvals
           </Link>
         </div>
 

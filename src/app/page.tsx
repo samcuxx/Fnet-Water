@@ -74,7 +74,7 @@ export default function LandingPage() {
               <LogoIcon className="size-6" variant="default" />
             </div>
             <span className="text-[15px] font-bold tracking-tight truncate">
-              F-Net Water Hub
+              F-Net Hub
             </span>
           </Link>
 
@@ -164,7 +164,7 @@ export default function LandingPage() {
             <div className="aspect-[16/9] sm:aspect-[21/9] w-full overflow-hidden">
               <img
                 src="/images/landing/hero-commercial.jpg"
-                alt="F-Net Water Hub delivery"
+                alt="F-Net Hub delivery"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -355,11 +355,10 @@ export default function LandingPage() {
                       key={preset.label}
                       type="button"
                       onClick={() => setWeeklyBottles(preset.bottles)}
-                      className={`px-4 py-1.5 rounded-full text-[13px] font-semibold transition cursor-pointer ${
-                        weeklyBottles === preset.bottles
+                      className={`px-4 py-1.5 rounded-full text-[13px] font-semibold transition cursor-pointer ${weeklyBottles === preset.bottles
                           ? "bg-white dark:bg-[#1C1C1E] text-[#1C1C1E] dark:text-white shadow-sm"
                           : "text-[#636366] dark:text-[#8E8E93]"
-                      }`}
+                        }`}
                     >
                       {preset.label}
                     </button>
@@ -421,22 +420,20 @@ export default function LandingPage() {
                   <button
                     type="button"
                     onClick={() => setPlanMode("MONTHLY")}
-                    className={`px-4 py-1.5 rounded-full text-[13px] font-semibold transition cursor-pointer ${
-                      planMode === "MONTHLY"
+                    className={`px-4 py-1.5 rounded-full text-[13px] font-semibold transition cursor-pointer ${planMode === "MONTHLY"
                         ? "bg-white dark:bg-[#1C1C1E] text-[#1C1C1E] dark:text-white shadow-sm"
                         : "text-[#636366] dark:text-[#8E8E93]"
-                    }`}
+                      }`}
                   >
                     Pay Monthly
                   </button>
                   <button
                     type="button"
                     onClick={() => setPlanMode("OUTRIGHT")}
-                    className={`px-4 py-1.5 rounded-full text-[13px] font-semibold transition cursor-pointer ${
-                      planMode === "OUTRIGHT"
+                    className={`px-4 py-1.5 rounded-full text-[13px] font-semibold transition cursor-pointer ${planMode === "OUTRIGHT"
                         ? "bg-white dark:bg-[#1C1C1E] text-[#1C1C1E] dark:text-white shadow-sm"
                         : "text-[#636366] dark:text-[#8E8E93]"
-                    }`}
+                      }`}
                   >
                     Pay Once
                   </button>
@@ -503,7 +500,7 @@ export default function LandingPage() {
           <div className="flex items-center gap-2">
             <LogoIcon className="size-5" variant="default" />
             <span className="font-semibold text-[#1C1C1E] dark:text-white">
-              F-Net Water Hub
+              F-Net Hub
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-6 font-medium">

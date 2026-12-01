@@ -23,7 +23,8 @@ export type PaymentMethod =
   | "MOBILE_MONEY"
   | "CARD"
   | "CASH_ON_DELIVERY"
-  | "BANK_TRANSFER";
+  | "BANK_TRANSFER"
+  | "AGENT_WALLET";
 
 export type PaymentStatus = "UNPAID" | "PAID" | "PARTIALLY_PAID" | "REFUNDED";
 
@@ -614,7 +615,9 @@ export async function getAllOrders(): Promise<StoredOrder[]> {
   }
 
   return Array.from(memoryOrders.values()).sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    (a, b) =>
+      Math.max(new Date(b.updatedAt || 0).getTime(), new Date(b.createdAt).getTime()) -
+      Math.max(new Date(a.updatedAt || 0).getTime(), new Date(a.createdAt).getTime())
   );
 }
 

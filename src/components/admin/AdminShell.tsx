@@ -80,17 +80,17 @@ const ADMIN_SECONDARY: Array<{
   icon: React.ComponentType<{ className?: string }>;
   color: string;
 }> = [
-  { name: "Staff & Roles", href: "/admin/users", icon: Users, color: "text-[#0A84FF]" },
-  { name: "Customers", href: "/admin/customers", icon: UserCheck, color: "text-[#30B0C7]" },
-  { name: "Dispensers", href: "/admin/dispensers", icon: Cpu, color: "text-[#34C759]" },
-  { name: "Products", href: "/admin/products", icon: Droplets, color: "text-[#0A84FF]" },
-  { name: "Transactions", href: "/admin/finance/transactions", icon: Wallet, color: "text-[#34C759]" },
-  { name: "Installments", href: "/admin/finance/installments", icon: CreditCard, color: "text-[#FF9500]" },
-  { name: "Reports", href: "/admin/reports", icon: BarChart3, color: "text-[#AF52DE]" },
-  { name: "OTP Codes", href: "/admin/otp-codes", icon: KeyRound, color: "text-[#FF9500]" },
-  { name: "Rules & Rewards", href: "/admin/settings", icon: SlidersHorizontal, color: "text-[#0A84FF]" },
-  { name: "Alerts", href: "/notifications", icon: Bell, color: "text-[#FF3B30]" },
-];
+    { name: "Staff & Roles", href: "/admin/users", icon: Users, color: "text-[#0A84FF]" },
+    { name: "Customers", href: "/admin/customers", icon: UserCheck, color: "text-[#30B0C7]" },
+    { name: "Dispensers", href: "/admin/dispensers", icon: Cpu, color: "text-[#34C759]" },
+    { name: "Products", href: "/admin/products", icon: Droplets, color: "text-[#0A84FF]" },
+    { name: "Transactions", href: "/admin/finance/transactions", icon: Wallet, color: "text-[#34C759]" },
+    { name: "Installments", href: "/admin/finance/installments", icon: CreditCard, color: "text-[#FF9500]" },
+    { name: "Reports", href: "/admin/reports", icon: BarChart3, color: "text-[#AF52DE]" },
+    { name: "OTP Codes", href: "/admin/otp-codes", icon: KeyRound, color: "text-[#FF9500]" },
+    { name: "Rules & Rewards", href: "/admin/settings", icon: SlidersHorizontal, color: "text-[#0A84FF]" },
+    { name: "Alerts", href: "/notifications", icon: Bell, color: "text-[#FF3B30]" },
+  ];
 
 export default function AdminShell({
   children,
@@ -113,10 +113,10 @@ export default function AdminShell({
   const glowGradient = pathname.startsWith("/admin/deliveries")
     ? "from-[#34C759]/12 via-[#30B0C7]/[0.03] to-transparent dark:from-[#30D158]/16 dark:via-[#64D2FF]/[0.04] to-transparent"
     : pathname.startsWith("/admin/inventory") || pathname.startsWith("/admin/bottles")
-    ? "from-[#FF9500]/12 via-[#30B0C7]/[0.03] to-transparent dark:from-[#FF9F0A]/16 dark:via-[#64D2FF]/[0.04] to-transparent"
-    : pathname.startsWith("/admin/finance")
-    ? "from-[#34C759]/12 via-[#0A84FF]/[0.03] to-transparent dark:from-[#30D158]/16 dark:via-[#0A84FF]/[0.04] to-transparent"
-    : "from-[#007AFF]/12 via-[#30B0C7]/[0.04] to-transparent dark:from-[#0A84FF]/16 dark:via-[#64D2FF]/[0.05] to-transparent";
+      ? "from-[#FF9500]/12 via-[#30B0C7]/[0.03] to-transparent dark:from-[#FF9F0A]/16 dark:via-[#64D2FF]/[0.04] to-transparent"
+      : pathname.startsWith("/admin/finance")
+        ? "from-[#34C759]/12 via-[#0A84FF]/[0.03] to-transparent dark:from-[#30D158]/16 dark:via-[#0A84FF]/[0.04] to-transparent"
+        : "from-[#007AFF]/12 via-[#30B0C7]/[0.04] to-transparent dark:from-[#0A84FF]/16 dark:via-[#64D2FF]/[0.05] to-transparent";
 
   const isRouteActive = (href: string) => {
     if (href === "/admin") return pathname === "/admin";
@@ -139,7 +139,7 @@ export default function AdminShell({
             </div>
             <div className="min-w-0">
               <h1 className="text-[16px] font-extrabold tracking-tight text-[#1C1C1E] dark:text-white truncate">
-                F-Net Water Hub
+                F-Net Hub
               </h1>
               <p className="text-[11.5px] font-medium text-[#8E8E93] truncate">
                 Pure Water &amp; Dispensers
@@ -160,16 +160,14 @@ export default function AdminShell({
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-[14px] transition-all ${
-                    active
+                  className={`flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-[14px] transition-all ${active
                       ? `${item.activeBgClass} font-bold text-[#1C1C1E] dark:text-white`
                       : "font-medium text-[#636366] dark:text-[#AEAEB2] hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
-                  }`}
+                    }`}
                 >
                   <Icon
-                    className={`size-[19px] shrink-0 ${
-                      active ? item.accentClass : "text-[#8E8E93]"
-                    }`}
+                    className={`size-[19px] shrink-0 ${active ? item.accentClass : "text-[#8E8E93]"
+                      }`}
                   />
                   <span className="truncate">{item.name}</span>
                 </Link>
@@ -188,16 +186,14 @@ export default function AdminShell({
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-3 px-3.5 py-2 rounded-2xl text-[13.5px] transition-all ${
-                    active
+                  className={`flex items-center gap-3 px-3.5 py-2 rounded-2xl text-[13.5px] transition-all ${active
                       ? "bg-[#007AFF]/10 dark:bg-[#0A84FF]/15 font-bold text-[#1C1C1E] dark:text-white"
                       : "font-medium text-[#636366] dark:text-[#AEAEB2] hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
-                  }`}
+                    }`}
                 >
                   <Icon
-                    className={`size-[17px] shrink-0 ${
-                      active ? item.color : "text-[#8E8E93]"
-                    }`}
+                    className={`size-[17px] shrink-0 ${active ? item.color : "text-[#8E8E93]"
+                      }`}
                   />
                   <span className="truncate">{item.name}</span>
                 </Link>
@@ -275,21 +271,18 @@ export default function AdminShell({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-2xl transition-all min-w-[58px] ${
-                  active ? item.activeBgClass : ""
-                }`}
+                className={`flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-2xl transition-all min-w-[58px] ${active ? item.activeBgClass : ""
+                  }`}
               >
                 <Icon
-                  className={`size-[20px] ${
-                    active ? item.accentClass : "text-[#8E8E93]"
-                  }`}
+                  className={`size-[20px] ${active ? item.accentClass : "text-[#8E8E93]"
+                    }`}
                 />
                 <span
-                  className={`text-[10.5px] tracking-tight ${
-                    active
+                  className={`text-[10.5px] tracking-tight ${active
                       ? `font-bold ${item.accentClass}`
                       : "font-medium text-[#8E8E93]"
-                  }`}
+                    }`}
                 >
                   {item.name}
                 </span>
