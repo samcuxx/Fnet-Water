@@ -128,11 +128,6 @@ export async function PATCH(request: Request) {
       return mobileError("SERVER_ERROR", "Failed to update profile.", 500);
     }
 
-    if (currentUser.role === "CUSTOMER" && data.ghanaCardNumber !== undefined) {
-      await updateCustomerProfileData(currentUser.id, {
-        ghanaCardNumber: data.ghanaCardNumber.trim().toUpperCase(),
-      });
-    }
 
     const enriched = await buildMobileUserPayload(updated, getRequestOrigin(request));
     return mobileSuccess(enriched, 200, "Profile updated successfully.");

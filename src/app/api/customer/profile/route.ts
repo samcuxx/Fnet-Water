@@ -61,11 +61,7 @@ export async function PATCH(request: Request) {
 
     const userId = (session.user as { id?: string }).id || "usr_customer_001";
     const body = await request.json();
-    const { ghanaCardNumber, name, phone } = body;
-
-    if (ghanaCardNumber !== undefined) {
-      await updateCustomerProfileData(userId, { ghanaCardNumber: ghanaCardNumber.trim() });
-    }
+    const { name, phone } = body;
 
     if (name || phone) {
       await updateUserDetails(userId, { name, phone });

@@ -11,6 +11,7 @@ import {
   Package,
   Cpu,
   User,
+  Users,
   Bell,
   LogOut,
   Sun,
@@ -56,6 +57,13 @@ const MANAGER_TABS: NavItem[] = [
     icon: Cpu,
     accentClass: "text-[#FF9500] dark:text-[#FF9F0A]",
     activeBgClass: "bg-[#FF9500]/12 dark:bg-[#FF9F0A]/15",
+  },
+  {
+    name: "Customers",
+    href: "/manager/customers",
+    icon: Users,
+    accentClass: "text-[#0A84FF] dark:text-[#64D2FF]",
+    activeBgClass: "bg-[#0A84FF]/12 dark:bg-[#64D2FF]/15",
   },
   {
     name: "Profile",

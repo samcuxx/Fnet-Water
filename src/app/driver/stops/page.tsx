@@ -11,6 +11,7 @@ import {
   Truck,
 } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
+import DataPagination, { usePagination } from "@/components/ui/DataPagination";
 import DriverPageHeader from "@/components/driver/DriverPageHeader";
 import Modal from "@/components/ui/Modal";
 import type { DeliveryStop } from "@/lib/dispatch-store";
@@ -148,6 +149,8 @@ export default function DriverStopsPage() {
     }
   };
 
+  const stopPagination = usePagination(filteredStops, 20);
+
   return (
     <AppLayout role="DRIVER">
       <motion.div
@@ -250,14 +253,15 @@ export default function DriverStopsPage() {
           </div>
         ) : (
           <div className="space-y-3">
-            {filteredStops.map((stop) => {
+            <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] divide-y divide-[#F2F2F7] dark:divide-[#2C2C2E] overflow-hidden">
+              {stopPagination.paginatedItems.map((stop) => {
               const isDelivered = stop.status === "DELIVERED";
               const isEnRoute = stop.status === "OUT_FOR_DELIVERY";
 
               return (
                 <div
                   key={stop.orderId}
-                  className={`bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none space-y-4 ${
+                  className={`p-4 sm:p-5 space-y-4 ${
                     isDelivered ? "opacity-75" : ""
                   }`}
                 >
@@ -346,6 +350,18 @@ export default function DriverStopsPage() {
                 </div>
               );
             })}
+            </div>
+            <DataPagination
+              page={stopPagination.page}
+              totalPages={stopPagination.totalPages}
+              totalItems={stopPagination.totalItems}
+              startItem={stopPagination.startItem}
+              endItem={stopPagination.endItem}
+              pageSize={stopPagination.pageSize}
+              onPageChange={stopPagination.setPage}
+              onPageSizeChange={stopPagination.setPageSize}
+              itemLabel="stops"
+            />
           </div>
         )}
 

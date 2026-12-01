@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { motion } from "framer-motion";
 import { Droplets, CheckCircle2, Package } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
+import DataPagination, { usePagination } from "@/components/ui/DataPagination";
 import AgentPageHeader from "@/components/agent/AgentPageHeader";
 import {
   SendRefillModal,
@@ -80,6 +81,8 @@ export default function AgentOrdersPage() {
 
   const displayCustomers =
     filter === "NEEDS_REFILL" ? needsRefillList : customers;
+
+  const customerPagination = usePagination(displayCustomers, 20);
 
   return (
     <AppLayout role="AGENT">
@@ -255,18 +258,19 @@ export default function AgentOrdersPage() {
           </div>
         ) : (
           <div className="space-y-3">
-            {displayCustomers.map((c) => (
+            <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] divide-y divide-[#F2F2F7] dark:divide-[#2C2C2E] overflow-hidden">
+              {customerPagination.paginatedItems.map((c) => (
               <div
                 key={c.id}
-                className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                className="p-4 sm:p-5 flex items-center justify-between gap-3"
               >
-                <div className="flex items-center gap-3.5 min-w-0">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
                   <div className="size-10 rounded-full bg-[#007AFF]/12 flex items-center justify-center shrink-0">
                     <Droplets className="size-5 text-[#007AFF] dark:text-[#0A84FF]" />
                   </div>
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <p className="text-[15.5px] font-bold text-[#1C1C1E] dark:text-white truncate">
+                      <p className="text-[15.5px] font-bold text-[#1C1C1E] dark:text-white break-words">
                         {c.customerName}
                       </p>
                       <span
@@ -281,7 +285,7 @@ export default function AgentOrdersPage() {
                           : `${c.refillsCount} Refills`}
                       </span>
                     </div>
-                    <p className="text-[12.5px] text-[#8E8E93] truncate">
+                    <p className="text-[12.5px] text-[#8E8E93] break-words mt-0.5">
                       {c.deliveryArea} · {c.customerCode}
                     </p>
                   </div>
@@ -290,13 +294,25 @@ export default function AgentOrdersPage() {
                 <button
                   type="button"
                   onClick={() => setOrderCustomer(c)}
-                  className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full text-[13px] font-bold bg-[#007AFF] dark:bg-[#0A84FF] text-white hover:opacity-90 transition cursor-pointer shrink-0"
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full text-[12px] sm:text-[13px] font-bold bg-[#007AFF] dark:bg-[#0A84FF] text-white hover:opacity-90 transition cursor-pointer shrink-0"
                 >
                   <Droplets className="size-4" />
                   Send Refill
                 </button>
               </div>
             ))}
+            </div>
+            <DataPagination
+              page={customerPagination.page}
+              totalPages={customerPagination.totalPages}
+              totalItems={customerPagination.totalItems}
+              startItem={customerPagination.startItem}
+              endItem={customerPagination.endItem}
+              pageSize={customerPagination.pageSize}
+              onPageChange={customerPagination.setPage}
+              onPageSizeChange={customerPagination.setPageSize}
+              itemLabel="customers"
+            />
           </div>
         )}
 

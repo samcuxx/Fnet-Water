@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Cpu, AlertTriangle, CheckCircle2, Droplets } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
+import DataPagination, { usePagination } from "@/components/ui/DataPagination";
 import ManagerPageHeader from "@/components/manager/ManagerPageHeader";
 import CompactRingStrip from "@/components/ui/CompactRingStrip";
 
@@ -110,6 +111,8 @@ export default function ManagerDispensersPage() {
     });
   }, [dispensers, filter]);
 
+  const unitPagination = usePagination(filtered, 20);
+
   return (
     <AppLayout role="MANAGER">
       <div className="space-y-5 pb-8">
@@ -214,8 +217,9 @@ export default function ManagerDispensersPage() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {filtered.map((unit) => {
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {unitPagination.paginatedItems.map((unit) => {
               const isFaulty = unit.status === "FAULTY" || unit.status === "MAINTENANCE";
               const level = unit.waterLevelPercent ?? unit.waterLevelPct;
               return (
@@ -276,6 +280,18 @@ export default function ManagerDispensersPage() {
                 </div>
               );
             })}
+            </div>
+            <DataPagination
+              page={unitPagination.page}
+              totalPages={unitPagination.totalPages}
+              totalItems={unitPagination.totalItems}
+              startItem={unitPagination.startItem}
+              endItem={unitPagination.endItem}
+              pageSize={unitPagination.pageSize}
+              onPageChange={unitPagination.setPage}
+              onPageSizeChange={unitPagination.setPageSize}
+              itemLabel="dispensers"
+            />
           </div>
         )}
       </div>

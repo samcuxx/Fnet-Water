@@ -15,7 +15,7 @@ export async function POST(request: Request) {
     const agentUserId = (session?.user as { id?: string })?.id || "usr_agent_001";
 
     const body = await request.json();
-    const { name, email, phone, deliveryArea } = body;
+    const { name, email, phone, deliveryArea, ghanaCardNumber, ghanaCardImageUrl } = body;
 
     if (!name || !name.trim()) {
       return NextResponse.json(
@@ -45,6 +45,8 @@ export async function POST(request: Request) {
       email: email.trim().toLowerCase(),
       phone: normalizedPhone,
       deliveryArea: deliveryArea?.trim() || "Assigned Area",
+      ghanaCardNumber: ghanaCardNumber?.trim() || undefined,
+      ghanaCardImageUrl: ghanaCardImageUrl?.trim() || undefined,
     });
 
     if (!result.success) {

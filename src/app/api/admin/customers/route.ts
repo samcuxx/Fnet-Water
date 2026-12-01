@@ -7,6 +7,7 @@ import {
   deleteUserRecord,
   findUserByIdentifier,
 } from "@/lib/auth-store";
+import { getCustomerProfile, updateCustomerProfileData } from "@/lib/customer-store";
 import { normalizeGhanaPhone } from "@/lib/mnotify";
 import type { StatusType } from "@/types/next-auth";
 
@@ -32,7 +33,26 @@ export async function GET(request: Request) {
       customers = customers.filter((c) => c.status === statusFilter);
     }
 
-    const safeCustomers = customers.map(({ passwordHash: _, ...safe }) => safe);
+    const safeCustomers = await Promise.all(
+      customers.map(async ({ passwordHash: _, ...safe }) => {
+        if (
+          safe.ghanaCardNumber === undefined &&
+          safe.ghanaCardImageUrl === undefined &&
+          safe.ghanaCardVerified === undefined
+        ) {
+          const prof = await getCustomerProfile(safe.id).catch(() => null);
+          if (prof) {
+            return {
+              ...safe,
+              ghanaCardNumber: prof.ghanaCardNumber,
+              ghanaCardImageUrl: prof.ghanaCardImageUrl,
+              ghanaCardVerified: prof.ghanaCardVerified ?? false,
+            };
+          }
+        }
+        return safe;
+      })
+    );
 
     return NextResponse.json({
       success: true,
@@ -54,7 +74,17 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { name, email, phone, password = "customer123", deliveryArea, dispenserPlan } = body;
+    const {
+      name,
+      email,
+      phone,
+      password = "customer123",
+      deliveryArea,
+      dispenserPlan,
+      ghanaCardNumber,
+      ghanaCardImageUrl,
+      ghanaCardVerified,
+    } = body;
 
     // 1. Validate required fields
     if (!name?.trim() || !email?.trim() || !phone?.trim()) {
@@ -100,6 +130,12 @@ export async function POST(request: Request) {
       );
     }
 
+    const normalizedGhanaCard = ghanaCardNumber?.trim()
+      ? ghanaCardNumber.trim().toUpperCase()
+      : undefined;
+    const normalizedCardImage = ghanaCardImageUrl?.trim() || undefined;
+    const verifiedFlag = Boolean(ghanaCardVerified);
+
     const created = await registerNewUser({
       name: name.trim(),
       email: trimmedEmail,
@@ -109,7 +145,18 @@ export async function POST(request: Request) {
       deliveryArea: deliveryArea?.trim() || "Assigned Area",
       dispenserPlan: dispenserPlan?.trim() || "None (Refill Only)",
       bottlesHeld: 0,
+      ghanaCardNumber: normalizedGhanaCard,
+      ghanaCardImageUrl: normalizedCardImage,
+      ghanaCardVerified: verifiedFlag,
     });
+
+    if (normalizedGhanaCard || normalizedCardImage || verifiedFlag) {
+      await updateCustomerProfileData(created.id, {
+        ghanaCardNumber: normalizedGhanaCard,
+        ghanaCardImageUrl: normalizedCardImage,
+        ghanaCardVerified: verifiedFlag,
+      });
+    }
 
     return NextResponse.json({
       success: true,
@@ -123,6 +170,9 @@ export async function POST(request: Request) {
         bottlesHeld: created.bottlesHeld,
         dispenserPlan: created.dispenserPlan,
         deliveryArea: created.deliveryArea,
+        ghanaCardNumber: created.ghanaCardNumber,
+        ghanaCardImageUrl: created.ghanaCardImageUrl,
+        ghanaCardVerified: created.ghanaCardVerified,
         status: created.status,
         createdAt: created.createdAt,
       },
@@ -142,7 +192,16 @@ export async function POST(request: Request) {
 export async function PATCH(request: Request) {
   try {
     const body = await request.json();
-    const { customerId, status, name, email, phone } = body;
+    const {
+      customerId,
+      status,
+      name,
+      email,
+      phone,
+      ghanaCardNumber,
+      ghanaCardImageUrl,
+      ghanaCardVerified,
+    } = body;
 
     if (!customerId) {
       return NextResponse.json(
@@ -167,8 +226,15 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ success: true, message: `Status updated to ${status}.` });
     }
 
-    // Update details
-    if (name || email || phone) {
+    // Update details & Ghana Card verification
+    if (
+      name ||
+      email ||
+      phone ||
+      ghanaCardNumber !== undefined ||
+      ghanaCardImageUrl !== undefined ||
+      ghanaCardVerified !== undefined
+    ) {
       if (email) {
         const trimmedEmail = email.trim().toLowerCase();
         const existing = await findUserByIdentifier(trimmedEmail);
@@ -191,10 +257,33 @@ export async function PATCH(request: Request) {
         }
       }
 
-      const updated = await updateUserDetails(customerId, { name, email, phone });
+      const normalizedGhanaCard =
+        ghanaCardNumber !== undefined ? ghanaCardNumber.trim().toUpperCase() : undefined;
+
+      const updated = await updateUserDetails(customerId, {
+        name,
+        email,
+        phone,
+        ghanaCardNumber: normalizedGhanaCard,
+        ghanaCardImageUrl,
+        ghanaCardVerified,
+      });
       if (!updated) {
         return NextResponse.json({ success: false, message: "Customer account not found." }, { status: 404 });
       }
+
+      if (
+        normalizedGhanaCard !== undefined ||
+        ghanaCardImageUrl !== undefined ||
+        ghanaCardVerified !== undefined
+      ) {
+        await updateCustomerProfileData(customerId, {
+          ghanaCardNumber: normalizedGhanaCard,
+          ghanaCardImageUrl,
+          ghanaCardVerified,
+        });
+      }
+
       return NextResponse.json({ success: true, message: "Customer details updated successfully." });
     }
 

@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { RotateCcw, Droplets, AlertTriangle } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import DataPagination, { usePagination } from "@/components/ui/DataPagination";
 import CompactRingStrip from "@/components/ui/CompactRingStrip";
 
 interface ExchangeRecord {
@@ -54,6 +55,8 @@ export default function AdminBottlesPage() {
   const empty = summary?.totalEmptyCollected ?? 0;
   const returnRate = filled > 0 ? Math.min(100, Math.round((empty / filled) * 100)) : 0;
 
+  const exchangePagination = usePagination(exchanges, 20);
+
   return (
     <AppLayout role="ADMIN">
       <div className="space-y-5 pb-8">
@@ -99,8 +102,9 @@ export default function AdminBottlesPage() {
             </p>
           </div>
         ) : (
-          <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] divide-y divide-[#F2F2F7] dark:divide-[#2C2C2E] overflow-hidden">
-            {exchanges.map((ex) => (
+          <div className="space-y-3">
+            <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] divide-y divide-[#F2F2F7] dark:divide-[#2C2C2E] overflow-hidden">
+              {exchangePagination.paginatedItems.map((ex) => (
               <div
                 key={ex.id}
                 className="p-4 flex items-center justify-between gap-3"
@@ -113,11 +117,11 @@ export default function AdminBottlesPage() {
                       <Droplets className="w-5 h-5" />
                     )}
                   </div>
-                  <div className="min-w-0">
-                    <p className="text-[15px] font-semibold text-[#1C1C1E] dark:text-white truncate">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[15px] font-semibold text-[#1C1C1E] dark:text-white break-words">
                       {ex.customerName || `Order #${ex.orderId?.slice(-6) || ex.id.slice(-6)}`}
                     </p>
-                    <p className="text-[12.5px] text-[#8E8E93] truncate">
+                    <p className="text-[12.5px] text-[#8E8E93] break-words mt-0.5">
                       {ex.driverName ? `Driver: ${ex.driverName} · ` : ""}
                       +{ex.filledDelivered} filled / -{ex.emptyCollected} empty
                     </p>
@@ -128,6 +132,18 @@ export default function AdminBottlesPage() {
                 </span>
               </div>
             ))}
+            </div>
+            <DataPagination
+              page={exchangePagination.page}
+              totalPages={exchangePagination.totalPages}
+              totalItems={exchangePagination.totalItems}
+              startItem={exchangePagination.startItem}
+              endItem={exchangePagination.endItem}
+              pageSize={exchangePagination.pageSize}
+              onPageChange={exchangePagination.setPage}
+              onPageSizeChange={exchangePagination.setPageSize}
+              itemLabel="exchanges"
+            />
           </div>
         )}
       </div>

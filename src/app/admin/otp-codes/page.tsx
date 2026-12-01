@@ -14,6 +14,7 @@ import {
 import AppLayout from "@/components/layout/AppLayout";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import CompactRingStrip from "@/components/ui/CompactRingStrip";
+import DataPagination, { usePagination } from "@/components/ui/DataPagination";
 import type { AdminOtpItem } from "@/lib/auth-store";
 
 type OtpFilter = "ALL" | "PENDING" | "VERIFIED" | "EXPIRED";
@@ -79,6 +80,7 @@ export default function AdminOtpCodesPage() {
     counts.total > 0
       ? Math.round(((counts.verified + counts.pending) / counts.total) * 100)
       : 100;
+  const otpPagination = usePagination(filtered, 20);
 
   return (
     <AppLayout role="ADMIN">
@@ -173,15 +175,16 @@ export default function AdminOtpCodesPage() {
             </p>
           </div>
         ) : (
-          <div className="space-y-2.5">
-            {filtered.map((item) => {
+          <div className="space-y-3">
+            <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] divide-y divide-[#F2F2F7] dark:divide-[#2C2C2E] overflow-hidden">
+              {otpPagination.paginatedItems.map((item) => {
               const isCopied = copiedId === item.id;
               return (
                 <div
                   key={item.id}
-                  className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="p-4 flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
                     <div
                       className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
                         item.status === "VERIFIED"
@@ -231,14 +234,14 @@ export default function AdminOtpCodesPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                    <span className="px-4 py-2 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[16px] font-extrabold tracking-[0.2em] text-[#1C1C1E] dark:text-white tabular-nums">
+                  <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <span className="px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[13px] sm:text-[16px] font-extrabold tracking-[0.15em] sm:tracking-[0.2em] text-[#1C1C1E] dark:text-white tabular-nums">
                       {item.otpCode}
                     </span>
                     <button
                       type="button"
                       onClick={() => handleCopy(item)}
-                      className="inline-flex items-center gap-1.5 px-3.5 h-10 rounded-full bg-[#0A84FF]/12 text-[#0A84FF] text-[12.5px] font-bold hover:bg-[#0A84FF]/20 transition cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 sm:px-3.5 h-8 sm:h-10 rounded-full bg-[#0A84FF]/12 text-[#0A84FF] text-[11.5px] sm:text-[12.5px] font-bold hover:bg-[#0A84FF]/20 transition cursor-pointer"
                     >
                       {isCopied ? (
                         <>
@@ -256,6 +259,18 @@ export default function AdminOtpCodesPage() {
                 </div>
               );
             })}
+            </div>
+            <DataPagination
+              page={otpPagination.page}
+              totalPages={otpPagination.totalPages}
+              totalItems={otpPagination.totalItems}
+              startItem={otpPagination.startItem}
+              endItem={otpPagination.endItem}
+              pageSize={otpPagination.pageSize}
+              onPageChange={otpPagination.setPage}
+              onPageSizeChange={otpPagination.setPageSize}
+              itemLabel="OTP codes"
+            />
           </div>
         )}
       </div>

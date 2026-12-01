@@ -114,7 +114,9 @@ export async function GET(request: Request) {
           qualifiedCount: referralStats.qualifiedCount,
           freeBottleBalance: referralStats.freeBottleBalance,
           progressTowardsNext: referralStats.progressTowardsNext,
-          targetReferrals: 5,
+          targetReferrals: referralStats.referralsPerReward,
+          freeBottlesPerReward: referralStats.freeBottlesPerReward,
+          rewardProductLabel: referralStats.rewardProductLabel,
         },
         consumptionHistory: {
           months: months.map(({ label, bottles }) => ({ label, bottles })),

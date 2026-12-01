@@ -11,6 +11,7 @@ import {
   Share2,
 } from "lucide-react";
 import Modal from "@/components/ui/Modal";
+import ImageUpload from "@/components/ui/ImageUpload";
 
 export interface AgentCustomerItem {
   id: string;
@@ -45,6 +46,8 @@ export function AddCustomerModal({
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [deliveryArea, setDeliveryArea] = useState("");
+  const [ghanaCardNumber, setGhanaCardNumber] = useState("");
+  const [ghanaCardImageUrl, setGhanaCardImageUrl] = useState("");
   const [dispenserStatus, setDispenserStatus] = useState("None (Refill Only)");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -55,6 +58,8 @@ export function AddCustomerModal({
       setPhone("");
       setEmail("");
       setDeliveryArea("");
+      setGhanaCardNumber("");
+      setGhanaCardImageUrl("");
       setDispenserStatus("None (Refill Only)");
       setError(null);
     }
@@ -84,6 +89,8 @@ export function AddCustomerModal({
             `${phone.replace(/\D/g, "")}@customer.fnetwater.com`,
           phone: phone.trim(),
           deliveryArea: deliveryArea.trim() || "Customer Address",
+          ghanaCardNumber: ghanaCardNumber.trim() || undefined,
+          ghanaCardImageUrl: ghanaCardImageUrl.trim() || undefined,
         }),
       });
       const data = await res.json();
@@ -177,6 +184,26 @@ export function AddCustomerModal({
             className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] text-[#1C1C1E] dark:text-white focus:outline-none"
           />
         </div>
+
+        <div>
+          <label className="block text-[12px] font-bold text-[#8E8E93] uppercase mb-1">
+            Ghana Card Number (Optional)
+          </label>
+          <input
+            type="text"
+            value={ghanaCardNumber}
+            onChange={(e) => setGhanaCardNumber(e.target.value.toUpperCase())}
+            placeholder="GHA-000000000-0"
+            className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[14px] text-[#1C1C1E] dark:text-white focus:outline-none"
+          />
+        </div>
+
+        <ImageUpload
+          value={ghanaCardImageUrl}
+          onChange={setGhanaCardImageUrl}
+          folder="ghana-cards"
+          label="Ghana Card Photo (MinIO)"
+        />
 
         <div>
           <label className="block text-[12px] font-bold text-[#8E8E93] uppercase mb-1.5">

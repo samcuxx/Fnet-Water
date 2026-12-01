@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Bell, ShieldAlert } from "lucide-react";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import DataPagination, { usePagination } from "@/components/ui/DataPagination";
 import type { NotificationItem } from "@/components/header/NotificationDropdown";
 
 export default function AdminNotificationsView({
@@ -15,6 +16,7 @@ export default function AdminNotificationsView({
 }) {
   const [notifications, setNotifications] =
     useState<NotificationItem[]>(initialNotifications);
+  const pagination = usePagination(notifications, 20);
 
   useEffect(() => {
     setNotifications(initialNotifications);
@@ -75,8 +77,9 @@ export default function AdminNotificationsView({
           </p>
         </div>
       ) : (
-        <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] divide-y divide-[#F2F2F7] dark:divide-[#2C2C2E] overflow-hidden">
-          {notifications.map((item) => (
+        <div className="space-y-3">
+          <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] divide-y divide-[#F2F2F7] dark:divide-[#2C2C2E] overflow-hidden">
+            {pagination.paginatedItems.map((item) => (
             <div key={item.id} className="p-4 flex items-start gap-3.5">
               <div className="w-10 h-10 rounded-2xl bg-[#0A84FF]/12 text-[#0A84FF] flex items-center justify-center shrink-0">
                 <ShieldAlert className="w-5 h-5" />
@@ -101,6 +104,18 @@ export default function AdminNotificationsView({
               </div>
             </div>
           ))}
+          </div>
+          <DataPagination
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            totalItems={pagination.totalItems}
+            startItem={pagination.startItem}
+            endItem={pagination.endItem}
+            pageSize={pagination.pageSize}
+            onPageChange={pagination.setPage}
+            onPageSizeChange={pagination.setPageSize}
+            itemLabel="notifications"
+          />
         </div>
       )}
     </motion.div>

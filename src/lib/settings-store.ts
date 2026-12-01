@@ -1,3 +1,6 @@
+import fs from "fs";
+import path from "path";
+
 export interface SystemSettings {
   referralsPerReward: number;
   freeBottlesPerReward: number;
@@ -20,13 +23,42 @@ const DEFAULT_SETTINGS: SystemSettings = {
   updatedAt: new Date().toISOString(),
 };
 
+const DATA_DIR = path.join(process.cwd(), ".fnet-data");
+const SETTINGS_FILE = path.join(DATA_DIR, "system-settings.json");
+
+function loadPersistedSettings(): SystemSettings {
+  try {
+    if (fs.existsSync(SETTINGS_FILE)) {
+      const raw = fs.readFileSync(SETTINGS_FILE, "utf-8");
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        return { ...DEFAULT_SETTINGS, ...parsed };
+      }
+    }
+  } catch {
+    // fallback to defaults
+  }
+  return { ...DEFAULT_SETTINGS };
+}
+
+function savePersistedSettings(settings: SystemSettings): void {
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    fs.writeFileSync(SETTINGS_FILE, JSON.stringify(settings, null, 2), "utf-8");
+  } catch {
+    // non-fatal
+  }
+}
+
 const globalForSettings = globalThis as unknown as {
   systemSettings?: SystemSettings;
 };
 
 export function getSystemSettings(): SystemSettings {
   if (!globalForSettings.systemSettings) {
-    globalForSettings.systemSettings = { ...DEFAULT_SETTINGS };
+    globalForSettings.systemSettings = loadPersistedSettings();
   }
   return globalForSettings.systemSettings;
 }
@@ -65,5 +97,6 @@ export function updateSystemSettings(
     updatedAt: new Date().toISOString(),
   };
   globalForSettings.systemSettings = next;
+  savePersistedSettings(next);
   return next;
 }

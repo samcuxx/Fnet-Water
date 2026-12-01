@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Search, Users, Plus, X, ShieldCheck, Pencil, Trash2 } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import DataPagination, { usePagination } from "@/components/ui/DataPagination";
 import type { RoleType, StatusType } from "@/types/next-auth";
 
 interface StaffMember {
@@ -186,6 +187,8 @@ export default function AdminUsersPage() {
     }
   };
 
+  const staffPagination = usePagination(filtered, 20);
+
   return (
     <AppLayout role="ADMIN">
       <div className="space-y-5 pb-8">
@@ -271,28 +274,29 @@ export default function AdminUsersPage() {
             </p>
           </div>
         ) : (
-          <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] divide-y divide-[#F2F2F7] dark:divide-[#2C2C2E] overflow-hidden">
-            {filtered.map((user) => {
+          <div className="space-y-3">
+            <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] divide-y divide-[#F2F2F7] dark:divide-[#2C2C2E] overflow-hidden">
+              {staffPagination.paginatedItems.map((user) => {
               const active = user.status === "ACTIVE";
               return (
                 <div
                   key={user.id}
                   className="p-4 flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
                     <div className="w-10 h-10 rounded-full bg-[#0A84FF]/12 text-[#0A84FF] font-bold text-[15px] flex items-center justify-center shrink-0">
                       {user.name.charAt(0).toUpperCase()}
                     </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <p className="text-[15px] font-semibold text-[#1C1C1E] dark:text-white truncate">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <p className="text-[15px] font-semibold text-[#1C1C1E] dark:text-white break-words">
                           {user.name}
                         </p>
                         <span className="px-2 py-0.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[11px] font-semibold text-[#8E8E93]">
                           {user.role}
                         </span>
                       </div>
-                      <p className="text-[12.5px] text-[#8E8E93] truncate">
+                      <p className="text-[12.5px] text-[#8E8E93] break-all mt-0.5">
                         {user.phone} · {user.email}
                       </p>
                     </div>
@@ -332,11 +336,23 @@ export default function AdminUsersPage() {
                 </div>
               );
             })}
+            </div>
+            <DataPagination
+              page={staffPagination.page}
+              totalPages={staffPagination.totalPages}
+              totalItems={staffPagination.totalItems}
+              startItem={staffPagination.startItem}
+              endItem={staffPagination.endItem}
+              pageSize={staffPagination.pageSize}
+              onPageChange={staffPagination.setPage}
+              onPageSizeChange={staffPagination.setPageSize}
+              itemLabel="staff"
+            />
           </div>
         )}
 
         {modalOpen && (
-          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
             <form
               onSubmit={handleSubmit}
               className="w-full max-w-md rounded-3xl bg-white dark:bg-[#1C1C1E] p-6 space-y-4"

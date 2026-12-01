@@ -5,6 +5,7 @@ import { Search, Wallet, Droplets, Cpu } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import CompactRingStrip from "@/components/ui/CompactRingStrip";
+import DataPagination, { usePagination } from "@/components/ui/DataPagination";
 
 interface TransactionRecord {
   id: string;
@@ -102,6 +103,8 @@ export default function AdminTransactionsPage() {
       return true;
     });
   }, [transactions, source, channel, search]);
+
+  const txPagination = usePagination(filtered, 20);
 
   return (
     <AppLayout role="ADMIN">
@@ -203,8 +206,9 @@ export default function AdminTransactionsPage() {
             </p>
           </div>
         ) : (
-          <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] divide-y divide-[#F2F2F7] dark:divide-[#2C2C2E] overflow-hidden">
-            {filtered.map((tx) => {
+          <div className="space-y-3">
+            <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] divide-y divide-[#F2F2F7] dark:divide-[#2C2C2E] overflow-hidden">
+              {txPagination.paginatedItems.map((tx) => {
               const dispenser = isDispenserTx(tx.type);
               const amt = Number(tx.amount ?? tx.amountGHS ?? 0);
               const paid =
@@ -231,9 +235,9 @@ export default function AdminTransactionsPage() {
                         <Droplets className="w-5 h-5" />
                       )}
                     </div>
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <p className="text-[15px] font-semibold text-[#1C1C1E] dark:text-white truncate">
+                        <p className="text-[15px] font-semibold text-[#1C1C1E] dark:text-white break-words">
                           {tx.customerName || tx.reference || tx.id}
                         </p>
                         <span
@@ -246,7 +250,7 @@ export default function AdminTransactionsPage() {
                           {dispenser ? "Dispenser Plan" : "Water Product"}
                         </span>
                       </div>
-                      <p className="text-[12.5px] text-[#8E8E93] truncate">
+                      <p className="text-[12.5px] text-[#8E8E93] break-all mt-0.5">
                         {tx.channel.replaceAll("_", " ")} ·{" "}
                         {tx.orderNumber || tx.reference || tx.id}
                       </p>
@@ -267,6 +271,18 @@ export default function AdminTransactionsPage() {
                 </div>
               );
             })}
+            </div>
+            <DataPagination
+              page={txPagination.page}
+              totalPages={txPagination.totalPages}
+              totalItems={txPagination.totalItems}
+              startItem={txPagination.startItem}
+              endItem={txPagination.endItem}
+              pageSize={txPagination.pageSize}
+              onPageChange={txPagination.setPage}
+              onPageSizeChange={txPagination.setPageSize}
+              itemLabel="transactions"
+            />
           </div>
         )}
       </div>

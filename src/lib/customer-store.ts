@@ -23,6 +23,8 @@ export interface StoredCustomerProfile {
   userId: string;
   customerCode: string;
   ghanaCardNumber?: string;
+  ghanaCardImageUrl?: string;
+  ghanaCardVerified?: boolean;
   bottlesHeld: number;
   freeBottleBalance: number;
   referralCode: string;
@@ -196,6 +198,8 @@ export async function getCustomerProfile(userId: string): Promise<StoredCustomer
           userId: dbProfile.userId,
           customerCode: dbProfile.customerCode,
           ghanaCardNumber: dbProfile.ghanaCardNumber || undefined,
+          ghanaCardImageUrl: dbProfile.ghanaCardImageUrl || undefined,
+          ghanaCardVerified: dbProfile.ghanaCardVerified,
           bottlesHeld: dbProfile.bottlesHeld,
           freeBottleBalance: dbProfile.freeBottleBalance,
           referralCode: dbProfile.referralCode,
@@ -238,6 +242,8 @@ export async function updateCustomerProfileData(
   userId: string,
   data: {
     ghanaCardNumber?: string;
+    ghanaCardImageUrl?: string;
+    ghanaCardVerified?: boolean;
     bottlesHeld?: number;
     freeBottleBalance?: number;
   }
@@ -249,6 +255,8 @@ export async function updateCustomerProfileData(
         where: { userId },
         data: {
           ghanaCardNumber: data.ghanaCardNumber,
+          ghanaCardImageUrl: data.ghanaCardImageUrl,
+          ghanaCardVerified: data.ghanaCardVerified,
           bottlesHeld: data.bottlesHeld,
           freeBottleBalance: data.freeBottleBalance,
         },
@@ -260,6 +268,8 @@ export async function updateCustomerProfileData(
 
   const profile = await getCustomerProfile(userId);
   if (data.ghanaCardNumber !== undefined) profile.ghanaCardNumber = data.ghanaCardNumber;
+  if (data.ghanaCardImageUrl !== undefined) profile.ghanaCardImageUrl = data.ghanaCardImageUrl;
+  if (data.ghanaCardVerified !== undefined) profile.ghanaCardVerified = data.ghanaCardVerified;
   if (data.bottlesHeld !== undefined) profile.bottlesHeld = data.bottlesHeld;
   if (data.freeBottleBalance !== undefined) profile.freeBottleBalance = data.freeBottleBalance;
   memoryCustomerProfiles.set(userId, profile);

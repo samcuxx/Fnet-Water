@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import AppLayout from "@/components/layout/AppLayout";
+import DataPagination, { usePagination } from "@/components/ui/DataPagination";
 import CustomerNotificationsView from "@/components/customer/CustomerNotificationsView";
 import DriverNotificationsView from "@/components/driver/DriverNotificationsView";
 import AgentNotificationsView from "@/components/agent/AgentNotificationsView";
@@ -68,6 +69,23 @@ export default function NotificationsPage() {
   useEffect(() => {
     fetchData();
   }, [session?.user]);
+
+  const filteredNotifications = notifications.filter((n) => {
+    if (searchQuery.trim() !== "") {
+      const q = searchQuery.toLowerCase();
+      const matchTitle = n.title.toLowerCase().includes(q);
+      const matchMsg = n.message.toLowerCase().includes(q);
+      if (!matchTitle && !matchMsg) return false;
+    }
+    if (activeTab === "UNREAD") return !n.isRead;
+    if (activeTab === "ORDERS") return n.type === "ORDER" || n.type === "DELIVERY";
+    if (activeTab === "DISPENSERS") return n.type === "DISPENSER" || n.type === "INVENTORY";
+    if (activeTab === "REWARDS") return n.type === "REWARD";
+    return true;
+  });
+
+  const smsPagination = usePagination(smsLogs, 20);
+  const notifPagination = usePagination(filteredNotifications, 20);
 
   if (role === "CUSTOMER") {
     return (
@@ -171,24 +189,6 @@ export default function NotificationsPage() {
     (n) => n.type === "ORDER" || n.type === "DELIVERY"
   ).length;
   const totalSmsCount = smsLogs.length;
-
-  // Filtered list
-  const filteredNotifications = notifications.filter((n) => {
-    // 1. Search Query
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      const matchTitle = n.title.toLowerCase().includes(q);
-      const matchMsg = n.message.toLowerCase().includes(q);
-      if (!matchTitle && !matchMsg) return false;
-    }
-
-    // 2. Tab Filter
-    if (activeTab === "UNREAD") return !n.isRead;
-    if (activeTab === "ORDERS") return n.type === "ORDER" || n.type === "DELIVERY";
-    if (activeTab === "DISPENSERS") return n.type === "DISPENSER" || n.type === "INVENTORY";
-    if (activeTab === "REWARDS") return n.type === "REWARD";
-    return true;
-  });
 
   return (
     <AppLayout role={role}>
@@ -417,9 +417,9 @@ export default function NotificationsPage() {
               </div>
             ) : (
               <div className="divide-y divide-gray-100 dark:divide-gray-800">
-                {smsLogs.map((log) => (
-                  <div key={log.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-gray-50/50 dark:hover:bg-gray-800/30 transition">
-                    <div className="space-y-1">
+                {smsPagination.paginatedItems.map((log) => (
+                  <div key={log.id} className="p-4 flex items-center justify-between gap-3 hover:bg-gray-50/50 dark:hover:bg-gray-800/30 transition">
+                    <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-bold text-gray-900 dark:text-white font-mono">
                           {log.recipientPhone}
@@ -477,7 +477,7 @@ export default function NotificationsPage() {
               </div>
             ) : (
               <div className="divide-y divide-gray-100 dark:divide-gray-800">
-                {filteredNotifications.map((notif) => (
+                {notifPagination.paginatedItems.map((notif) => (
                   <div
                     key={notif.id}
                     className={`p-4 sm:p-5 flex items-start gap-4 hover:bg-gray-50/70 dark:hover:bg-gray-800/40 transition group ${
@@ -612,6 +612,32 @@ export default function NotificationsPage() {
               </div>
             )}
           </div>
+        )}
+        {!isLoading && activeTab === "SMS_LOGS" && smsLogs.length > 0 && (
+          <DataPagination
+            page={smsPagination.page}
+            totalPages={smsPagination.totalPages}
+            totalItems={smsPagination.totalItems}
+            startItem={smsPagination.startItem}
+            endItem={smsPagination.endItem}
+            pageSize={smsPagination.pageSize}
+            onPageChange={smsPagination.setPage}
+            onPageSizeChange={smsPagination.setPageSize}
+            itemLabel="SMS logs"
+          />
+        )}
+        {!isLoading && activeTab !== "SMS_LOGS" && filteredNotifications.length > 0 && (
+          <DataPagination
+            page={notifPagination.page}
+            totalPages={notifPagination.totalPages}
+            totalItems={notifPagination.totalItems}
+            startItem={notifPagination.startItem}
+            endItem={notifPagination.endItem}
+            pageSize={notifPagination.pageSize}
+            onPageChange={notifPagination.setPage}
+            onPageSizeChange={notifPagination.setPageSize}
+            itemLabel="notifications"
+          />
         )}
       </div>
     </AppLayout>

@@ -21,6 +21,9 @@ export interface StoredUser {
   bottlesHeld?: number;
   dispenserPlan?: string;
   deliveryArea?: string;
+  ghanaCardNumber?: string;
+  ghanaCardImageUrl?: string;
+  ghanaCardVerified?: boolean;
 }
 
 // Database reachability cache to prevent socket timeout lag
@@ -454,6 +457,9 @@ export async function registerNewUser(data: {
   bottlesHeld?: number;
   dispenserPlan?: string;
   deliveryArea?: string;
+  ghanaCardNumber?: string;
+  ghanaCardImageUrl?: string;
+  ghanaCardVerified?: boolean;
 }): Promise<StoredUser> {
   const normalizedPhone = normalizeGhanaPhone(data.phone);
   const passwordHash = await bcrypt.hash(data.password, 10);
@@ -476,6 +482,9 @@ export async function registerNewUser(data: {
     bottlesHeld: data.bottlesHeld ?? (isCustomer ? 0 : undefined),
     dispenserPlan: data.dispenserPlan ?? (isCustomer ? "None" : undefined),
     deliveryArea: data.deliveryArea,
+    ghanaCardNumber: isCustomer ? data.ghanaCardNumber : undefined,
+    ghanaCardImageUrl: isCustomer ? data.ghanaCardImageUrl : undefined,
+    ghanaCardVerified: isCustomer ? (data.ghanaCardVerified ?? false) : undefined,
   };
 
   const dbOnline = await isDatabaseConnected();
@@ -496,6 +505,9 @@ export async function registerNewUser(data: {
                     customerCode: custCode!,
                     referralCode: `FNW-${Math.random().toString(36).substring(2, 7).toUpperCase()}`,
                     bottlesHeld: data.bottlesHeld ?? 0,
+                    ghanaCardNumber: data.ghanaCardNumber || null,
+                    ghanaCardImageUrl: data.ghanaCardImageUrl || null,
+                    ghanaCardVerified: data.ghanaCardVerified ?? false,
                   },
                 }
               : undefined,
@@ -576,6 +588,9 @@ export async function getCustomersList(): Promise<StoredUser[]> {
           customerCode: u.customerProfile?.customerCode || `CUST-${u.id.slice(-4)}`,
           bottlesHeld: u.customerProfile?.bottlesHeld ?? 0,
           dispenserPlan: "Refill Standard",
+          ghanaCardNumber: u.customerProfile?.ghanaCardNumber || undefined,
+          ghanaCardImageUrl: u.customerProfile?.ghanaCardImageUrl || undefined,
+          ghanaCardVerified: u.customerProfile?.ghanaCardVerified ?? false,
         }));
       }
     } catch {
@@ -674,6 +689,9 @@ export async function updateUserDetails(
     role?: RoleType;
     deliveryArea?: string;
     avatar?: string;
+    ghanaCardNumber?: string;
+    ghanaCardImageUrl?: string;
+    ghanaCardVerified?: boolean;
   }
 ): Promise<StoredUser | null> {
   const dbOnline = await isDatabaseConnected();
@@ -690,7 +708,24 @@ export async function updateUserDetails(
         },
       });
 
+      if (
+        data.ghanaCardNumber !== undefined ||
+        data.ghanaCardImageUrl !== undefined ||
+        data.ghanaCardVerified !== undefined
+      ) {
+        await prisma.customerProfile.updateMany({
+          where: { userId },
+          data: {
+            ghanaCardNumber: data.ghanaCardNumber,
+            ghanaCardImageUrl: data.ghanaCardImageUrl,
+            ghanaCardVerified: data.ghanaCardVerified,
+          },
+        });
+      }
+
+      const existingMem = memoryUsers.get(userId);
       const updatedUser: StoredUser = {
+        ...existingMem,
         id: updated.id,
         name: updated.name,
         email: updated.email,
@@ -699,8 +734,11 @@ export async function updateUserDetails(
         role: updated.role as RoleType,
         status: updated.status as StatusType,
         createdAt: updated.createdAt.toISOString(),
-        deliveryArea: data.deliveryArea,
+        deliveryArea: data.deliveryArea ?? existingMem?.deliveryArea,
         avatar: updated.avatar || undefined,
+        ghanaCardNumber: data.ghanaCardNumber !== undefined ? data.ghanaCardNumber : existingMem?.ghanaCardNumber,
+        ghanaCardImageUrl: data.ghanaCardImageUrl !== undefined ? data.ghanaCardImageUrl : existingMem?.ghanaCardImageUrl,
+        ghanaCardVerified: data.ghanaCardVerified !== undefined ? data.ghanaCardVerified : existingMem?.ghanaCardVerified,
       };
       memoryUsers.set(updated.id, updatedUser);
       saveUsersToDisk();
@@ -719,6 +757,9 @@ export async function updateUserDetails(
     if (data.role) user.role = data.role;
     if (data.deliveryArea !== undefined) user.deliveryArea = data.deliveryArea;
     if (data.avatar !== undefined) user.avatar = data.avatar;
+    if (data.ghanaCardNumber !== undefined) user.ghanaCardNumber = data.ghanaCardNumber;
+    if (data.ghanaCardImageUrl !== undefined) user.ghanaCardImageUrl = data.ghanaCardImageUrl;
+    if (data.ghanaCardVerified !== undefined) user.ghanaCardVerified = data.ghanaCardVerified;
     memoryUsers.set(userId, { ...user });
     saveUsersToDisk();
     return user;

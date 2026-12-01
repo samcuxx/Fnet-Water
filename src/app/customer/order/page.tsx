@@ -84,6 +84,10 @@ function OrderWaterInner() {
   const [products, setProducts] = useState<StoredProduct[]>([]);
   const [addresses, setAddresses] = useState<StoredAddress[]>([]);
   const [profile, setProfile] = useState<StoredCustomerProfile | null>(null);
+  const [deliveryRules, setDeliveryRules] = useState({
+    standardDeliveryFeeGHS: 10.0,
+    freeDeliveryMinBottles: 5,
+  });
   const [loading, setLoading] = useState(true);
   const [inspectProduct, setInspectProduct] = useState<StoredProduct | null>(null);
 
@@ -142,10 +146,11 @@ function OrderWaterInner() {
 
   const loadData = useCallback(async () => {
     try {
-      const [prodRes, addrRes, profRes] = await Promise.all([
+      const [prodRes, addrRes, profRes, settingsRes] = await Promise.all([
         fetch("/api/products"),
         fetch("/api/customer/addresses"),
         fetch("/api/customer/profile"),
+        fetch("/api/admin/settings", { cache: "no-store" }),
       ]);
 
       const prodData = await prodRes.json().catch(() => null);
@@ -165,6 +170,14 @@ function OrderWaterInner() {
       const profData = await profRes.json().catch(() => null);
       if (profData?.success && profData.customer) {
         setProfile(profData.customer);
+      }
+
+      const settingsData = await settingsRes.json().catch(() => null);
+      if (settingsData?.success && settingsData.settings) {
+        setDeliveryRules({
+          standardDeliveryFeeGHS: Number(settingsData.settings.standardDeliveryFeeGHS ?? 10),
+          freeDeliveryMinBottles: Number(settingsData.settings.freeDeliveryMinBottles ?? 5),
+        });
       }
     } catch (err) {
       console.error("Failed to load ordering data:", err);
@@ -233,10 +246,10 @@ function OrderWaterInner() {
 
   const deliveryFee =
     subtotal >= 100 ||
-    refillBottlesCount + nonRefillBottlesCount >= 3 ||
+    refillBottlesCount + nonRefillBottlesCount >= deliveryRules.freeDeliveryMinBottles ||
     totalItemsCount === 0
       ? 0.0
-      : 10.0;
+      : deliveryRules.standardDeliveryFeeGHS;
 
   const canRedeemFree =
     (profile?.freeBottleBalance ?? 0) > 0 && refillBottlesCount > 0;

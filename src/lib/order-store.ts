@@ -3,6 +3,7 @@ import { isDatabaseConnected } from "@/lib/auth-store";
 import { getProductById } from "@/lib/product-store";
 import { getCustomerProfile, updateCustomerProfileData } from "@/lib/customer-store";
 import { createNotification } from "@/lib/notification-store";
+import { getSystemSettings } from "@/lib/settings-store";
 import {
   sendOrderConfirmationSms,
   sendOrderConfirmedByStaffSms,
@@ -292,8 +293,13 @@ export async function calculateOrderPricing(
     });
   }
 
-  // Free delivery if subtotal >= GH₵ 100 or >= 3 refill bottles, else GH₵ 10.00 (0 for empty cart)
-  const deliveryFee = subtotal === 0 || subtotal >= 100 || totalRefillBottles >= 3 ? 0.0 : 10.0;
+  const { standardDeliveryFeeGHS, freeDeliveryMinBottles } = getSystemSettings();
+  const deliveryFee =
+    subtotal === 0 ||
+    subtotal >= 100 ||
+    totalRefillBottles >= freeDeliveryMinBottles
+      ? 0.0
+      : standardDeliveryFeeGHS;
 
   // Free refill discount
   let discountAmount = 0;

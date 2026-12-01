@@ -15,6 +15,7 @@ import {
   Plus,
 } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
+import DataPagination, { usePagination } from "@/components/ui/DataPagination";
 import CustomerPageHeader from "@/components/customer/CustomerPageHeader";
 import Modal from "@/components/ui/Modal";
 import OrderReceipt from "@/components/invoice/OrderReceipt";
@@ -109,6 +110,8 @@ export default function CustomerOrdersPage() {
     }
   };
 
+  const orderPagination = usePagination(filteredOrders, 20);
+
   return (
     <AppLayout role="CUSTOMER">
       <motion.div
@@ -201,7 +204,8 @@ export default function CustomerOrdersPage() {
           </div>
         ) : (
           <div className="space-y-3">
-            {filteredOrders.map((order) => {
+            <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] divide-y divide-[#F2F2F7] dark:divide-[#2C2C2E] overflow-hidden">
+              {orderPagination.paginatedItems.map((order) => {
               const meta = getStatusMeta(order.status);
               const StatusIcon = meta.icon;
               const itemSummary = order.items
@@ -211,7 +215,7 @@ export default function CustomerOrdersPage() {
               return (
                 <div
                   key={order.id}
-                  className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none space-y-4"
+                  className="p-4 sm:p-5 space-y-4"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3.5 min-w-0">
@@ -279,6 +283,18 @@ export default function CustomerOrdersPage() {
                 </div>
               );
             })}
+            </div>
+            <DataPagination
+              page={orderPagination.page}
+              totalPages={orderPagination.totalPages}
+              totalItems={orderPagination.totalItems}
+              startItem={orderPagination.startItem}
+              endItem={orderPagination.endItem}
+              pageSize={orderPagination.pageSize}
+              onPageChange={orderPagination.setPage}
+              onPageSizeChange={orderPagination.setPageSize}
+              itemLabel="orders"
+            />
           </div>
         )}
 

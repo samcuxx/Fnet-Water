@@ -1,5 +1,6 @@
 import { getAgentZoneCustomers, OPERATIONAL_ZONES } from "@/lib/agent-store";
 import { mobileError, mobileSuccess, verifyMobileAuth } from "@/lib/mobile-auth";
+export { POST } from "../onboard/route";
 
 export async function GET(request: Request) {
   try {

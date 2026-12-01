@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Bell, Truck } from "lucide-react";
 import DriverPageHeader from "@/components/driver/DriverPageHeader";
+import DataPagination, { usePagination } from "@/components/ui/DataPagination";
 import type { NotificationItem } from "@/components/header/NotificationDropdown";
 
 export default function DriverNotificationsView({
@@ -15,6 +16,7 @@ export default function DriverNotificationsView({
 }) {
   const [notifications, setNotifications] =
     useState<NotificationItem[]>(initialNotifications);
+  const pagination = usePagination(notifications, 20);
 
   useEffect(() => {
     setNotifications(initialNotifications);
@@ -75,7 +77,8 @@ export default function DriverNotificationsView({
         </div>
       ) : (
         <div className="space-y-3">
-          {notifications.map((n) => (
+          <div className="space-y-3">
+            {pagination.paginatedItems.map((n) => (
             <div
               key={n.id}
               className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-4 sm:p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none flex items-start gap-3.5"
@@ -98,6 +101,18 @@ export default function DriverNotificationsView({
               </div>
             </div>
           ))}
+          </div>
+          <DataPagination
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            totalItems={pagination.totalItems}
+            startItem={pagination.startItem}
+            endItem={pagination.endItem}
+            pageSize={pagination.pageSize}
+            onPageChange={pagination.setPage}
+            onPageSizeChange={pagination.setPageSize}
+            itemLabel="notifications"
+          />
         </div>
       )}
     </motion.div>

@@ -102,6 +102,8 @@ model CustomerProfile {
   userId             String            @unique
   user               User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   ghanaCardNumber    String?
+  ghanaCardImageUrl  String?
+  ghanaCardVerified  Boolean           @default(false)
   customerCode       String            @unique
   bottlesHeld        Int               @default(0)
   freeBottleBalance  Int               @default(0)

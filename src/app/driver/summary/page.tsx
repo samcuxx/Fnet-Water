@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import { Banknote, CheckCircle2, Droplets } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
+import DataPagination, { usePagination } from "@/components/ui/DataPagination";
 import DriverPageHeader from "@/components/driver/DriverPageHeader";
 import DriverVisualHub from "@/components/driver/DriverVisualHub";
 import type { DeliveryStop } from "@/lib/dispatch-store";
@@ -42,6 +43,8 @@ export default function DriverSummaryPage() {
   const cashCollected = completedStops
     .filter((s) => s.paymentMethod === "CASH_ON_DELIVERY")
     .reduce((acc, s) => acc + s.amount, 0);
+
+  const deliveryPagination = usePagination(completedStops, 20);
 
   return (
     <AppLayout role="DRIVER">
@@ -153,7 +156,7 @@ export default function DriverSummaryPage() {
             </p>
           ) : (
             <div className="divide-y divide-black/[0.05] dark:divide-white/[0.06]">
-              {completedStops.map((s) => (
+              {deliveryPagination.paginatedItems.map((s) => (
                 <div
                   key={s.orderId}
                   className="py-3.5 flex items-center justify-between gap-3 first:pt-0 last:pb-0"
@@ -181,6 +184,19 @@ export default function DriverSummaryPage() {
             </div>
           )}
         </div>
+        {completedStops.length > 0 && (
+          <DataPagination
+            page={deliveryPagination.page}
+            totalPages={deliveryPagination.totalPages}
+            totalItems={deliveryPagination.totalItems}
+            startItem={deliveryPagination.startItem}
+            endItem={deliveryPagination.endItem}
+            pageSize={deliveryPagination.pageSize}
+            onPageChange={deliveryPagination.setPage}
+            onPageSizeChange={deliveryPagination.setPageSize}
+            itemLabel="deliveries"
+          />
+        )}
       </motion.div>
     </AppLayout>
   );

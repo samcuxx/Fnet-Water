@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { Gift, Copy, Check, Share2, Users, Droplets } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
+import DataPagination, { usePagination } from "@/components/ui/DataPagination";
 import CustomerPageHeader from "@/components/customer/CustomerPageHeader";
 import type { CustomerReferralStats } from "@/lib/referral-store";
 
@@ -43,8 +44,12 @@ export default function CustomerReferralsPage() {
     freeBottleBalance: 0,
     progressTowardsNext: 0,
     progressPercent: 0,
+    referralsPerReward: 5,
+    freeBottlesPerReward: 1,
+    rewardProductLabel: "18.9L Refill Bottle",
     referees: [],
   };
+  const targetReferrals = s.referralsPerReward || 5;
 
   const handleCopy = () => {
     navigator.clipboard.writeText(s.referralLink || s.referralCode);
@@ -79,6 +84,8 @@ export default function CustomerReferralsPage() {
       setIsRedeeming(false);
     }
   };
+
+  const refereePagination = usePagination(stats?.referees ?? [], 20);
 
   return (
     <AppLayout role="CUSTOMER">
@@ -189,7 +196,7 @@ export default function CustomerReferralsPage() {
                       Next Free Refill
                     </span>
                     <span className="text-[13px] font-bold text-[#AF52DE] dark:text-[#BF5AF2]">
-                      {s.progressTowardsNext} / 5
+                      {s.progressTowardsNext} / {targetReferrals}
                     </span>
                   </div>
                   <div className="h-2.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] overflow-hidden">
@@ -202,7 +209,7 @@ export default function CustomerReferralsPage() {
                   </div>
                 </div>
 
-                {s.progressTowardsNext >= 5 && (
+                {s.progressTowardsNext >= targetReferrals && (
                   <button
                     type="button"
                     disabled={isRedeeming}
@@ -232,7 +239,7 @@ export default function CustomerReferralsPage() {
                 </div>
               ) : (
                 <div className="divide-y divide-black/[0.05] dark:divide-white/[0.06]">
-                  {s.referees.map((r, idx) => (
+                  {refereePagination.paginatedItems.map((r, idx) => (
                     <div
                       key={idx}
                       className="py-3 flex items-center justify-between first:pt-0 last:pb-0"
@@ -259,6 +266,19 @@ export default function CustomerReferralsPage() {
                 </div>
               )}
             </div>
+            {s.referees.length > 0 && (
+              <DataPagination
+                page={refereePagination.page}
+                totalPages={refereePagination.totalPages}
+                totalItems={refereePagination.totalItems}
+                startItem={refereePagination.startItem}
+                endItem={refereePagination.endItem}
+                pageSize={refereePagination.pageSize}
+                onPageChange={refereePagination.setPage}
+                onPageSizeChange={refereePagination.setPageSize}
+                itemLabel="referrals"
+              />
+            )}
           </>
         )}
       </motion.div>

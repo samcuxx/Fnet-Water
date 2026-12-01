@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { isDatabaseConnected } from "@/lib/auth-store";
 import { createNotification } from "@/lib/notification-store";
 import { sendLowInventoryAlertSms } from "@/lib/mnotify";
+import { getSystemSettings } from "@/lib/settings-store";
 
 export type BottleItemType =
   | "FILLED_BOTTLES"
@@ -353,15 +354,16 @@ export async function getDispenserById(id: string): Promise<DispenserItem | null
 export async function getLowStockAlerts(): Promise<LowStockAlert[]> {
   const alerts: LowStockAlert[] = [];
   const bottles = await getBottleInventory();
+  const { lowStockAlertThreshold } = getSystemSettings();
 
-  if (bottles.filledWarehouse < LOW_STOCK_THRESHOLD_FILLED) {
+  if (bottles.filledWarehouse < lowStockAlertThreshold) {
     alerts.push({
       id: "alert_low_filled_bottles",
       item: "Filled Bottles (Warehouse)",
       currentStock: bottles.filledWarehouse,
-      threshold: LOW_STOCK_THRESHOLD_FILLED,
-      severity: bottles.filledWarehouse < 75 ? "CRITICAL" : "WARNING",
-      message: `Low filled bottle stock: Only ${bottles.filledWarehouse} bottles ready in warehouse (Threshold: ${LOW_STOCK_THRESHOLD_FILLED}). Initiate bottling cycle.`,
+      threshold: lowStockAlertThreshold,
+      severity: bottles.filledWarehouse < Math.max(10, Math.floor(lowStockAlertThreshold * 0.5)) ? "CRITICAL" : "WARNING",
+      message: `Low filled bottle stock: Only ${bottles.filledWarehouse} bottles ready in warehouse (Threshold: ${lowStockAlertThreshold}). Initiate bottling cycle.`,
     });
   }
 

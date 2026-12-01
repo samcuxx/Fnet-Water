@@ -12,6 +12,7 @@ import {
   Users,
 } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
+import DataPagination, { usePagination } from "@/components/ui/DataPagination";
 import AgentPageHeader from "@/components/agent/AgentPageHeader";
 import {
   AddCustomerModal,
@@ -74,6 +75,8 @@ export default function AgentCustomersPage() {
         c.deliveryArea.toLowerCase().includes(q)
     );
   }, [customers, search]);
+
+  const customerPagination = usePagination(filtered, 20);
 
   return (
     <AppLayout role="AGENT">
@@ -161,8 +164,9 @@ export default function AgentCustomersPage() {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {filtered.map((c) => (
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {customerPagination.paginatedItems.map((c) => (
               <div
                 key={c.id}
                 className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none space-y-4"
@@ -223,6 +227,18 @@ export default function AgentCustomersPage() {
                 </button>
               </div>
             ))}
+            </div>
+            <DataPagination
+              page={customerPagination.page}
+              totalPages={customerPagination.totalPages}
+              totalItems={customerPagination.totalItems}
+              startItem={customerPagination.startItem}
+              endItem={customerPagination.endItem}
+              pageSize={customerPagination.pageSize}
+              onPageChange={customerPagination.setPage}
+              onPageSizeChange={customerPagination.setPageSize}
+              itemLabel="customers"
+            />
           </div>
         )}
 

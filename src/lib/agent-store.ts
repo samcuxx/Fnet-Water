@@ -375,6 +375,7 @@ export async function onboardZoneCustomer(
     gpsLatitude?: number;
     gpsLongitude?: number;
     ghanaCardNumber?: string;
+    ghanaCardImageUrl?: string;
     dispenserStatus?: "Smart Rent-to-Own" | "Customer Owned" | "None (Refill Only)";
   }
 ): Promise<{ success: boolean; customer?: StoredZoneCustomer; temporaryPassword?: string; error?: string }> {
@@ -393,6 +394,11 @@ export async function onboardZoneCustomer(
   const agentStats = await getAgentStats(agentUserId);
   const temporaryPassword = `Water${normalizedPhone.slice(-4)}!`;
 
+  const normalizedCard = input.ghanaCardNumber?.trim()
+    ? input.ghanaCardNumber.trim().toUpperCase()
+    : undefined;
+  const cardImageUrl = input.ghanaCardImageUrl?.trim() || undefined;
+
   const newUser = await registerNewUser({
     name: input.name.trim(),
     email: cleanEmail,
@@ -401,11 +407,16 @@ export async function onboardZoneCustomer(
     role: "CUSTOMER",
     deliveryArea: `${input.zone} - ${input.deliveryArea.trim()}`,
     referralCode: agentStats.agentCode,
+    ghanaCardNumber: normalizedCard,
+    ghanaCardImageUrl: cardImageUrl,
+    ghanaCardVerified: false,
   });
 
-  if (input.ghanaCardNumber) {
+  if (normalizedCard || cardImageUrl) {
     await updateCustomerProfileData(newUser.id, {
-      ghanaCardNumber: input.ghanaCardNumber.trim().toUpperCase(),
+      ghanaCardNumber: normalizedCard,
+      ghanaCardImageUrl: cardImageUrl,
+      ghanaCardVerified: false,
     });
   }
 

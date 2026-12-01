@@ -298,7 +298,7 @@ export default function AdminProductsPage() {
         )}
 
         {modalOpen && (
-          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
             <form
               onSubmit={handleSave}
               className="w-full max-w-md rounded-3xl bg-white dark:bg-[#1C1C1E] p-6 space-y-4 max-h-[90vh] overflow-y-auto"

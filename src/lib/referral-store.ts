@@ -28,8 +28,11 @@ export interface CustomerReferralStats {
   pendingCount: number;
   freeBottlesEarned: number;
   freeBottleBalance: number;
-  progressTowardsNext: number; // 0 to 4
-  progressPercent: number;     // 0 to 80%
+  progressTowardsNext: number;
+  progressPercent: number;
+  referralsPerReward: number;
+  freeBottlesPerReward: number;
+  rewardProductLabel: string;
   referees: Array<{
     id: string;
     name: string;
@@ -497,7 +500,7 @@ export async function getCustomerReferralStats(
   const qualifiedCount = userReferrals.filter((r) => r.isQualified).length;
   const pendingCount = totalInvited - qualifiedCount;
 
-  const { referralsPerReward, freeBottlesPerReward } = getSystemSettings();
+  const { referralsPerReward, freeBottlesPerReward, rewardProductLabel } = getSystemSettings();
 
   // Dynamic Rule: Total free bottles earned all-time
   const freeBottlesEarned =
@@ -529,6 +532,9 @@ export async function getCustomerReferralStats(
     freeBottleBalance,
     progressTowardsNext,
     progressPercent,
+    referralsPerReward,
+    freeBottlesPerReward,
+    rewardProductLabel,
     referees,
   };
 }
@@ -607,6 +613,8 @@ export async function agentOnboardCustomer(
     phone: string;
     deliveryArea: string;
     password?: string;
+    ghanaCardNumber?: string;
+    ghanaCardImageUrl?: string;
   }
 ): Promise<{ success: boolean; customer?: any; error?: string }> {
   try {
@@ -617,6 +625,10 @@ export async function agentOnboardCustomer(
 
     const agentStats = await getAgentStats(agentUserId);
     const password = customerData.password || "Water2026!";
+    const normalizedCard = customerData.ghanaCardNumber?.trim()
+      ? customerData.ghanaCardNumber.trim().toUpperCase()
+      : undefined;
+    const cardImageUrl = customerData.ghanaCardImageUrl?.trim() || undefined;
 
     // Create the customer user with agent referral code
     const newUser = await registerNewUser({
@@ -627,7 +639,18 @@ export async function agentOnboardCustomer(
       role: "CUSTOMER",
       deliveryArea: customerData.deliveryArea,
       referralCode: agentStats.agentCode,
+      ghanaCardNumber: normalizedCard,
+      ghanaCardImageUrl: cardImageUrl,
+      ghanaCardVerified: false,
     });
+
+    if (normalizedCard || cardImageUrl) {
+      await updateCustomerProfileData(newUser.id, {
+        ghanaCardNumber: normalizedCard,
+        ghanaCardImageUrl: cardImageUrl,
+        ghanaCardVerified: false,
+      });
+    }
 
     // Record the referral
     await recordReferralSignup(

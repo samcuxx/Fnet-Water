@@ -12,6 +12,7 @@ const onboardSchema = z.object({
   gpsLatitude: z.coerce.number().optional(),
   gpsLongitude: z.coerce.number().optional(),
   ghanaCardNumber: z.string().optional(),
+  ghanaCardImageUrl: z.string().optional(),
   dispenserStatus: z
     .enum(["Smart Rent-to-Own", "Customer Owned", "None (Refill Only)"])
     .default("None (Refill Only)"),

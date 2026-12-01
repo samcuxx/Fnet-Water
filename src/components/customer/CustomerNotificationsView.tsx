@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { motion } from "framer-motion";
 import { Bell, Droplets, Cpu, Gift } from "lucide-react";
 import CustomerPageHeader from "@/components/customer/CustomerPageHeader";
+import DataPagination, { usePagination } from "@/components/ui/DataPagination";
 import type { NotificationItem } from "@/components/header/NotificationDropdown";
 
 export default function CustomerNotificationsView({
@@ -48,6 +49,8 @@ export default function CustomerNotificationsView({
       return true;
     });
   }, [notifications, filter]);
+
+  const pagination = usePagination(filtered, 20);
 
   const getIconMeta = (type?: string) => {
     const t = (type || "").toUpperCase();
@@ -128,7 +131,8 @@ export default function CustomerNotificationsView({
         </div>
       ) : (
         <div className="space-y-3">
-          {filtered.map((n) => {
+          <div className="space-y-3">
+            {pagination.paginatedItems.map((n) => {
             const meta = getIconMeta(n.type);
             const Icon = meta.icon;
             return (
@@ -157,6 +161,18 @@ export default function CustomerNotificationsView({
               </div>
             );
           })}
+          </div>
+          <DataPagination
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            totalItems={pagination.totalItems}
+            startItem={pagination.startItem}
+            endItem={pagination.endItem}
+            pageSize={pagination.pageSize}
+            onPageChange={pagination.setPage}
+            onPageSizeChange={pagination.setPageSize}
+            itemLabel="alerts"
+          />
         </div>
       )}
     </motion.div>

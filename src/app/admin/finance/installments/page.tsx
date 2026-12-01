@@ -16,6 +16,7 @@ import {
 import AppLayout from "@/components/layout/AppLayout";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import CompactRingStrip from "@/components/ui/CompactRingStrip";
+import DataPagination, { usePagination } from "@/components/ui/DataPagination";
 import type {
   StoredDispenserPlan,
   StoredDispenserPayment,
@@ -80,6 +81,7 @@ export default function AdminInstallmentsPage() {
   const paidCount = plans.filter((p) => p.isFullyPaid).length;
   const repaidGHS = plans.reduce((acc, p) => acc + (p.amountPaid || 0), 0);
   const paidPct = plans.length > 0 ? Math.round((paidCount / plans.length) * 100) : 0;
+  const planPagination = usePagination(filtered, 20);
 
   return (
     <AppLayout role="ADMIN">
@@ -169,8 +171,9 @@ export default function AdminInstallmentsPage() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {filtered.map((plan) => {
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {planPagination.paginatedItems.map((plan) => {
               const total = Math.max(plan.totalCost || 1, 1);
               const pct = Math.min(100, Math.round((plan.amountPaid / total) * 100));
               return (
@@ -231,6 +234,18 @@ export default function AdminInstallmentsPage() {
                 </button>
               );
             })}
+            </div>
+            <DataPagination
+              page={planPagination.page}
+              totalPages={planPagination.totalPages}
+              totalItems={planPagination.totalItems}
+              startItem={planPagination.startItem}
+              endItem={planPagination.endItem}
+              pageSize={planPagination.pageSize}
+              onPageChange={planPagination.setPage}
+              onPageSizeChange={planPagination.setPageSize}
+              itemLabel="installment plans"
+            />
           </div>
         )}
 
@@ -238,7 +253,7 @@ export default function AdminInstallmentsPage() {
         {selectedPlan && (
           <div
             onClick={() => setSelectedPlan(null)}
-            className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/45 backdrop-blur-sm p-3 sm:p-4"
+            className="fixed inset-0 z-[70] flex items-center justify-center bg-black/45 backdrop-blur-sm p-3 sm:p-4"
           >
             <div
               onClick={(e) => e.stopPropagation()}

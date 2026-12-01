@@ -15,6 +15,7 @@ import {
 import AppLayout from "@/components/layout/AppLayout";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import CompactRingStrip from "@/components/ui/CompactRingStrip";
+import DataPagination, { usePagination } from "@/components/ui/DataPagination";
 
 interface DeliveryStop {
   orderId: string;
@@ -150,6 +151,7 @@ export default function AdminDeliveriesPage() {
 
   const completionPct =
     counts.all > 0 ? Math.round((counts.delivered / counts.all) * 100) : 0;
+  const deliveryPagination = usePagination(filteredStops, 20);
 
   return (
     <AppLayout role="ADMIN">
@@ -249,8 +251,9 @@ export default function AdminDeliveriesPage() {
             </p>
           </div>
         ) : (
-          <div className="space-y-2.5">
-            {filteredStops.map((stop) => {
+          <div className="space-y-3">
+            <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] divide-y divide-[#F2F2F7] dark:divide-[#2C2C2E] overflow-hidden">
+              {deliveryPagination.paginatedItems.map((stop) => {
               const isDone =
                 stop.status === "DELIVERED" || stop.status === "COMPLETED";
               const isEnRoute =
@@ -261,9 +264,9 @@ export default function AdminDeliveriesPage() {
               return (
                 <div
                   key={stop.orderId}
-                  className="rounded-3xl bg-white dark:bg-[#1C1C1E] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="p-4 flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-start gap-3.5 min-w-0">
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
                     <div
                       className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
                         isDone
@@ -281,18 +284,18 @@ export default function AdminDeliveriesPage() {
                         <Clock className="w-5 h-5" />
                       )}
                     </div>
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <p className="text-[15px] font-bold text-[#1C1C1E] dark:text-white truncate">
+                        <p className="text-[15px] font-bold text-[#1C1C1E] dark:text-white break-words">
                           {stop.customerName || `Order #${stop.orderId.slice(-6)}`}
                         </p>
                         <span className="text-[11px] font-semibold text-[#8E8E93] px-2 py-0.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]">
                           #{stop.orderId.slice(-6)}
                         </span>
                       </div>
-                      <p className="text-[13px] text-[#8E8E93] flex items-center gap-1 mt-0.5 truncate">
-                        <MapPin className="w-3.5 h-3.5 shrink-0" />
-                        <span className="truncate">{stop.address || "Address pending"}</span>
+                      <p className="text-[13px] text-[#8E8E93] flex items-start gap-1 mt-0.5 break-words">
+                        <MapPin className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                        <span>{stop.address || "Address pending"}</span>
                       </p>
                       <div className="flex items-center gap-3 mt-1.5 text-[12px] text-[#8E8E93]">
                         {stop.bottleCount ? (
@@ -310,14 +313,14 @@ export default function AdminDeliveriesPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
+                  <div className="flex items-center gap-2 shrink-0">
                     {!isDone ? (
                       <button
                         onClick={() => {
                           setAssigningStop(stop);
                           setSelectedDriverId(stop.driverId || "");
                         }}
-                        className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-semibold active:scale-[0.98] transition-transform ${
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold active:scale-[0.98] transition-transform ${
                           stop.driverName
                             ? "bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#1C1C1E] dark:text-white"
                             : "bg-[#0A84FF] text-white"
@@ -335,11 +338,23 @@ export default function AdminDeliveriesPage() {
                 </div>
               );
             })}
+            </div>
+            <DataPagination
+              page={deliveryPagination.page}
+              totalPages={deliveryPagination.totalPages}
+              totalItems={deliveryPagination.totalItems}
+              startItem={deliveryPagination.startItem}
+              endItem={deliveryPagination.endItem}
+              pageSize={deliveryPagination.pageSize}
+              onPageChange={deliveryPagination.setPage}
+              onPageSizeChange={deliveryPagination.setPageSize}
+              itemLabel="deliveries"
+            />
           </div>
         )}
 
         {assigningStop && (
-          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
             <div className="w-full max-w-md rounded-3xl bg-white dark:bg-[#1C1C1E] p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <div>

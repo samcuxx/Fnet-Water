@@ -66,7 +66,7 @@ export default function OrderReceipt({
             </h4>
             <p className="text-xs text-[#636366] dark:text-[#AEAEB2] print:text-gray-700 mt-1 leading-relaxed">
               Pure Water &amp; Dispenser Delivery<br />
-              Phone: +233 30 200 0000 / +233 24 100 0005
+              Phone: 0244950505 / WhatsApp: 0550222888
             </p>
           </div>
 

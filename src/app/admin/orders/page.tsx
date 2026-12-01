@@ -5,6 +5,7 @@ import { Search, ShoppingBag, Clock, CheckCircle2, Truck, X } from "lucide-react
 import AppLayout from "@/components/layout/AppLayout";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import CompactRingStrip from "@/components/ui/CompactRingStrip";
+import DataPagination, { usePagination } from "@/components/ui/DataPagination";
 
 interface OrderRecord {
   id: string;
@@ -120,6 +121,7 @@ export default function AdminOrdersPage() {
   };
 
   const donePct = counts.all > 0 ? Math.round((counts.delivered / counts.all) * 100) : 0;
+  const orderPagination = usePagination(filtered, 20);
 
   return (
     <AppLayout role="ADMIN">
@@ -216,8 +218,9 @@ export default function AdminOrdersPage() {
             </p>
           </div>
         ) : (
-          <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] divide-y divide-[#F2F2F7] dark:divide-[#2C2C2E] overflow-hidden">
-            {filtered.map((order) => {
+          <div className="space-y-3">
+            <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] divide-y divide-[#F2F2F7] dark:divide-[#2C2C2E] overflow-hidden">
+              {orderPagination.paginatedItems.map((order) => {
               const isDone =
                 order.status === "DELIVERED" || order.status === "COMPLETED";
               const isEnRoute =
@@ -230,7 +233,7 @@ export default function AdminOrdersPage() {
                   key={order.id}
                   className="p-4 flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
                     <div
                       className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
                         isDone
@@ -248,11 +251,11 @@ export default function AdminOrdersPage() {
                         <Clock className="w-5 h-5" />
                       )}
                     </div>
-                    <div className="min-w-0">
-                      <p className="text-[15px] font-semibold text-[#1C1C1E] dark:text-white truncate">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[15px] font-semibold text-[#1C1C1E] dark:text-white break-words">
                         {order.customerName || `Order #${order.id.slice(-6)}`}
                       </p>
-                      <p className="text-[12.5px] text-[#8E8E93] truncate">
+                      <p className="text-[12.5px] text-[#8E8E93] break-words mt-0.5">
                         GHS {total.toLocaleString()}
                         {order.address ? ` · ${order.address}` : ""}
                       </p>
@@ -277,11 +280,23 @@ export default function AdminOrdersPage() {
                 </div>
               );
             })}
+            </div>
+            <DataPagination
+              page={orderPagination.page}
+              totalPages={orderPagination.totalPages}
+              totalItems={orderPagination.totalItems}
+              startItem={orderPagination.startItem}
+              endItem={orderPagination.endItem}
+              pageSize={orderPagination.pageSize}
+              onPageChange={orderPagination.setPage}
+              onPageSizeChange={orderPagination.setPageSize}
+              itemLabel="orders"
+            />
           </div>
         )}
 
         {editingOrder && (
-          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
             <div className="w-full max-w-md rounded-3xl bg-white dark:bg-[#1C1C1E] p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <div>

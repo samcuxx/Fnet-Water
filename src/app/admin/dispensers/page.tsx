@@ -15,6 +15,7 @@ import AppLayout from "@/components/layout/AppLayout";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import ImageUpload from "@/components/ui/ImageUpload";
 import CompactRingStrip from "@/components/ui/CompactRingStrip";
+import DataPagination, { usePagination } from "@/components/ui/DataPagination";
 import type { DispenserCatalogModel } from "@/lib/dispenser-store";
 
 interface DispenserUnit {
@@ -252,6 +253,8 @@ export default function AdminDispensersPage() {
       setFeedback({ type: "err", text: "Network error deleting model." });
     }
   };
+
+  const unitPagination = usePagination(filtered, 20);
 
   return (
     <AppLayout role="ADMIN">
@@ -523,8 +526,9 @@ export default function AdminDispensersPage() {
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {filtered.map((unit) => {
+              <div className="space-y-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {unitPagination.paginatedItems.map((unit) => {
                   const isFaulty =
                     unit.status === "FAULTY" || unit.status === "MAINTENANCE";
                   const level = unit.waterLevelPercent ?? unit.waterLevelPct;
@@ -599,6 +603,18 @@ export default function AdminDispensersPage() {
                     </div>
                   );
                 })}
+                </div>
+                <DataPagination
+                  page={unitPagination.page}
+                  totalPages={unitPagination.totalPages}
+                  totalItems={unitPagination.totalItems}
+                  startItem={unitPagination.startItem}
+                  endItem={unitPagination.endItem}
+                  pageSize={unitPagination.pageSize}
+                  onPageChange={unitPagination.setPage}
+                  onPageSizeChange={unitPagination.setPageSize}
+                  itemLabel="dispensers"
+                />
               </div>
             )}
           </>
@@ -606,7 +622,7 @@ export default function AdminDispensersPage() {
 
         {/* Create / Edit Dispenser Catalog Model Modal */}
         {catalogModalOpen && (
-          <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/45 backdrop-blur-sm p-4">
+          <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/45 backdrop-blur-sm p-4">
             <form
               onSubmit={handleSaveModel}
               className="w-full max-w-lg rounded-3xl bg-white dark:bg-[#1C1C1E] p-6 space-y-4 max-h-[88dvh] overflow-y-auto"
@@ -773,7 +789,7 @@ export default function AdminDispensersPage() {
 
         {/* Physical Unit Status Modal */}
         {editingUnit && (
-          <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/45 backdrop-blur-sm p-4">
+          <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/45 backdrop-blur-sm p-4">
             <div className="w-full max-w-md rounded-3xl bg-white dark:bg-[#1C1C1E] p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
