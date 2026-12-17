@@ -37,7 +37,7 @@ export interface PaymentReceiptPrinterProps {
 export default function PaymentReceiptPrinter({
   isProcessing = false,
   title = "Payment Confirmed",
-  subtitle = "F-Net Hub • Official Receipt",
+  subtitle = "Fnet Hub • Official Receipt",
   receiptTitle = "PAYMENT RECEIPT",
   amountLabel,
   referenceLabel,
@@ -73,7 +73,7 @@ export default function PaymentReceiptPrinter({
                 <Droplets className="size-3.5" />
               </div>
               <span className="text-[11px] font-bold tracking-[0.14em] uppercase text-zinc-400">
-                F-NET TERMINAL
+                FNET HUB TERMINAL
               </span>
             </div>
             <div className="flex items-center gap-1.5 pt-1">
@@ -113,7 +113,7 @@ export default function PaymentReceiptPrinter({
           <ReceiptPrinter.Paper>
             <div className="text-center border-b border-dashed border-zinc-300 pb-3.5 mb-3.5">
               <p className="text-[12px] font-bold tracking-[0.18em] text-zinc-900">
-                F-Net Hub
+                Fnet Hub
               </p>
               <p className="text-[10px] text-zinc-500 mt-0.5 tracking-widest">
                 {receiptTitle}
@@ -156,7 +156,7 @@ export default function PaymentReceiptPrinter({
                 {badgeText}
               </span>
               <p className="text-[10px] text-zinc-500 pt-1">
-                Thank you for choosing F-Net Hub
+                Thank you for choosing Fnet Hub
               </p>
             </div>
           </ReceiptPrinter.Paper>

@@ -12,21 +12,59 @@ export function LogoIcon({
   className = "size-10",
   variant = "default",
 }: LogoIconProps) {
-  const src =
-    variant === "white"
-      ? "/logo/logo-white.png"
-      : variant === "dark"
-        ? "/logo/logo-dark.png"
-        : "/logo/logo-transparent.png";
+  if (variant === "white") {
+    return (
+      <img
+        src="/logo/logo-white.svg"
+        alt="Fnet Hub"
+        className={`${className} object-contain shrink-0`}
+        loading="eager"
+        decoding="async"
+      />
+    );
+  }
+
+  if (variant === "dark") {
+    return (
+      <img
+        src="/logo/logo-dark.svg"
+        alt="Fnet Hub"
+        className={`${className} object-contain shrink-0`}
+        loading="eager"
+        decoding="async"
+      />
+    );
+  }
+
+  if (variant === "light") {
+    return (
+      <img
+        src="/logo/logo.svg"
+        alt="Fnet Hub"
+        className={`${className} object-contain shrink-0`}
+        loading="eager"
+        decoding="async"
+      />
+    );
+  }
 
   return (
-    <img
-      src={src}
-      alt="F-Net Hub"
-      className={`${className} object-contain shrink-0`}
-      loading="eager"
-      decoding="async"
-    />
+    <>
+      <img
+        src="/logo/logo.svg"
+        alt="Fnet Hub"
+        className={`${className} object-contain shrink-0 dark:hidden`}
+        loading="eager"
+        decoding="async"
+      />
+      <img
+        src="/logo/logo-dark.svg"
+        alt="Fnet Hub"
+        className={`${className} object-contain shrink-0 hidden dark:block`}
+        loading="eager"
+        decoding="async"
+      />
+    </>
   );
 }
 
@@ -66,10 +104,10 @@ export default function Logo({
 
   const secondaryTextColor =
     variant === "light"
-      ? "text-[#0055a4]"
+      ? "text-[#0B3FD6]"
       : variant === "dark"
-        ? "text-sky-400"
-        : "text-[#0055a4] dark:text-sky-400";
+        ? "text-[#33B5FF]"
+        : "text-[#0B3FD6] dark:text-[#33B5FF]";
 
   const taglineColor =
     variant === "light"
@@ -82,14 +120,14 @@ export default function Logo({
     <div className={`inline-flex items-center gap-2.5 sm:gap-3.5 ${className}`}>
       <LogoIcon
         className={`${selectedSize.icon} shrink-0 drop-shadow-sm`}
-        variant={variant === "white" ? "white" : "transparent"}
+        variant={variant}
       />
       {!iconOnly && (
         <div className="flex flex-col">
           <span
             className={`font-sans font-extrabold tracking-tight ${selectedSize.text} leading-none ${primaryTextColor}`}
           >
-            F NET <span className={secondaryTextColor}>WATER HUB</span>
+            Fnet <span className={secondaryTextColor}>Hub</span>
           </span>
           {showTagline && (
             <span

@@ -105,7 +105,7 @@ export default function AgentShell({
           </div>
           <div className="min-w-0">
             <h1 className="text-[16px] font-extrabold tracking-tight text-[#1C1C1E] dark:text-white truncate">
-              F-Net Hub
+              Fnet Hub
             </h1>
             <p className="text-[11.5px] font-medium text-[#8E8E93] truncate">
               Pure Water &amp; Dispensers

@@ -9,7 +9,7 @@ export async function GET() {
 
   return mobileSuccess(
     {
-      appName: "F Net Water Hub",
+      appName: "Fnet Hub",
       environment: process.env.NODE_ENV || "development",
       maintenanceMode: false,
       minSupportedVersion: "1.0.0",

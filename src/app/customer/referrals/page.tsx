@@ -59,7 +59,7 @@ export default function CustomerReferralsPage() {
 
   const handleWhatsAppShare = () => {
     const text = encodeURIComponent(
-      `Order clean 18.9L water delivered to your door with F-Net Hub! Use my code ${s.referralCode}: ${s.referralLink}`
+      `Order clean 18.9L water delivered to your door with Fnet Hub! Use my code ${s.referralCode}: ${s.referralLink}`
     );
     window.open(`https://wa.me/?text=${text}`, "_blank");
   };

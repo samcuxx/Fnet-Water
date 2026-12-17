@@ -448,7 +448,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ role = "ADMIN" }) => {
 
         {isSidebarVisible && (
           <div>
-            <h1 className="font-bold text-base leading-tight text-white">FNet Hub Hub</h1>
+            <h1 className="font-bold text-base leading-tight text-white">Fnet Hub</h1>
             <p className="text-xs text-blue-200 mt-0.5">Water &amp; Dispenser System</p>
           </div>
         )}

@@ -517,7 +517,7 @@ export function ShareCodeModal({
 
   const handleWhatsApp = () => {
     const msg = encodeURIComponent(
-      `Order clean 18.9L water delivered to your door with F-Net Hub! Sign up with my code ${agentCode}: ${referralLink}`
+      `Order clean 18.9L water delivered to your door with Fnet Hub! Sign up with my code ${agentCode}: ${referralLink}`
     );
     window.open(`https://wa.me/?text=${msg}`, "_blank");
   };

@@ -74,7 +74,7 @@ export default function LandingPage() {
               <LogoIcon className="size-6" variant="default" />
             </div>
             <span className="text-[15px] font-bold tracking-tight truncate">
-              F-Net Hub
+              Fnet Hub
             </span>
           </Link>
 
@@ -164,7 +164,7 @@ export default function LandingPage() {
             <div className="aspect-[16/9] sm:aspect-[21/9] w-full overflow-hidden">
               <img
                 src="/images/landing/hero-commercial.jpg"
-                alt="F-Net Hub delivery"
+                alt="Fnet Hub delivery"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -500,7 +500,7 @@ export default function LandingPage() {
           <div className="flex items-center gap-2">
             <LogoIcon className="size-5" variant="default" />
             <span className="font-semibold text-[#1C1C1E] dark:text-white">
-              F-Net Hub
+              Fnet Hub
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-6 font-medium">

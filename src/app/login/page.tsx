@@ -444,7 +444,7 @@ function LoginContent() {
         </div>
 
         <p className="text-center text-[13px] text-[#8E8E93]">
-          New to FNet Hub?{" "}
+          New to Fnet Hub?{" "}
           <Link href="/register" className="font-semibold text-[#0A84FF] hover:underline">
             Create an account
           </Link>
